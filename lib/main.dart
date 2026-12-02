@@ -13,6 +13,7 @@ import 'app/theme/app_colors.dart';
 import 'core/constants/app_constants.dart';
 import 'core/constants/app_env.dart';
 import 'core/platform/device_form_factor.dart';
+import 'core/platform/edge_to_edge.dart';
 import 'core/platform/smooth_mouse_scroll.dart';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -151,15 +152,7 @@ Future<void> main() async {
 
       await restoreSystemUiAndOrientations(isTv: isTv);
       if (!isTv) {
-        SystemChrome.setSystemUIOverlayStyle(
-          const SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.light,
-            systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarIconBrightness: Brightness.light,
-            systemNavigationBarContrastEnforced: false,
-          ),
-        );
+        SystemChrome.setSystemUIOverlayStyle(CinevaEdgeToEdge.overlayStyle);
       }
     } catch (e) {
       debugPrint('[main] Non-fatal error configuring Android SystemChrome: $e');

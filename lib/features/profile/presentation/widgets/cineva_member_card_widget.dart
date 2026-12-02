@@ -249,7 +249,7 @@ class _ModernMemberIdCardLayout extends StatelessWidget {
                           'CINEVA',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 19,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: 3.0,
                             color: Colors.white,
                           ),
@@ -344,9 +344,9 @@ class _ModernMemberIdCardLayout extends StatelessWidget {
                                   profile.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.outfit(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 25,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: Colors.white,
                                     letterSpacing: -0.4,
                                     height: 1.15,
@@ -362,7 +362,7 @@ class _ModernMemberIdCardLayout extends StatelessWidget {
                             '@${profile.username}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary,
@@ -387,7 +387,7 @@ class _ModernMemberIdCardLayout extends StatelessWidget {
                               persona,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primaryLight,
@@ -511,7 +511,7 @@ class _LargeCardMetric extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
@@ -523,9 +523,9 @@ class _LargeCardMetric extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: valueColor ?? Colors.white,
             height: 1.1,
           ),
@@ -627,7 +627,7 @@ class _ExecutiveMetalCardLayout extends StatelessWidget {
                       'CINEVA',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 21,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 3.4,
                         color: Colors.white,
                       ),
@@ -648,7 +648,7 @@ class _ExecutiveMetalCardLayout extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.right,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primaryLight,
@@ -689,7 +689,7 @@ class _ExecutiveMetalCardLayout extends StatelessWidget {
                         insights.atmCardNumber,
                         style: GoogleFonts.jetBrainsMono(
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 2.8,
                           color: const Color(0xFFF5E8D0),
                           shadows: [
@@ -795,7 +795,7 @@ class _MetalMetaColumn extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
@@ -811,9 +811,9 @@ class _MetalMetaColumn extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: valueColor ?? Colors.white,
                 ),
               ),
@@ -829,7 +829,7 @@ class _MetalMetaColumn extends StatelessWidget {
           subValue,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 11,
             fontWeight: FontWeight.w500,
             color: AppColors.textSecondary,

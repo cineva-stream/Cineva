@@ -559,7 +559,7 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
                                 style: GoogleFonts.plusJakartaSans(
                                   color: AppColors.primary,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: 1.6,
                                 ),
                               ),

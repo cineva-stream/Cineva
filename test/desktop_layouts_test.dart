@@ -97,8 +97,9 @@ void main() {
       // Verify synopsis is rendered on desktop/widescreen
       expect(find.text('A deep cinematic journey created specifically for big screens.'), findsOneWidget);
 
-      // Verify 4K UHD badge is rendered
-      expect(find.text('4K UHD'), findsOneWidget);
+      // Verify decorative 4K UHD badge clutter is removed in Unslop Hero
+      expect(find.text('4K UHD'), findsNothing);
+      expect(find.text('Sedang tren #1'), findsOneWidget);
     });
   });
 }

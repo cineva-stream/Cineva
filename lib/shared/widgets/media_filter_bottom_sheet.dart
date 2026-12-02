@@ -11,7 +11,7 @@ import 'tv_focusable.dart';
 
 /// Sorting options supported by SectionCatalogScreen ("See All") and SearchScreen.
 enum MediaSortOption {
-  latest(Icons.auto_awesome_rounded),
+  latest(Icons.schedule_rounded),
   popular(Iconsax.trend_up),
   topRated(Iconsax.star_1);
 
@@ -220,7 +220,7 @@ class _MediaFilterBottomSheetState
                       children: [
                         Text(
                           s.filterAndSortTitle,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -228,7 +228,7 @@ class _MediaFilterBottomSheetState
                         ),
                         Text(
                           s.filterAndSortSubtitle,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             color: AppColors.textMuted,
                           ),
@@ -255,7 +255,7 @@ class _MediaFilterBottomSheetState
                         ),
                         child: Text(
                           s.filterResetButton,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primary,
@@ -377,7 +377,7 @@ class _MediaFilterBottomSheetState
                       s.filterApplyButton,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: Colors.black,
                         letterSpacing: 0.2,
                       ),
@@ -402,7 +402,7 @@ class _MediaFilterBottomSheetState
         const SizedBox(width: 6),
         Text(
           title,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 13.5,
             fontWeight: FontWeight.w700,
             color: Colors.white.withValues(alpha: 0.9),
@@ -450,7 +450,7 @@ class _MediaFilterBottomSheetState
             ],
             Text(
               label,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected

@@ -254,3 +254,64 @@ Future<void> restoreSystemUiAndOrientations({bool? isTv}) async {
   }
 }
 
+/// Enforces strict orientation rules across all YouTube screens:
+/// - On Mobile Smartphones: strictly forces Vertical / Portrait mode (`[DeviceOrientation.portraitUp]`)
+///   on every YouTube screen, and ONLY allows Landscape mode (`[DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]`)
+///   when [isFullscreenPlayer] is `true`.
+/// - On Tablets and Android TV: preserves their native Landscape orientation.
+Future<void> enforceYouTubeScreenOrientation({
+  required bool isFullscreenPlayer,
+  bool? isTv,
+}) async {
+  if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return;
+  if (!Platform.isAndroid && !Platform.isIOS) return;
+
+  final effectiveIsTv = (isTv ?? false) || gIsTelevision;
+  try {
+    bool isTab = gIsTablet;
+    if (!isTab && !effectiveIsTv) {
+      final views = PlatformDispatcher.instance.views;
+      if (views.isNotEmpty) {
+        final view = views.first;
+        final dpr = view.devicePixelRatio > 0 ? view.devicePixelRatio : 1.0;
+        final shortestLogical = view.physicalSize.shortestSide / dpr;
+        if (shortestLogical >= 600) {
+          isTab = true;
+          gIsTablet = true;
+        }
+      }
+    }
+
+    if (effectiveIsTv || isTab) {
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+      await SystemChrome.setEnabledSystemUIMode(
+        (effectiveIsTv || isFullscreenPlayer)
+            ? SystemUiMode.immersiveSticky
+            : SystemUiMode.edgeToEdge,
+      );
+      return;
+    }
+
+    // Mobile Smartphone: Landscape ONLY when Fullscreen YouTube Player is active;
+    // otherwise strictly Vertical (PortraitUp).
+    if (isFullscreenPlayer) {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    } else {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+      ]);
+    }
+  } catch (e) {
+    debugPrint('[enforceYouTubeScreenOrientation] Non-fatal error: $e');
+  }
+}
+
+

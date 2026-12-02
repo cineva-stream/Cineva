@@ -194,7 +194,7 @@ class TimelineMiniPreviewBubble extends StatelessWidget {
                         title!.trim(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: Colors.white70,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w500,
@@ -213,10 +213,10 @@ class TimelineMiniPreviewBubble extends StatelessWidget {
                         // Prominent Digital Time (HH:MM:SS)
                         Text(
                           formattedTime,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
                             fontSize: hasHours ? 17.5 : 19.0,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.3,
                             shadows: [
                               Shadow(
@@ -259,7 +259,7 @@ class TimelineMiniPreviewBubble extends StatelessWidget {
                                 const SizedBox(width: 3),
                                 Text(
                                   deltaText,
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     color: isForward
                                         ? const Color(0xFF00E5FF)
                                         : const Color(0xFFFF9100),

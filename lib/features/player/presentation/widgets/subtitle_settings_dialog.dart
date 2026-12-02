@@ -213,7 +213,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
                   style: TextStyle(
                     color: offsetMs != 0 ? AppColors.primary : Colors.white,
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 4),

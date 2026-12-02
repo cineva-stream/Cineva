@@ -933,7 +933,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                                     const SizedBox(height: 12),
                                                     Text(
                                                       s.liveTvNoChannels,
-                                                      style: GoogleFonts.inter(
+                                                      style: GoogleFonts.plusJakartaSans(
                                                         fontSize: 13,
                                                         color: AppColors.textMuted,
                                                       ),
@@ -1022,7 +1022,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                             const SizedBox(height: 12),
                                             Text(
                                               s.liveTvNoChannels,
-                                              style: GoogleFonts.inter(
+                                              style: GoogleFonts.plusJakartaSans(
                                                 fontSize: 13,
                                                 color: AppColors.textMuted,
                                               ),
@@ -1097,7 +1097,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                     Text(
                       _errorMessage ?? s.liveTvConnectionError,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         color: Colors.white70,
                       ),
@@ -1119,7 +1119,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       icon: const Icon(Icons.refresh_rounded, size: 16),
                       label: Text(
                         s.liveTvReload,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -1186,7 +1186,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                 channel.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
@@ -1259,7 +1259,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                           : (_videoFit == BoxFit.cover
                                                 ? 'Cover'
                                                 : 'Fill'),
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
                                         color: Colors.white70,
@@ -1342,7 +1342,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
           const SizedBox(height: 10),
           Text(
             channel.name,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -1363,9 +1363,9 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
               const SizedBox(width: 6),
               Text(
                 'LIVE STREAM',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: Colors.redAccent,
                   letterSpacing: 1.2,
                 ),
@@ -1440,7 +1440,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                         channel.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -1463,9 +1463,9 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       ),
                       child: Text(
                         'LIVE',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 9,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: Colors.redAccent,
                           letterSpacing: 0.8,
                         ),
@@ -1476,7 +1476,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                 const SizedBox(height: 3),
                 Text(
                   s.liveTvCategoryLabel(channel.category),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
@@ -1515,13 +1515,13 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
         ),
         child: TextField(
           controller: _searchController,
-          style: GoogleFonts.inter(fontSize: 13, color: Colors.white),
+          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Colors.white),
           onChanged: (val) {
             ref.read(liveTvSearchQueryProvider.notifier).state = val;
           },
           decoration: InputDecoration(
             hintText: s.liveTvSearchHint,
-            hintStyle: GoogleFonts.inter(
+            hintStyle: GoogleFonts.plusJakartaSans(
               fontSize: 13,
               color: AppColors.textMuted,
             ),
@@ -1590,7 +1590,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
               alignment: Alignment.center,
               child: Text(
                 s.liveTvCategoryLabel(cat),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected ? Colors.black : Colors.white70,
@@ -1690,7 +1690,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       Expanded(
                         child: Text(
                           channel.name,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
                             fontWeight: isPlaying
                                 ? FontWeight.w700
@@ -1714,9 +1714,9 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                           ),
                           child: Text(
                             s.liveTvNowPlaying.toUpperCase(),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 8,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: Colors.black,
                             ),
                           ),
@@ -1726,7 +1726,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                   const SizedBox(height: 2),
                   Text(
                     s.liveTvCategoryLabel(channel.category),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       color: AppColors.textMuted,
                     ),
@@ -1844,7 +1844,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   _errorMessage ?? s.liveTvConnectionError,
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     color: Colors.white,
                                     fontSize: 13,
                                   ),
@@ -1923,7 +1923,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                                 _currentChannel.name,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.outfit(
+                                                style: GoogleFonts.plusJakartaSans(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.w700,
                                                   color: Colors.white,
@@ -1931,7 +1931,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                               ),
                                               Text(
                                                 s.liveTvCategoryLabel(_currentChannel.category),
-                                                style: GoogleFonts.inter(
+                                                style: GoogleFonts.plusJakartaSans(
                                                   fontSize: 11,
                                                   color: Colors.white70,
                                                 ),
@@ -1965,7 +1965,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                                   : (_videoFit == BoxFit.cover
                                                         ? 'Cover'
                                                         : 'Fill'),
-                                              style: GoogleFonts.inter(
+                                              style: GoogleFonts.plusJakartaSans(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
                                                 color: Colors.white,
@@ -2073,7 +2073,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                             _isLandscapeChannelDrawerOpen
                                                 ? s.liveTvClose
                                                 : s.liveTvSwitchChannel,
-                                            style: GoogleFonts.outfit(
+                                            style: GoogleFonts.plusJakartaSans(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -2163,7 +2163,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                   const SizedBox(width: 8),
                   Text(
                     s.liveTvSelectChannel,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -2181,7 +2181,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                     ),
                     child: Text(
                       '${displayedChannels.length}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: Colors.white70,
@@ -2243,7 +2243,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       child: Center(
                         child: Text(
                           s.liveTvCategoryLabel(cat),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             fontWeight: isSelected
                                 ? FontWeight.w700
@@ -2276,7 +2276,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                           _landscapeSelectedCategory == 'Favorit'
                               ? s.liveTvNoFavorites
                               : s.liveTvNoChannels,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             color: AppColors.textMuted,
                           ),
@@ -2359,7 +2359,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                         ch.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.outfit(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 12,
                                           fontWeight: isPlaying
                                               ? FontWeight.w700
@@ -2372,7 +2372,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                       const SizedBox(height: 2),
                                       Text(
                                         s.liveTvCategoryLabel(ch.category),
-                                        style: GoogleFonts.inter(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 10,
                                           color: AppColors.textMuted,
                                         ),
@@ -2396,9 +2396,9 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                     ),
                                     child: Text(
                                       s.liveTvNowPlaying.toUpperCase(),
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 7.5,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w600,
                                         color: Colors.black,
                                         letterSpacing: 0.5,
                                       ),

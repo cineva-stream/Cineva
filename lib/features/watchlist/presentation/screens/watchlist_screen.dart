@@ -7,9 +7,11 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../data/watchlist_repository.dart';
 
@@ -49,38 +51,25 @@ class WatchlistScreen extends ConsumerWidget {
                     ),
                     tooltip: 'Kembali',
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: CinevaTokens.s4),
                   Text(
                     s.watchlistTitle,
-                    style: GoogleFonts.outfit(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: CinevaTokens.s8),
                   if (items.isNotEmpty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Text(
-                        '${items.length}',
-                        style: GoogleFonts.jetBrainsMono(
-                          color: AppColors.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    Text(
+                      '${items.length}',
+                      style: GoogleFonts.jetBrainsMono(
+                        color: AppColors.textMuted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        fontFeatures: CinevaTokens.tabularFigures,
                       ),
                     ),
                 ],
@@ -366,7 +355,7 @@ class _WatchlistGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(appStringsProvider);
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 100;
+    final bottomPadding = CinevaEdgeToEdge.scrollBottomPadding(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {

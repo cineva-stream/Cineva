@@ -217,9 +217,9 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                   const SizedBox(width: 8),
                   Text(
                     'CINEVA TV SYNC',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.primaryLight,
                       letterSpacing: 1.1,
                     ),
@@ -239,9 +239,9 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
             'Connect Your Cineva Account',
             'अपना Cineva खाता कनेक्ट करें',
           ),
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: isShortScreen ? 24 : 32,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
             letterSpacing: -0.5,
             height: 1.15,
@@ -257,7 +257,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
             'Scan this QR code from your Cineva smartphone app. Works seamlessly over home Wi-Fi and mobile cellular (4G/5G).',
             'अपने Cineva स्मार्टफ़ोन ऐप से इस QR कोड को स्कैन करें। यह होम वाई-फ़ाई और मोबाइल डेटा (4G/5G) दोनों पर स्वचालित रूप से काम करता है।',
           ),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: isShortScreen ? 12.5 : 13.5,
             color: AppColors.textSecondary,
             height: 1.5,
@@ -357,7 +357,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                         'Continue as Guest',
                         'अतिथि के रूप में जारी रखें',
                       ),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -402,7 +402,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                           'Manual PC Setup',
                           'पीसी पर मैनुअल सेटअप',
                         ),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.primaryLight,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -442,7 +442,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                     const SizedBox(width: 6),
                     Text(
                       s.tr('Muat Ulang QR', 'Refresh QR', 'QR रीफ़्रेश करें'),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                         fontSize: 12.5,
@@ -494,9 +494,9 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
             child: Center(
               child: Text(
                 number,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   color: AppColors.primaryLight,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
@@ -510,7 +510,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                     fontSize: isShortScreen ? 12.5 : 13,
@@ -519,7 +519,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                 const SizedBox(height: 1),
                 Text(
                   desc,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: AppColors.textSecondary,
                     fontSize: isShortScreen ? 10.5 : 11.5,
                   ),
@@ -581,7 +581,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                 'QR सत्र शुरू करने में विफल',
               ),
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -603,7 +603,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                 ),
                 child: Text(
                   s.tr('Coba Lagi', 'Retry', 'पुनः प्रयास करें'),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
                     fontSize: 12.5,
@@ -695,7 +695,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                 const SizedBox(width: 8),
                 Text(
                   s.tvSyncReceiving,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: AppColors.primaryLight,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
@@ -731,7 +731,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                     s.tvSyncWaitingScan,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppColors.primaryLight,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
@@ -754,7 +754,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
             ),
             child: Text(
               s.tvSyncAlternativeCode(_sessionInfo!.pinCode),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -818,9 +818,9 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                 const SizedBox(width: 8),
                 Text(
                   s.tvSyncSuccessTitle,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -831,7 +831,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
 
             Text(
               s.tvSyncWelcomeUser(_syncedUserName ?? s.tvSyncDefaultUser),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primaryLight,
@@ -859,7 +859,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                     _syncedWatchlistCount ?? 0,
                     _syncedHistoryCount ?? 0,
                   ),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primaryLight,

@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/content_preference.dart';
 import '../../../../core/constants/genre_constants.dart';
 import '../../../../shared/widgets/shimmer_loading.dart';
@@ -32,6 +33,7 @@ import '../../../watch_party/presentation/widgets/watch_party_join_banner.dart';
 import '../widgets/airing_calendar_banner.dart';
 import '../../../search/presentation/screens/search_screen.dart';
 import '../../../../core/platform/device_form_factor.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../../download/presentation/widgets/download_feature_announcement_dialog.dart';
 import '../../../live_tv/data/services/live_football_match_service.dart';
@@ -42,7 +44,7 @@ import '../../../updater/data/legacy_migration_service.dart';
 
 /// Active category filter on the Home Screen.
 enum HomeCategoryFilter {
-  all('Semua', Icons.auto_awesome_rounded),
+  all('Semua', Icons.grid_view_rounded),
   movies('Film', Icons.movie_outlined),
   tv('Serial TV', Icons.tv_rounded);
 
@@ -171,19 +173,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: NotificationListener<ScrollNotification>(
-        onNotification: (scrollInfo) {
-          if (scrollInfo.metrics.pixels >=
-              scrollInfo.metrics.maxScrollExtent - 400) {
-            if (activeFilter == HomeCategoryFilter.movies) {
-              ref.read(paginatedPopularMoviesProvider.notifier).loadMore();
-            } else if (activeFilter == HomeCategoryFilter.tv) {
-              ref.read(paginatedPopularTvProvider.notifier).loadMore();
-            }
-          }
-          return false;
-        },
-        child: CustomScrollView(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          NotificationListener<ScrollNotification>(
+            onNotification: (scrollInfo) {
+              if (scrollInfo.metrics.pixels >=
+                  scrollInfo.metrics.maxScrollExtent - 400) {
+                if (activeFilter == HomeCategoryFilter.movies) {
+                  ref.read(paginatedPopularMoviesProvider.notifier).loadMore();
+                } else if (activeFilter == HomeCategoryFilter.tv) {
+                  ref.read(paginatedPopularTvProvider.notifier).loadMore();
+                }
+              }
+              return false;
+            },
+            child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
             // ── Modern Floating / Pinned App Bar ──
@@ -199,18 +204,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'CINEVA',
+                    'Cineva',
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 3.0,
-                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.3,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Container(
-                    margin: const EdgeInsets.only(left: 3, top: 4),
-                    width: 6,
-                    height: 6,
+                    margin: const EdgeInsets.only(left: 4, top: 6),
+                    width: 5,
+                    height: 5,
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
@@ -347,7 +352,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       s.isIndonesian,
                                       s.language,
                                     ),
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.primaryLight,
@@ -361,65 +366,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ...HomeCategoryFilter.values.map((filter) {
                         final isSelected = activeFilter == filter;
                         return Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.only(right: CinevaTokens.s8),
                           child: TvFocusable(
-                            focusedScale: 1.05,
-                            borderRadius: BorderRadius.circular(20),
+                            focusedScale: 1.02,
+                            borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                             onTap: () {
                               ref.read(homeFilterProvider.notifier).state =
                                   filter;
                             },
                             child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeOutCubic,
+                              duration: CinevaTokens.durationFast,
+                              curve: CinevaTokens.curve,
+                              height: 36,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
+                                horizontal: CinevaTokens.s12,
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(20),
+                                    ? AppColors.primaryActionBg
+                                    : AppColors.surface,
+                                borderRadius: BorderRadius.circular(
+                                  CinevaTokens.radiusControl,
+                                ),
                                 border: Border.all(
                                   color: isSelected
-                                      ? AppColors.primary
-                                      : Colors.white.withValues(alpha: 0.08),
+                                      ? AppColors.primaryActionBg
+                                      : AppColors.hairline,
                                   width: 1,
                                 ),
-                                boxShadow: isSelected
-                                    ? [
-                                        BoxShadow(
-                                          color: AppColors.primary.withValues(
-                                            alpha: 0.35,
-                                          ),
-                                          blurRadius: 10,
-                                          offset: const Offset(0, 3),
-                                        ),
-                                      ]
-                                    : null,
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     filter.icon,
-                                    size: 14,
+                                    size: 15,
                                     color: isSelected
-                                        ? Colors.black
-                                        : AppColors.textSecondary,
+                                        ? AppColors.primaryActionFg
+                                        : AppColors.textMuted,
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: CinevaTokens.s8),
                                   Text(
                                     filter.localizedLabel(s),
-                                    style: GoogleFonts.inter(
-                                      fontSize: 12,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 13,
                                       fontWeight: isSelected
-                                          ? FontWeight.w700
+                                          ? FontWeight.w600
                                           : FontWeight.w500,
                                       color: isSelected
-                                          ? Colors.black
-                                          : AppColors.textPrimary,
+                                          ? AppColors.primaryActionFg
+                                          : AppColors.textSecondary,
+                                      letterSpacing: 0,
                                     ),
                                   ),
                                 ],
@@ -438,43 +435,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             children: [
                               Padding(
                                 padding: EdgeInsets.only(
-                                  right: isGenreActive ? 4 : 8,
+                                  right: isGenreActive ? CinevaTokens.s4 : CinevaTokens.s8,
                                 ),
                                 child: TvFocusable(
-                                  focusedScale: 1.05,
-                                  borderRadius: BorderRadius.circular(20),
+                                  focusedScale: 1.02,
+                                  borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                                   onTap: () =>
                                       GenreSelectionBottomSheet.show(context),
                                   child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 250),
-                                    curve: Curves.easeOutCubic,
+                                    duration: CinevaTokens.durationFast,
+                                    curve: CinevaTokens.curve,
+                                    height: 36,
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 8,
+                                      horizontal: CinevaTokens.s12,
                                     ),
                                     decoration: BoxDecoration(
                                       color: isGenreActive
-                                          ? AppColors.primary
-                                          : AppColors.surfaceVariant,
-                                      borderRadius: BorderRadius.circular(20),
+                                          ? AppColors.primaryActionBg
+                                          : AppColors.surface,
+                                      borderRadius: BorderRadius.circular(
+                                        CinevaTokens.radiusControl,
+                                      ),
                                       border: Border.all(
                                         color: isGenreActive
-                                            ? AppColors.primary
-                                            : Colors.white.withValues(
-                                                alpha: 0.08,
-                                              ),
+                                            ? AppColors.primaryActionBg
+                                            : AppColors.hairline,
                                         width: 1,
                                       ),
-                                      boxShadow: isGenreActive
-                                          ? [
-                                              BoxShadow(
-                                                color: AppColors.primary
-                                                    .withValues(alpha: 0.35),
-                                                blurRadius: 10,
-                                                offset: const Offset(0, 3),
-                                              ),
-                                            ]
-                                          : null,
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -484,12 +471,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                               ? (activeGenre.icon ??
                                                     Icons.tune_rounded)
                                               : Icons.tune_rounded,
-                                          size: 14,
+                                          size: 15,
                                           color: isGenreActive
-                                              ? Colors.black
-                                              : AppColors.textSecondary,
+                                              ? AppColors.primaryActionFg
+                                              : AppColors.textMuted,
                                         ),
-                                        const SizedBox(width: 6),
+                                        const SizedBox(width: CinevaTokens.s8),
                                         Text(
                                           isGenreActive
                                               ? activeGenre.getLocalizedLabel(
@@ -497,23 +484,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                                   s.language,
                                                 )
                                               : s.tr('Genre', 'Genre', 'शैली'),
-                                          style: GoogleFonts.inter(
-                                            fontSize: 12,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 13,
                                             fontWeight: isGenreActive
-                                                ? FontWeight.w700
+                                                ? FontWeight.w600
                                                 : FontWeight.w500,
                                             color: isGenreActive
-                                                ? Colors.black
-                                                : AppColors.textPrimary,
+                                                ? AppColors.primaryActionFg
+                                                : AppColors.textSecondary,
+                                            letterSpacing: 0,
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
+                                        const SizedBox(width: CinevaTokens.s4),
                                         Icon(
                                           Icons.keyboard_arrow_down_rounded,
                                           size: 16,
                                           color: isGenreActive
-                                              ? Colors.black
-                                              : AppColors.textSecondary,
+                                              ? AppColors.primaryActionFg
+                                              : AppColors.textMuted,
                                         ),
                                       ],
                                     ),
@@ -955,43 +943,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.movie_rounded,
-                                size: 18,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(width: 8),
                               Text(
                                 s.tr(
                                   'Seluruh Film',
                                   'All Movies',
                                   'सभी फ़िल्में',
                                 ),
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '${moviesList.length}${paginatedMoviesState.hasMore ? '+' : ''}',
-                                  style: const TextStyle(
-                                    color: AppColors.primary,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              const SizedBox(width: CinevaTokens.s8),
+                              Text(
+                                '${moviesList.length}${paginatedMoviesState.hasMore ? '+' : ''}',
+                                style: GoogleFonts.jetBrainsMono(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  fontFeatures: CinevaTokens.tabularFigures,
                                 ),
                               ),
                             ],
@@ -1081,41 +1053,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.tv_rounded,
-                                size: 18,
-                                color: Colors.blue,
-                              ),
-                              const SizedBox(width: 8),
                               Text(
                                 s.tr(
                                   'Seluruh Serial TV',
                                   'All TV Shows',
                                   'सभी टीवी सीरीज़',
                                 ),
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '${tvList.length}${paginatedTvState.hasMore ? '+' : ''}',
-                                  style: TextStyle(
-                                    color: Colors.blue.shade300,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              const SizedBox(width: CinevaTokens.s8),
+                              Text(
+                                '${tvList.length}${paginatedTvState.hasMore ? '+' : ''}',
+                                style: GoogleFonts.jetBrainsMono(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  fontFeatures: CinevaTokens.tabularFigures,
                                 ),
                               ),
                             ],
@@ -1268,13 +1226,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 '${activeGenre.getLocalizedLabel(false, s.language)} शैली में कोई सामग्री नहीं',
                               ),
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: CinevaTokens.s8),
                             Text(
                               s.tr(
                                 'Coba pilih genre lain atau atur ulang ke Semua Genre.',
@@ -1282,12 +1240,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 'कोई अन्य शैली चुनने का प्रयास करें या सभी शैलियों पर रीसेट करें।',
                               ),
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: CinevaTokens.s20),
                             ElevatedButton.icon(
                               onPressed: () {
                                 ref
@@ -1305,14 +1263,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.black,
+                                backgroundColor: AppColors.primaryActionBg,
+                                foregroundColor: AppColors.primaryActionFg,
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 12,
+                                  horizontal: CinevaTokens.s20,
+                                  vertical: CinevaTokens.s12,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(
+                                    CinevaTokens.radiusControl,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1324,14 +1284,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
               ),
 
-            // Clean spacing for bottom navigation bar
+            // Edge-to-edge bottom clearance for mobile bottom nav & gesture bar
             SliverToBoxAdapter(
               child: SizedBox(
-                height: MediaQuery.of(context).padding.bottom + 48,
+                height: CinevaEdgeToEdge.shellScrollBottomPadding(
+                  context,
+                  hasBottomNav: !isWide,
+                ),
               ),
             ),
           ],
         ),
+          ),
+          const StatusBarProtection(),
+        ],
       ),
     );
   }

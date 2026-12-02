@@ -236,7 +236,7 @@ class _WatchPartyDynamicIslandState extends State<WatchPartyDynamicIsland>
                                         style: TextStyle(
                                           color: Color(0xFFFFD54F),
                                           fontSize: 8.5,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),

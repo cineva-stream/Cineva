@@ -119,7 +119,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
           backgroundColor: Colors.red.shade900,
           content: Text(
             result.errorMessage ?? s.scannerFailed,
-            style: GoogleFonts.inter(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: Colors.white),
           ),
           action: SnackBarAction(
             label: s.retry,
@@ -179,9 +179,9 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                 Text(
                   s.tvSyncSuccessTitle,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
                 ),
@@ -193,7 +193,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                       ? s.scannerSuccessViaCloud
                       : s.scannerSuccessViaLan,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                     height: 1.4,
@@ -215,7 +215,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                     child: Text(
                       s.scannerSuccessDetailed(watchlistCount, historyCount),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primaryLight,
@@ -243,7 +243,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                     ),
                     child: Text(
                       s.scannerDone,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -287,7 +287,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                     const SizedBox(width: 10),
                     Text(
                       s.scannerManualDialogTitle,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -298,7 +298,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                 const SizedBox(height: 12),
                 Text(
                   s.scannerManualDialogDesc,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.5,
                     color: AppColors.textSecondary,
                   ),
@@ -306,10 +306,10 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                 const SizedBox(height: 14),
                 TextField(
                   controller: topicCtrl,
-                  style: GoogleFonts.inter(color: Colors.white, fontSize: 13),
+                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     labelText: s.scannerManualTopicLabel,
-                    labelStyle: GoogleFonts.inter(
+                    labelStyle: GoogleFonts.plusJakartaSans(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -323,10 +323,10 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                 const SizedBox(height: 10),
                 TextField(
                   controller: keyCtrl,
-                  style: GoogleFonts.inter(color: Colors.white, fontSize: 13),
+                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     labelText: s.scannerManualKeyLabel,
-                    labelStyle: GoogleFonts.inter(
+                    labelStyle: GoogleFonts.plusJakartaSans(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -345,7 +345,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                       onPressed: () => Navigator.of(ctx).pop(),
                       child: Text(
                         s.scannerCancelBtn,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -371,7 +371,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                       ),
                       child: Text(
                         s.scannerSendBtn,
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -465,7 +465,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                   ),
                   Text(
                     s.scannerTitle,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -513,7 +513,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                   Text(
                     s.scannerInstructions,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13.5,
                       color: Colors.white70,
                       shadows: [
@@ -534,7 +534,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                     ),
                     label: Text(
                       s.scannerManualEntryBtn,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primaryLight,
@@ -574,7 +574,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                     const SizedBox(height: 20),
                     Text(
                       _statusText ?? s.scannerConnecting,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -583,7 +583,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                     const SizedBox(height: 6),
                     Text(
                       s.scannerDoNotClose,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12.5,
                         color: AppColors.textSecondary,
                       ),

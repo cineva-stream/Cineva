@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../domain/models/download_item.dart';
 import '../providers/download_provider.dart';
@@ -78,7 +79,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
           ),
           title: Text(
             s.downloadTitle,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -180,7 +181,12 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
         );
         if (gridCols >= 2) {
           return GridView.builder(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              8,
+              20,
+              CinevaEdgeToEdge.scrollBottomPadding(context),
+            ),
             physics: const BouncingScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: gridCols,
@@ -193,7 +199,12 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            8,
+            16,
+            CinevaEdgeToEdge.scrollBottomPadding(context),
+          ),
           physics: const BouncingScrollPhysics(),
           itemCount: items.length,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -273,7 +284,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
                   gridCols >= 2 ? 20 : 16,
                   4,
                   gridCols >= 2 ? 20 : 16,
-                  24,
+                  CinevaEdgeToEdge.scrollBottomPadding(context),
                 ),
                 physics: const BouncingScrollPhysics(),
                 children: [
@@ -385,7 +396,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? Colors.black : Colors.white70,
@@ -423,7 +434,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
       children: [
         Text(
           title,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -432,7 +443,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
         ),
         Text(
           subtitle,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             color: AppColors.textMuted,
           ),
@@ -464,7 +475,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
             const SizedBox(height: 16),
             Text(
               title,
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -474,7 +485,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
             Text(
               description,
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.4,
@@ -525,7 +536,7 @@ class _TabButton extends StatelessWidget {
           children: [
             Text(
               label,
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? AppColors.primary : AppColors.textSecondary,
@@ -672,7 +683,7 @@ class _InProgressCard extends ConsumerWidget {
                   children: [
                     Text(
                       item.title,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -685,7 +696,7 @@ class _InProgressCard extends ConsumerWidget {
                       item.isTv
                           ? 'S${item.seasonNumber} E${item.episodeNumber}${item.episodeTitle != null ? ' • ${item.episodeTitle}' : ''}'
                           : '${item.releaseYear} • ${item.resolution}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textSecondary,
                       ),
@@ -722,7 +733,7 @@ class _InProgressCard extends ConsumerWidget {
                                   s.downloadStatusFinalizing,
                                   style: GoogleFonts.jetBrainsMono(
                                     fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: AppColors.primary,
                                     letterSpacing: 0.3,
                                   ),
@@ -769,7 +780,7 @@ class _InProgressCard extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         s.downloadFinalizingHint,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 10,
                           color: Colors.white.withValues(alpha: 0.72),
                           height: 1.25,
@@ -903,7 +914,7 @@ class _CompletedMovieCard extends ConsumerWidget {
                 children: [
                   Text(
                     item.title,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -916,7 +927,7 @@ class _CompletedMovieCard extends ConsumerWidget {
                     item.releaseYear.isNotEmpty
                         ? '${s.downloadModalMovie} • ${item.releaseYear}'
                         : s.downloadModalMovie,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
@@ -1050,7 +1061,7 @@ class _CompletedMovieCard extends ConsumerWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           s.tr('Hapus Unduhan?', 'Delete Download?', 'डाउनलोड हटाएं?'),
-          style: GoogleFonts.outfit(color: Colors.white),
+          style: GoogleFonts.plusJakartaSans(color: Colors.white),
         ),
         content: Text(
           s.tr(
@@ -1058,7 +1069,7 @@ class _CompletedMovieCard extends ConsumerWidget {
             '"${item.title}" will be deleted from your device storage.',
             '"${item.title}" आपके डिवाइस स्टोरेज से हटा दिया जाएगा।',
           ),
-          style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 13),
+          style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
@@ -1196,7 +1207,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                       children: [
                         Text(
                           first.title,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -1211,7 +1222,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                             '${sortedSeasonKeys.length} Seasons • ${widget.episodes.length} Episodes',
                             '${sortedSeasonKeys.length} सीज़न • ${widget.episodes.length} एपिसोड',
                           ),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             color: AppColors.textSecondary,
                           ),
@@ -1239,7 +1250,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                               widget.isExpanded
                                   ? appStrings.tr('Tutup Daftar', 'Collapse List', 'सूची बंद करें')
                                   : appStrings.tr('Buka Episode', 'View Episodes', 'एपिसोड देखें'),
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textMuted,
@@ -1295,7 +1306,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                           const SizedBox(width: 8),
                           Text(
                             appStrings.downloadSelectSeason,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               color: Colors.white70,
@@ -1319,7 +1330,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                                       value: sNum,
                                       child: Text(
                                         'Season $sNum (${seasonsMap[sNum]?.length ?? 0} Episode)',
-                                        style: GoogleFonts.outfit(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w600,
                                           color: Colors.white,
@@ -1330,7 +1341,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                                     value: 0,
                                     child: Text(
                                       appStrings.downloadAllSeasons(widget.episodes.length),
-                                      style: GoogleFonts.outfit(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.primary,
@@ -1409,7 +1420,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
               const SizedBox(width: 6),
               Text(
                 'Season $seasonNum',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -1438,7 +1449,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   title: Text(
                     s.tr('Hapus Season $seasonNum?', 'Delete Season $seasonNum?', 'सीज़न $seasonNum हटाएं?'),
-                    style: GoogleFonts.outfit(color: Colors.white),
+                    style: GoogleFonts.plusJakartaSans(color: Colors.white),
                   ),
                   content: Text(
                     s.tr(
@@ -1446,7 +1457,7 @@ class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
                       'All ${episodes.length} episodes in Season $seasonNum ($seriesTitle) will be deleted.',
                       'सीज़न $seasonNum ($seriesTitle) के सभी ${episodes.length} एपिसोड हटा दिए जाएंगे।',
                     ),
-                    style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 13),
+                    style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary, fontSize: 13),
                   ),
                   actions: [
                     TextButton(
@@ -1546,7 +1557,7 @@ class _EpisodeCard extends ConsumerWidget {
                   item.episodeTitle != null && item.episodeTitle!.isNotEmpty
                       ? item.episodeTitle!
                       : 'Episode ${item.episodeNumber ?? 1}',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -1616,7 +1627,7 @@ class _EpisodeCard extends ConsumerWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   title: Text(
                     s.tr('Hapus Episode?', 'Delete Episode?', 'एपिसोड हटाएं?'),
-                    style: GoogleFonts.outfit(color: Colors.white),
+                    style: GoogleFonts.plusJakartaSans(color: Colors.white),
                   ),
                   content: Text(
                     s.tr(
@@ -1624,7 +1635,7 @@ class _EpisodeCard extends ConsumerWidget {
                       'Episode ${item.episodeNumber ?? 1} (${item.title}) will be deleted.',
                       'एपिसोड ${item.episodeNumber ?? 1} (${item.title}) हटा दिया जाएगा।',
                     ),
-                    style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 13),
+                    style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary, fontSize: 13),
                   ),
                   actions: [
                     TextButton(

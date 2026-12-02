@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/utils/tmdb_genres.dart';
@@ -54,8 +55,8 @@ class MovieCard extends ConsumerWidget {
 
     return RepaintBoundary(
       child: TvFocusable(
-        focusedScale: 1.08,
-        borderRadius: BorderRadius.circular(14),
+        focusedScale: 1.02,
+        borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
         onTap: onTap ??
             () {
               if (effectiveIsTv) {
@@ -71,21 +72,18 @@ class MovieCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // ── Pure Poster Image Container ──
+              // ── Pure Poster Artwork Container (12px radius + quiet 8% hairline) ──
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
+                    border: Border.all(
+                      color: AppColors.hairline,
+                      width: 1.0,
+                    ),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -99,49 +97,57 @@ class MovieCard extends ConsumerWidget {
                           memCacheHeight: 410,
                           fit: BoxFit.cover,
                           placeholder: (context, url) => Container(
-                            color: AppColors.surfaceVariant,
+                            color: AppColors.surface,
                             child: Center(
                               child: Icon(
                                 isTv ? Icons.tv_rounded : Icons.movie_outlined,
                                 color: AppColors.textMuted,
-                                size: 28,
+                                size: 24,
                               ),
                             ),
                           ),
                           errorWidget: (context, url, error) => Container(
-                            color: AppColors.surfaceVariant,
+                            color: AppColors.surface,
                             child: Center(
                               child: Icon(
                                 isTv ? Icons.tv_off_outlined : Icons.broken_image_outlined,
                                 color: AppColors.textMuted,
-                                size: 28,
+                                size: 24,
                               ),
                             ),
                           ),
                         ),
 
-                        // ── TMDb Rating Badge (Clean, semi-transparent black, borderless) ──
+                        // ── Quiet Rating Meta Tag (Tabular Mono Figures, Nested Radius 6px) ──
                         if (showRating && movie.voteAverage > 0)
                           Positioned(
-                            top: 8,
-                            right: 8,
+                            top: CinevaTokens.s8,
+                            right: CinevaTokens.s8,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(6),
+                                color: AppColors.chromeRail.withValues(alpha: 0.78),
+                                borderRadius: BorderRadius.circular(CinevaTokens.radiusTag),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.star_rounded, color: AppColors.star, size: 12),
+                                  const Icon(
+                                    Icons.star_rounded,
+                                    color: AppColors.primary,
+                                    size: 12,
+                                  ),
                                   const SizedBox(width: 3),
                                   Text(
                                     movie.voteAverage.toStringAsFixed(1),
-                                    style: GoogleFonts.inter(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
+                                    style: GoogleFonts.jetBrainsMono(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textPrimary,
+                                      fontFeatures: CinevaTokens.tabularFigures,
                                     ),
                                   ),
                                 ],
@@ -154,55 +160,57 @@ class MovieCard extends ConsumerWidget {
                 ),
               ),
 
-              const SizedBox(height: 6),
+              const SizedBox(height: CinevaTokens.s8),
 
-              // ── Title Below Poster ──
+              // ── Title Below Poster (Plus Jakarta Sans w500, 0 letter spacing) ──
               Text(
                 movie.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: -0.2,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                  letterSpacing: 0,
+                  height: 1.25,
                 ),
               ),
 
               const SizedBox(height: 2),
 
-              // ── Year & Genre Below Title ──
+              // ── Quiet Year & Genre Meta Row ──
               Row(
                 children: [
                   if (movie.year.isNotEmpty) ...[
                     Text(
                       movie.year,
-                      style: GoogleFonts.inter(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.textMuted,
+                        fontFeatures: CinevaTokens.tabularFigures,
+                      ),
+                    ),
+                    const SizedBox(width: CinevaTokens.s4),
+                    const Text(
+                      '·',
+                      style: TextStyle(
+                        fontSize: 11,
                         color: AppColors.textMuted,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Container(
-                      width: 2.5,
-                      height: 2.5,
-                      decoration: const BoxDecoration(
-                        color: AppColors.textMuted,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: CinevaTokens.s4),
                   ],
                   Flexible(
                     child: Text(
                       primaryGenre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.primaryLight,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
@@ -235,24 +243,18 @@ class Top10MovieCard extends StatelessWidget {
       child: Stack(
         alignment: Alignment.bottomLeft,
         children: [
-          // Giant Rank Number in the background/left
+          // Giant Rank Number in the background/left (Tabular Mono, Zero Glow)
           Positioned(
             left: 0,
             bottom: 22,
             child: Text(
               '$rank',
-              style: GoogleFonts.outfit(
-                fontSize: 100,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -6.0,
-                color: AppColors.surfaceElevated.withValues(alpha: 0.8),
-                shadows: [
-                  Shadow(
-                    color: AppColors.primary.withValues(alpha: 0.35),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+              style: GoogleFonts.jetBrainsMono(
+                fontSize: 88,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -4.0,
+                color: AppColors.surfaceElevated,
+                fontFeatures: CinevaTokens.tabularFigures,
               ),
             ),
           ),
@@ -271,31 +273,27 @@ class Top10MovieCard extends StatelessWidget {
             ),
           ),
 
-          // Top Rank Badge on the poster
+          // Quiet Nested Rank Tag on the poster
           Positioned(
-            top: 8,
-            right: 8,
+            top: CinevaTokens.s8,
+            right: CinevaTokens.s8,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFF9500), Color(0xFFFF5E3A)],
+                color: AppColors.chromeRail.withValues(alpha: 0.88),
+                borderRadius: BorderRadius.circular(CinevaTokens.radiusTag),
+                border: Border.all(
+                  color: AppColors.hairline,
+                  width: 1.0,
                 ),
-                borderRadius: BorderRadius.circular(6),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.4),
-                    blurRadius: 6,
-                  ),
-                ],
               ),
               child: Text(
-                'TOP $rank',
-                style: GoogleFonts.inter(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.black,
-                  letterSpacing: 0.5,
+                '#$rank',
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                  fontFeatures: CinevaTokens.tabularFigures,
                 ),
               ),
             ),

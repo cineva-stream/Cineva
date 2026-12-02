@@ -1,101 +1,107 @@
 import 'package:flutter/material.dart';
 
-/// Refined Color Palette for Cineva based on the 60-30-10 Design Rule.
+/// Refined Color Palette for Cineva ("Private Screening Room" Graphite System).
 ///
-/// Hierarchy:
-/// - 60% Dominant Base: Pure OLED Pitch Black & Deep Obsidian canvas.
-/// - 30% Secondary Structure: Charcoal Glass surfaces, frosted card containers, and squircle borders.
-/// - 10% Focal Accent: Cinema Amber Gold and Adaptive Media-driven Vibrant Accents.
+/// Built following Unslop principles:
+/// - One matte graphite neutral ramp (`#0C0C0D`, `#111113`, `#18181B`, `#222226`)
+///   so film posters and backdrops carry the color instead of the chrome.
+/// - Three clear text roles (`#F2F0EC`, `#A1A09C`, `#787773`).
+/// - One focal signature accent: Tungsten Amber (`#F59E0B`), used sparingly
+///   for active selection, live indicators, and key focus states.
+/// - Quiet hairlines (`8%` primary text opacity) for depth instead of colored glows.
 class AppColors {
   AppColors._();
 
-  // ── 10% Focal Accent (Cinema Amber & Golden Ember) ──
-  static const Color primary = Color(0xFFFF9500);       // Cinema Amber
-  static const Color primaryDark = Color(0xFFE67E00);
-  static const Color primaryLight = Color(0xFFFFB347);
-  static const Color primaryVibrant = Color(0xFFFF8000);
+  // ── Signature Accent (Tungsten Amber) ──
+  static const Color primary = Color(0xFFF59E0B);       // Tungsten Amber
+  static const Color primaryDark = Color(0xFFD97706);
+  static const Color primaryLight = Color(0xFFFBBF24);
+  static const Color primaryVibrant = Color(0xFFF59E0B);
 
-  static const Color accent = Color(0xFFFFB800);         // Warm Gold
-  static const Color accentDark = Color(0xFFCC9300);
-  static const Color accentLight = Color(0xFFFFD466);
+  static const Color accent = Color(0xFFF59E0B);
+  static const Color accentDark = Color(0xFFB45309);
+  static const Color accentLight = Color(0xFFFCD34D);
 
-  // ── 60% Dominant Base Canvas (Pure OLED Black) ──
-  static const Color background = Color(0xFF000000);     // Pure OLED Black
-  static const Color canvas = Color(0xFF07070A);         // Deep Space Obsidian
+  // ── Quiet High-Contrast Primary Button on Dark (Off-White + Matte Dark Ink) ──
+  static const Color primaryActionBg = Color(0xFFF2F0EC);
+  static const Color primaryActionFg = Color(0xFF111113);
 
-  // ── 30% Secondary Structured Surfaces (Glass & Cards) ──
-  static const Color surface = Color(0xFF121217);        // Charcoal Slate
-  static const Color surfaceVariant = Color(0xFF161622); // Card Surfaces
-  static const Color surfaceElevated = Color(0xFF1F1F2E);// Modals & Dialogs
-  static const Color surfaceGlass = Color(0xD9161622);   // Frosted Glassmorphism
+  // ── Graphite Neutral Surface Ramp (Screening Room) ──
+  static const Color chromeRail = Color(0xFF0C0C0D);      // Deepest surface (nav rail / bottom bar)
+  static const Color background = Color(0xFF111113);      // Page background
+  static const Color canvas = Color(0xFF0C0C0D);          // Deepest canvas
+  static const Color surface = Color(0xFF18181B);         // Card surface
+  static const Color surfaceVariant = Color(0xFF1D1D20);  // Secondary card / container
+  static const Color surfaceElevated = Color(0xFF232327); // Raised / active row / input / modal
+  static const Color surfaceGlass = Color(0xEB18181B);    // Solid-reading overlay surface
 
-  // ── Borders & Outlines ──
-  static const Color borderSubtle = Color(0x14FFFFFF);   // 8% White Border
-  static const Color borderFocused = Color(0x33FFFFFF);  // 20% White Border
-  static const Color borderGlow = Color(0x40FF9500);     // 25% Amber Border
+  // ── Quiet Hairlines (Primary Text at 8% / 18% Opacity) ──
+  static const Color hairline = Color(0x14F2F0EC);        // 8% off-white hairline
+  static const Color borderSubtle = Color(0x14F2F0EC);    // 8% off-white hairline
+  static const Color borderFocused = Color(0x2EF2F0EC);   // 18% off-white hairline
+  static const Color borderGlow = Color(0x4DF59E0B);      // Quiet amber focus ring
 
-  // ── Text Hierarchy ──
-  static const Color textPrimary = Color(0xFFF8F8FA);    // High contrast crisp white
-  static const Color textSecondary = Color(0xFFA1A1AA);  // Slate grey
-  static const Color textMuted = Color(0xFF71717A);      // Muted caption grey
+  // ── Three Neutral Text Roles ──
+  static const Color textPrimary = Color(0xFFF2F0EC);     // Warm off-white primary text
+  static const Color textSecondary = Color(0xFFA1A09C);   // Neutral secondary text
+  static const Color textMuted = Color(0xFF787773);       // Muted meta & icons (~4.5:1 on dark)
 
-  // ── Semantic & Functional ──
-  static const Color error = Color(0xFFFF453A);
-  static const Color success = Color(0xFF30D158);
-  static const Color warning = Color(0xFFFFD60A);
-  static const Color info = Color(0xFF0A84FF);
-  static const Color star = Color(0xFFFFC107);
+  // ── Toned-Down Semantic Colors ──
+  static const Color error = Color(0xFFE5484D);
+  static const Color success = Color(0xFF4CC38A);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color info = Color(0xFF60A5FA);
+  static const Color star = Color(0xFFF59E0B);
 
-  // ── Gradients ──
+  // ── Subtle Single-Tone Gradients (Zero Hue-to-Hue Slop) ──
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFFFF9500), Color(0xFFFF5E3A)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
+    colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
   );
 
   static const LinearGradient cardGradient = LinearGradient(
-    colors: [Color(0xFF151520), Color(0xFF1A1A28)],
+    colors: [Color(0xFF1A1A1D), Color(0xFF161619)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
   static const LinearGradient heroOverlay = LinearGradient(
-    colors: [Colors.transparent, Color(0x99000000), Color(0xFF000000)],
+    colors: [Colors.transparent, Color(0x99111113), Color(0xFF111113)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     stops: [0.0, 0.65, 1.0],
   );
 
-  // ── Dynamic Ambient Mesh Gradients ──
-  /// Builds a smooth ambient mesh gradient that softly bleeds media color into pure black.
-  static LinearGradient ambientMesh(Color tintColor, {double opacity = 0.28}) {
+  /// Subtle neutral top scrim (kept for compatibility with callers).
+  static LinearGradient ambientMesh(Color tintColor, {double opacity = 0.08}) {
+    final safeAlpha = opacity.clamp(0.0, 0.12);
     return LinearGradient(
       colors: [
-        tintColor.withValues(alpha: opacity),
-        tintColor.withValues(alpha: opacity * 0.4),
+        tintColor.withValues(alpha: safeAlpha),
         Colors.transparent,
       ],
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      stops: const [0.0, 0.45, 1.0],
+      stops: const [0.0, 0.7],
     );
   }
 
-  /// Builds a soft radial glow centered on hero media.
-  static RadialGradient ambientRadial(Color tintColor, {double opacity = 0.35}) {
+  /// Subtle neutral radial scrim (kept for compatibility; restrained opacity).
+  static RadialGradient ambientRadial(Color tintColor, {double opacity = 0.10}) {
+    final safeAlpha = opacity.clamp(0.0, 0.12);
     return RadialGradient(
       center: const Alignment(0.0, -0.2),
-      radius: 0.95,
+      radius: 0.9,
       colors: [
-        tintColor.withValues(alpha: opacity),
-        tintColor.withValues(alpha: opacity * 0.3),
+        tintColor.withValues(alpha: safeAlpha),
         Colors.transparent,
       ],
-      stops: const [0.0, 0.5, 1.0],
+      stops: const [0.0, 0.8],
     );
   }
 
-  // ── Shimmer Effects ──
-  static const Color shimmerBase = Color(0xFF151520);
-  static const Color shimmerHighlight = Color(0xFF262638);
+  // ── Shimmer Effects (Neutral Graphite Steps) ──
+  static const Color shimmerBase = Color(0xFF18181B);
+  static const Color shimmerHighlight = Color(0xFF252529);
 }

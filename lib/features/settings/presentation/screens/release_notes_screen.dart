@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
@@ -50,7 +51,7 @@ class ReleaseNotesScreen extends ConsumerWidget {
         ),
         title: Text(
           s.settingsReleaseNotesTitle,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -58,6 +59,7 @@ class ReleaseNotesScreen extends ConsumerWidget {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -71,23 +73,28 @@ class ReleaseNotesScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
                   child: Text(
                     s.settingsReleaseNotesSubtitle,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                       height: 1.45,
                     ),
                   ),
                 ),
-                Divider(
+                const Divider(
                   height: 1,
                   thickness: 1,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                 ),
                 Expanded(
                   child: ListView.builder(
                     physics: const BouncingScrollPhysics(),
                     cacheExtent: 60,
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 36),
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      22,
+                      20,
+                      CinevaEdgeToEdge.scrollBottomPadding(context, extra: 32),
+                    ),
                     itemCount: entries.length,
                     itemBuilder: (context, index) {
                       final entry = entries[index];
@@ -179,7 +186,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
                     children: [
                       Text(
                         'v${entry.version}',
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: isLatest ? AppColors.primary : Colors.white,
@@ -189,7 +196,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         dateText,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textMuted,
@@ -227,7 +234,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
                           Expanded(
                             child: Text(
                               featureText,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w400,
                                 color: Colors.white.withValues(alpha: 0.88),

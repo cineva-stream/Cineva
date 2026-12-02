@@ -38,6 +38,9 @@ import '../../features/person/presentation/screens/person_detail_screen.dart';
 import '../../features/collection/presentation/screens/collection_detail_screen.dart';
 import '../../features/tv_universe/presentation/screens/tv_universe_screen.dart';
 import '../../features/watch_party/presentation/screens/watch_party_direct_join_screen.dart';
+import '../../features/youtube/domain/entities/youtube_models.dart';
+import '../../features/youtube/presentation/screens/youtube_home_screen.dart';
+import '../../features/youtube/presentation/screens/youtube_player_screen.dart';
 import '../../shared/widgets/main_shell.dart';
 import '../../shared/widgets/shell_pop_scope.dart';
 
@@ -786,6 +789,61 @@ final GoRouter appRouter = GoRouter(
             return SlideTransition(
               position: Tween<Offset>(
                 begin: const Offset(0.06, 0),
+                end: Offset.zero,
+              ).animate(curved),
+              child: FadeTransition(opacity: curved, child: child),
+            );
+          },
+        );
+      },
+    ),
+    GoRoute(
+      path: '/youtube',
+      name: 'youtubeHome',
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const YouTubeHomeScreen(),
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 230),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.06, 0),
+              end: Offset.zero,
+            ).animate(curved),
+            child: FadeTransition(opacity: curved, child: child),
+          );
+        },
+      ),
+    ),
+    GoRoute(
+      path: '/youtube/watch/:videoId',
+      name: 'youtubePlayer',
+      pageBuilder: (context, state) {
+        final videoId = state.pathParameters['videoId'] ?? '';
+        final initialVideo = state.extra is YouTubeVideoItem
+            ? state.extra as YouTubeVideoItem
+            : null;
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: YouTubePlayerScreen(
+            videoId: videoId,
+            initialVideo: initialVideo,
+          ),
+          transitionDuration: const Duration(milliseconds: 300),
+          reverseTransitionDuration: const Duration(milliseconds: 240),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.06),
                 end: Offset.zero,
               ).animate(curved),
               child: FadeTransition(opacity: curved, child: child),

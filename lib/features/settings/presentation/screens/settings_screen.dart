@@ -6,10 +6,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../shared/widgets/modern_flag_badge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../../backup/data/auto_backup_service.dart';
@@ -124,67 +126,66 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       backgroundColor: AppColors.surface,
       barrierColor: Colors.black.withValues(alpha: 0.75),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CinevaTokens.radiusSheet),
+        ),
       ),
       builder: (ctx) {
-        final bottomInset = MediaQuery.of(ctx).padding.bottom;
-        return SafeArea(
-          top: false,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(ctx).size.height * 0.85,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Drag handle pill
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 12, bottom: 8),
-                    width: 42,
-                    height: 4.5,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
+        final bottomInset = CinevaEdgeToEdge.imeBottomPadding(ctx, extra: 20);
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.85,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Drag handle pill
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 12, bottom: 8),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderFocused,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                // Header & Subtitle
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      header,
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          subtitle,
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: AppColors.textMuted,
-                            height: 1.35,
-                          ),
+              ),
+              // Header & Subtitle
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    header,
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        subtitle,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                          height: 1.35,
                         ),
-                      ],
+                      ),
                     ],
+                  ],
+                ),
+              ),
+              const Divider(color: AppColors.hairline, height: 1),
+              // Scrollable content list
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(20, 14, 20, bottomInset),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: children,
                   ),
                 ),
-                const Divider(color: Color(0x15FFFFFF), height: 1),
-                // Scrollable content list
-                Flexible(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(20, 14, 20, 24 + bottomInset),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: children,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
@@ -238,7 +239,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(width: 10),
           Text(
             s.settingsDefaultQuality,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -274,7 +275,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             title: Text(
               opt['label']!,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: isSelected ? AppColors.primary : Colors.white,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
@@ -282,7 +283,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             subtitle: Text(
               opt['desc']!,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textMuted,
                 fontSize: 11,
               ),
@@ -386,7 +387,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(width: 10),
           Text(
             s.settingsSubFontSize,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -421,7 +422,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             title: Text(
               item['label']!,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: isSelected ? AppColors.primary : Colors.white,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
@@ -429,7 +430,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             subtitle: Text(
               item['desc']!,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textMuted,
                 fontSize: 11,
               ),
@@ -495,7 +496,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(width: 10),
           Text(
             s.settingsSubBg,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -530,7 +531,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             title: Text(
               bg['label']!,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: isSelected ? AppColors.primary : Colors.white,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
@@ -538,7 +539,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             subtitle: Text(
               bg['desc']!,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textMuted,
                 fontSize: 11,
               ),
@@ -606,7 +607,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               'Legal & Policies',
               'कानूनी नीतियां और लाइसेंस',
             ),
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -648,7 +649,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             title: Text(
               doc['title'] as String,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
@@ -656,7 +657,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             subtitle: Text(
               doc['desc'] as String,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textMuted,
                 fontSize: 11,
               ),
@@ -685,7 +686,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           s.settingsClearCache,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontWeight: FontWeight.w700,
           ),
@@ -696,7 +697,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             'This will remove ${_cacheSizeMb.toStringAsFixed(1)} MB of cached posters and temporary buffering data on this device.',
             'यह इस डिवाइस पर संग्रहीत ${_cacheSizeMb.toStringAsFixed(1)} MB कैश्ड पोस्टर और अस्थायी बफरिंग डेटा को हटा देगा।',
           ),
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: AppColors.textSecondary,
             fontSize: 13,
             height: 1.4,
@@ -707,7 +708,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               s.dialogCancel,
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -730,7 +731,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       const SizedBox(width: 10),
                       Text(
                         '${s.dialogCacheCleaned} (0.0 MB)',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
                         ),
@@ -763,14 +764,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           s.settingsClearHistory,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontWeight: FontWeight.w700,
           ),
         ),
         content: Text(
           s.settingsClearHistoryDesc,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: AppColors.textSecondary,
             fontSize: 13,
             height: 1.4,
@@ -781,7 +782,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               s.dialogCancel,
-              style: GoogleFonts.inter(color: AppColors.textMuted),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -802,7 +803,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const SizedBox(width: 10),
                         Text(
                           s.dialogHistoryCleared,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -844,7 +845,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(width: 12),
             Text(
               s.backupCreating,
-              style: GoogleFonts.inter(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white),
             ),
           ],
         ),
@@ -870,7 +871,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Expanded(
                 child: Text(
                   '${s.backupExportSuccess} (${result.watchlistCount} watchlist, ${result.historyCount} riwayat)',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.w500,
                   ),
@@ -887,7 +888,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             result.errorMessage ?? s.backupExportFailed,
-            style: GoogleFonts.inter(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: Colors.white),
           ),
         ),
       );
@@ -917,7 +918,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     result.watchlistCount,
                     result.historyCount,
                   ),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.w500,
                   ),
@@ -934,7 +935,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             result.errorMessage ?? s.backupImportFailed,
-            style: GoogleFonts.inter(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: Colors.white),
           ),
         ),
       );
@@ -963,37 +964,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 0,
                 16,
                 0,
-                MediaQuery.of(context).padding.bottom + 76,
+                CinevaEdgeToEdge.shellScrollBottomPadding(
+                  context,
+                  hasBottomNav: !isWideScreenLayout(
+                    context,
+                    isTv: ref.watch(isTvProvider),
+                  ),
+                ),
               ),
               children: [
-                // Page Header
+                // Page Header (Quiet Screening Room Typography, Zero Accent Bar)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 3.5,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        s.settingsTitle,
-                        style: GoogleFonts.outfit(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                    ],
+                  padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s20),
+                  child: Text(
+                    s.settingsTitle,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: CinevaTokens.s24),
 
                 // ── SECTION: ACCOUNT (Profile, View Stats, QR Scan) ──
                 _buildSectionHeader(s.settingsAccountSection, Iconsax.user),
@@ -1019,53 +1013,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             horizontal: 20,
                             vertical: 14,
                           ),
-                          child: Row(
-                            children: [
-                              AvatarDisplay(
-                                avatarId: profile.avatarId,
-                                customAvatarPath: profile.customAvatarPath,
-                                size: 46,
-                                showGlow: false,
-                                borderWidth: 1.5,
-                                borderColor: AppColors.primary,
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      profile.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 16.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
+                        child: Row(
+                          children: [
+                            AvatarDisplay(
+                              avatarId: profile.avatarId,
+                              customAvatarPath: profile.customAvatarPath,
+                              size: 44,
+                              showGlow: false,
+                              borderWidth: 1.0,
+                              borderColor: AppColors.borderFocused,
+                            ),
+                            const SizedBox(width: CinevaTokens.s12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    profile.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textPrimary,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '@${profile.username} • ${s.settingsAccountProfileDesc}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.inter(
-                                        fontSize: 12,
-                                        color: AppColors.textSecondary,
-                                      ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '@${profile.username} • ${s.settingsAccountProfileDesc}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      color: AppColors.textMuted,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              const Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: AppColors.textMuted,
-                                size: 14,
-                              ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: CinevaTokens.s8),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: AppColors.textMuted,
+                              size: 18,
+                            ),
+                          ],
+                        ),
                         ),
                       ),
                       _buildCardDivider(),
@@ -1108,24 +1102,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                         ModernFlagBadge(
                           countryCode: currentAppLang.flagCountryCode,
-                          width: 26,
-                          height: 18,
+                          width: 24,
+                          height: 16,
                           borderRadius: 4,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: CinevaTokens.s8),
                         Text(
                           currentAppLang.localizedLabel(currentAppLang),
-                          style: GoogleFonts.inter(
-                            color: AppColors.primaryLight,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: CinevaTokens.s4),
                         const Icon(
-                          Icons.arrow_forward_ios_rounded,
+                          Icons.chevron_right_rounded,
                           color: AppColors.textMuted,
-                          size: 13,
+                          size: 18,
                         ),
                       ],
                     ),
@@ -1140,32 +1134,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     trailingWidget: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            currentContentPref
-                                .getLocalizedLabel(s.isIndonesian, s.language)
-                                .split(' ')
-                                .first,
-                            style: GoogleFonts.inter(
-                              color: AppColors.primaryLight,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
+                        Text(
+                          currentContentPref
+                              .getLocalizedLabel(s.isIndonesian, s.language)
+                              .split(' ')
+                              .first,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: CinevaTokens.s4),
                         const Icon(
-                          Icons.arrow_forward_ios_rounded,
+                          Icons.chevron_right_rounded,
                           color: AppColors.textMuted,
-                          size: 13,
+                          size: 18,
                         ),
                       ],
                     ),
@@ -1240,7 +1224,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ],
                         Text(
                           currentSubLang.code.toUpperCase(),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.primaryLight,
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -1305,7 +1289,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       child: Text(
                         '${_cacheSizeMb.toStringAsFixed(1)} MB',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.primaryLight,
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
@@ -1447,21 +1431,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildSectionHeader(String title, IconData icon) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(
+        CinevaTokens.s20,
+        CinevaTokens.s4,
+        CinevaTokens.s20,
+        CinevaTokens.s8,
+      ),
+      child: Text(
+        title,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textMuted,
+          letterSpacing: 0,
+        ),
       ),
     );
   }
@@ -1470,23 +1453,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isWide = MediaQuery.sizeOf(context).width >= 700;
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.symmetric(horizontal: isWide ? 20 : 0),
+      margin: EdgeInsets.symmetric(horizontal: isWide ? CinevaTokens.s20 : 0),
       decoration: BoxDecoration(
-        color: isWide
-            ? AppColors.surface.withValues(alpha: 0.65)
-            : AppColors.background,
-        borderRadius: isWide ? BorderRadius.circular(16) : null,
+        color: isWide ? AppColors.surface : AppColors.background,
+        borderRadius: isWide
+            ? BorderRadius.circular(CinevaTokens.radiusCard)
+            : null,
         border: isWide
-            ? Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1)
-            : Border(
-                top: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  width: 0.8,
-                ),
-                bottom: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  width: 0.8,
-                ),
+            ? Border.all(color: AppColors.hairline, width: 1.0)
+            : const Border(
+                top: BorderSide(color: AppColors.hairline, width: 1.0),
+                bottom: BorderSide(color: AppColors.hairline, width: 1.0),
               ),
       ),
       child: Column(children: children),
@@ -1494,11 +1471,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildCardDivider() {
-    return Divider(
-      color: Colors.white.withValues(alpha: 0.07),
+    return const Divider(
+      color: AppColors.hairline,
       height: 1,
-      thickness: 0.8,
-      indent: 72,
+      thickness: 1.0,
+      indent: 56,
       endIndent: 20,
     );
   }
@@ -1525,67 +1502,76 @@ class _SettingsTileItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return TvFocusable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
       scaleOnFocus: 1.0,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(
+          horizontal: CinevaTokens.s20,
+          vertical: CinevaTokens.s12,
+        ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(12),
+            SizedBox(
+              width: 24,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
               ),
-              child: Icon(icon, size: 19, color: AppColors.primaryLight),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: CinevaTokens.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
+                      letterSpacing: 0,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
                       fontWeight: FontWeight.w400,
                       color: AppColors.textMuted,
+                      letterSpacing: 0,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: CinevaTokens.s8),
             if (trailingWidget != null)
               trailingWidget!
             else if (trailingText != null) ...[
               Text(
                 trailingText!,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.jetBrainsMono(
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                  fontFeatures: CinevaTokens.tabularFigures,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: CinevaTokens.s4),
               const Icon(
                 Icons.chevron_right_rounded,
-                size: 16,
+                size: 18,
                 color: AppColors.textMuted,
               ),
             ] else
               const Icon(
                 Icons.chevron_right_rounded,
-                size: 16,
+                size: 18,
                 color: AppColors.textMuted,
               ),
           ],
@@ -1614,40 +1600,48 @@ class _SettingsToggleItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return TvFocusable(
       onTap: () => onChanged(!value),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
       scaleOnFocus: 1.0,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: CinevaTokens.s20,
+          vertical: CinevaTokens.s12,
+        ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(12),
+            SizedBox(
+              width: 24,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
               ),
-              child: Icon(icon, size: 19, color: AppColors.primaryLight),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: CinevaTokens.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: AppColors.textPrimary,
+                      letterSpacing: 0,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
                       fontWeight: FontWeight.w400,
                       color: AppColors.textMuted,
+                      letterSpacing: 0,
                     ),
                   ),
                 ],
@@ -1657,8 +1651,8 @@ class _SettingsToggleItem extends StatelessWidget {
               value: value,
               onChanged: onChanged,
               activeTrackColor: AppColors.primary,
-              activeThumbColor: Colors.black,
-              inactiveTrackColor: AppColors.surfaceVariant,
+              activeThumbColor: AppColors.primaryActionFg,
+              inactiveTrackColor: AppColors.surfaceElevated,
             ),
           ],
         ),
@@ -1749,7 +1743,7 @@ class _SubtitleLanguagePickerSheetState
                   Expanded(
                     child: Text(
                       widget.strings.settingsSubLanguage,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -1782,11 +1776,11 @@ class _SubtitleLanguagePickerSheetState
                 ),
                 child: TextField(
                   controller: _searchCtrl,
-                  style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
                   cursorColor: AppColors.primary,
                   decoration: InputDecoration(
                     hintText: widget.strings.settingsSearchLanguage,
-                    hintStyle: GoogleFonts.inter(
+                    hintStyle: GoogleFonts.plusJakartaSans(
                       color: AppColors.textMuted,
                       fontSize: 13,
                     ),
@@ -1825,7 +1819,7 @@ class _SubtitleLanguagePickerSheetState
                         padding: const EdgeInsets.all(32),
                         child: Text(
                           widget.strings.settingsNoLanguageFound,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textMuted,
                             fontSize: 14,
                           ),
@@ -1895,7 +1889,7 @@ class _SubtitleLanguagePickerSheetState
                                   ),
                             title: Text(
                               lang.displayName,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: isSelected
                                     ? AppColors.primary
                                     : Colors.white,

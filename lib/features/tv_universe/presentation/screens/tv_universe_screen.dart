@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
@@ -65,14 +66,14 @@ class TvUniverseScreen extends ConsumerWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1E1610), Color(0xFF121218), Color(0xFF000000)],
+          colors: [AppColors.surfaceElevated, AppColors.surface, AppColors.background],
         ),
       ),
-      child: Center(
+      child: const Center(
         child: Icon(
           Icons.movie_filter_rounded,
           size: 64,
-          color: AppColors.primary.withValues(alpha: 0.15),
+          color: AppColors.textMuted,
         ),
       ),
     );
@@ -151,7 +152,7 @@ class TvUniverseScreen extends ConsumerWidget {
         body: Center(
           child: Text(
             'Universe not found',
-            style: GoogleFonts.inter(color: AppColors.textMuted),
+            style: GoogleFonts.plusJakartaSans(color: AppColors.textMuted),
           ),
         ),
       );
@@ -161,7 +162,10 @@ class TvUniverseScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: CustomScrollView(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           // ── Backdrop Sliver AppBar ──
@@ -224,9 +228,9 @@ class TvUniverseScreen extends ConsumerWidget {
                             ),
                             child: Text(
                               s.tvUniverseWatchOrder.toUpperCase(),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.primary,
                                 letterSpacing: 0.8,
                               ),
@@ -235,7 +239,7 @@ class TvUniverseScreen extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Text(
                             s.tvUniverseCountSeries(universe.entries.length),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary,
@@ -246,9 +250,9 @@ class TvUniverseScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Text(
                         universe.name,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 26,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
                       ),
@@ -256,7 +260,7 @@ class TvUniverseScreen extends ConsumerWidget {
                         const SizedBox(height: 10),
                         Text(
                           universe.description,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                             height: 1.5,
@@ -274,7 +278,7 @@ class TvUniverseScreen extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Text(
                             s.tvUniverseChronologicalOrder,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -349,7 +353,14 @@ class TvUniverseScreen extends ConsumerWidget {
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 40)),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: CinevaEdgeToEdge.scrollBottomPadding(context, extra: 32),
+            ),
+          ),
+        ],
+      ),
+          const StatusBarProtection(),
         ],
       ),
     );
@@ -431,9 +442,9 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                   child: Center(
                     child: Text(
                       '${entry.orderIndex}',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.primary,
                       ),
                     ),
@@ -512,9 +523,9 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                             ),
                             child: Text(
                               entry.type.localizedLabel(s),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: badgeColor,
                               ),
                             ),
@@ -522,7 +533,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                           const SizedBox(width: 8),
                           Text(
                             entry.yearRange,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textMuted,
@@ -533,7 +544,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                       const SizedBox(height: 5),
                       Text(
                         entry.title,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -542,7 +553,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         entry.note,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                           height: 1.4,
@@ -559,7 +570,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                           const SizedBox(width: 4),
                           Text(
                             s.tvUniverseViewSeries,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,

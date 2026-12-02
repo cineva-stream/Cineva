@@ -74,7 +74,7 @@ class WatchPartyBetaNoticeCard extends StatelessWidget {
                         strings.watchPartyBetaBadge,
                         style: GoogleFonts.jetBrainsMono(
                           fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: const Color(0xFFFFB300),
                           letterSpacing: 0.5,
                         ),
@@ -84,7 +84,7 @@ class WatchPartyBetaNoticeCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         strings.watchPartyBetaNoticeTitle,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -98,7 +98,7 @@ class WatchPartyBetaNoticeCard extends StatelessWidget {
                 const SizedBox(height: 3.5),
                 Text(
                   strings.watchPartyBetaNoticeDesc,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
                     color: AppColors.textSecondary,
                     height: 1.35,

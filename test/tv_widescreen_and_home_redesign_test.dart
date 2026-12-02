@@ -110,7 +110,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
 
       expect(find.byType(AiringCalendarBanner), findsOneWidget);
-      expect(find.text('2 TAB'), findsOneWidget);
+      expect(find.text('2 TAB'), findsNothing);
       expect(find.text('Buka'), findsOneWidget);
     });
 
@@ -137,8 +137,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('LIVE RADAR'), findsOneWidget);
-      expect(find.text('2 TAB'), findsOneWidget);
+      expect(find.text('Jadwal rilis'), findsOneWidget);
+      expect(find.text('LIVE RADAR'), findsNothing);
+      expect(find.text('2 TAB'), findsNothing);
       expect(find.text('Buka Jadwal Lengkap'), findsOneWidget);
     });
   });
@@ -191,7 +192,7 @@ void main() {
       expect(find.byType(MovieCarousel), findsOneWidget);
       expect(find.byType(AiringCalendarBanner), findsOneWidget);
       expect(find.text('Cineva Premiere Movie'), findsOneWidget);
-      expect(find.text('LIVE RADAR'), findsOneWidget);
+      expect(find.text('Jadwal rilis'), findsOneWidget);
       expect(find.text('Buka Jadwal Lengkap'), findsOneWidget);
     });
 

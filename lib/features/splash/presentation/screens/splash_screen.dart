@@ -125,7 +125,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               s.onboardingGoogleSyncSuccessGoHome,
-              style: GoogleFonts.inter(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white),
             ),
           ),
         );
@@ -140,7 +140,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               backgroundColor: AppColors.surfaceElevated,
-              content: Text(err, style: GoogleFonts.inter(color: Colors.white)),
+              content: Text(err, style: GoogleFonts.plusJakartaSans(color: Colors.white)),
             ),
           );
         }
@@ -165,7 +165,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 result.watchlistCount,
                 result.historyCount,
               ),
-              style: GoogleFonts.inter(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white),
             ),
           ),
         );
@@ -178,7 +178,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               result.errorMessage ?? s.backupImportFailed,
-              style: GoogleFonts.inter(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white),
             ),
           ),
         );
@@ -486,7 +486,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             'संपूर्ण संग्रह • अल्ट्रा एचडी गुणवत्ता • बहुभाषी सबटाइटल',
           ),
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: AppColors.textMuted,
             fontSize: 12.5,
             fontWeight: FontWeight.w400,
@@ -511,7 +511,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         Text(
           'Made with ❤️ by Cineva Group',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: AppColors.textMuted.withValues(alpha: 0.85),
             fontSize: 12,
             fontWeight: FontWeight.w500,
@@ -620,7 +620,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             s.googleSignInSubtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 10.5,
                               color: AppColors.textMuted,
                             ),
@@ -702,7 +702,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             s.onboardingRestoreFromFileDesc,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 10.5,
                               color: AppColors.textMuted,
                             ),
@@ -737,7 +737,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
                 s.onboardingOrDivider,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   color: AppColors.textMuted,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -789,7 +789,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: Colors.black,
                       letterSpacing: 0.2,
                     ),
@@ -810,7 +810,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         Text(
           'Made with ❤️ by Cineva Group',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: AppColors.textMuted.withValues(alpha: 0.85),
             fontSize: 11.5,
             fontWeight: FontWeight.w500,
@@ -860,7 +860,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 lang.localizedLabel(activeLanguage),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   color: isSelected ? AppColors.primary : Colors.white,
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

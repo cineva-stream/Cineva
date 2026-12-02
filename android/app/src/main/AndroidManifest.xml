@@ -37,10 +37,20 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
-    <!-- Package visibility queries for detecting legacy & new official Cineva packages -->
+    <!-- Microphone permission for YouTube Multi-Language Voice Search (Optional hardware for TV boxes without mic) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Package visibility queries for detecting legacy & new official Cineva packages and Speech Recognition services -->
     <queries>
         <package android:name="com.primadev.cineva" />
         <package android:name="com.cinevagroup.cinevastream" />
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 
     <application

@@ -117,7 +117,7 @@ class _DesktopWindowCaptionState extends State<DesktopWindowCaption>
                       child: widget.title != null
                           ? Text(
                               widget.title!,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white.withValues(alpha: 0.6),

@@ -59,7 +59,7 @@ class InstallPermissionDialog extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     s.updatePermissionTitle,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -71,7 +71,7 @@ class InstallPermissionDialog extends ConsumerWidget {
             const SizedBox(height: 14),
             Text(
               s.updatePermissionDesc,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
                 height: 1.5,
                 color: AppColors.textSecondary,
@@ -85,7 +85,7 @@ class InstallPermissionDialog extends ConsumerWidget {
                   onPressed: () => Navigator.of(context).pop(false),
                   child: Text(
                     s.updateCancel,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppColors.textMuted,
                       fontWeight: FontWeight.w600,
                     ),
@@ -108,7 +108,7 @@ class InstallPermissionDialog extends ConsumerWidget {
                   ),
                   child: Text(
                     s.updateOpenSettings,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

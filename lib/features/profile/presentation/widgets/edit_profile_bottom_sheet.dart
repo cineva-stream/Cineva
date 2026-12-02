@@ -92,7 +92,7 @@ class _EditProfileBottomSheetState
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               '${s.profileGalleryError}: $e',
-              style: GoogleFonts.inter(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white),
             ),
           ),
         );
@@ -130,7 +130,7 @@ class _EditProfileBottomSheetState
               const SizedBox(width: 10),
               Text(
                 s.profileUpdatedSuccess,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                     color: Colors.white, fontWeight: FontWeight.w600),
               ),
             ],
@@ -237,7 +237,7 @@ class _EditProfileBottomSheetState
             // Avatar Presets & Gallery Row
             Text(
               s.profileChooseAvatarShort,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.1,
@@ -297,7 +297,7 @@ class _EditProfileBottomSheetState
             // Nama Input
             Text(
               s.profileNickname,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
@@ -315,7 +315,7 @@ class _EditProfileBottomSheetState
             // Username Input
             Text(
               s.profileUsername,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
@@ -366,7 +366,7 @@ class _EditProfileBottomSheetState
                       )
                     : Text(
                         s.profileSaveChanges,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: Colors.black,
@@ -412,7 +412,7 @@ class _EditProfileBottomSheetState
               const SizedBox(height: 1),
               Text(
                 s.profileGallery,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 8.5,
                   fontWeight: FontWeight.w600,
                   color: isCustomSelected
@@ -444,7 +444,7 @@ class _EditProfileBottomSheetState
       ),
       child: TextField(
         controller: controller,
-        style: GoogleFonts.inter(
+        style: GoogleFonts.plusJakartaSans(
           color: Colors.white,
           fontSize: 14,
           fontWeight: FontWeight.w500,
@@ -463,7 +463,7 @@ class _EditProfileBottomSheetState
               if (prefixText != null)
                 Text(
                   prefixText,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: AppColors.textMuted,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -472,7 +472,7 @@ class _EditProfileBottomSheetState
             ],
           ),
           hintText: hintText,
-          hintStyle: GoogleFonts.inter(
+          hintStyle: GoogleFonts.plusJakartaSans(
             color: AppColors.textMuted,
             fontSize: 13,
           ),

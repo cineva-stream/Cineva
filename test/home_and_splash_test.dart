@@ -31,11 +31,13 @@ void main() {
     });
   });
 
-  group('AppColors launcher icon alignment tests', () {
-    test('Primary color is Cinema Amber and background is Pure Smooth Black', () {
-      expect(AppColors.primary, equals(const Color(0xFFFF9500)));
-      expect(AppColors.background, equals(const Color(0xFF000000)));
-      expect(AppColors.surface, equals(const Color(0xFF121217)));
+  group('AppColors Graphite Screening Room alignment tests', () {
+    test('Primary color is Tungsten Amber and canvas uses Graphite neutral ramp', () {
+      expect(AppColors.primary, equals(const Color(0xFFF59E0B)));
+      expect(AppColors.chromeRail, equals(const Color(0xFF0C0C0D)));
+      expect(AppColors.background, equals(const Color(0xFF111113)));
+      expect(AppColors.surface, equals(const Color(0xFF18181B)));
+      expect(AppColors.primaryActionBg, equals(const Color(0xFFF2F0EC)));
     });
   });
 
@@ -133,7 +135,7 @@ void main() {
       );
 
       expect(find.text('1'), findsOneWidget);
-      expect(find.text('TOP 1'), findsOneWidget);
+      expect(find.text('#1'), findsOneWidget);
       expect(find.text('Dune: Part Two'), findsOneWidget);
     });
   });

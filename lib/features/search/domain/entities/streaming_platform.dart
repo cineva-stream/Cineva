@@ -198,6 +198,18 @@ class StreamingPlatform {
       icon: Icons.smart_display_rounded,
       logoAsset: 'assets/images/platforms/viu.png',
     ),
+    StreamingPlatform(
+      id: 'youtube',
+      name: 'YouTube',
+      providerId: 192,
+      customProviderIds: '192',
+      brandColor: Color(0xFFFF0033),
+      tagline: 'Tonton Video YouTube Tanpa Iklan',
+      taglineEn: 'Watch YouTube Videos Ad-Free',
+      taglineHi: 'बिना विज्ञापन यूट्यूब वीडियो देखें',
+      icon: Icons.play_circle_filled_rounded,
+      logoAsset: 'assets/images/platforms/youtube.png',
+    ),
   ];
 
   static StreamingPlatform fromId(String id) {

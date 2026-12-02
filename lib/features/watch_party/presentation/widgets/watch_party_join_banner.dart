@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
@@ -71,221 +71,126 @@ class WatchPartyJoinBanner extends ConsumerWidget {
 
     return TvFocusable(
       focusedScale: 1.02,
-      glowBlurRadius: 18,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(CinevaTokens.radiusPanel),
       onTap: () => _showJoinModal(context, ref),
       child: Container(
         height: cardHeight,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1A1218),
-              Color(0xFF111119),
-              Color(0xFF0B0B11),
-            ],
-          ),
+          borderRadius: BorderRadius.circular(CinevaTokens.radiusPanel),
+          color: AppColors.surface,
           border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.28),
-            width: 1.2,
+            color: AppColors.hairline,
+            width: 1.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.65),
-              blurRadius: 18,
-              offset: const Offset(0, 5),
-            ),
-            BoxShadow(
-              color: const Color(0xFFE50914).withValues(alpha: 0.10),
-              blurRadius: 22,
-              offset: const Offset(0, 0),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Ambient glow top-right
-            Positioned(
-              right: -25,
-              top: -25,
-              child: Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFFE50914).withValues(alpha: 0.14),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: horizontalPad,
-                vertical: isTight ? 11 : 14,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPad,
+            vertical: isTight ? CinevaTokens.s12 : CinevaTokens.s16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Quiet context row with single signature amber dot + monochrome icon
+              Row(
                 children: [
-                  // Top badges & icon row
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.45),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'SYNC PLAY',
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.primaryLight,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          s.watchPartyBetaBadge,
-                          style: GoogleFonts.inter(
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white70,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        width: isTight ? 28 : 32,
-                        height: isTight ? 28 : 32,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFE50914), Color(0xFFB81D24)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Iconsax.people,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: isTight ? 8 : 12),
-                  Text(
-                    s.watchPartyBannerTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      fontSize: isTight ? 15.5 : 18,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      height: 1.15,
-                      letterSpacing: -0.3,
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Flexible(
-                    child: Text(
-                      s.watchPartyBannerDesc,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 11.2,
-                        color: const Color(0xFFB0B0C4),
-                        height: 1.35,
-                      ),
+                  const SizedBox(width: CinevaTokens.s8),
+                  Text(
+                    s.tr('Nobar sinkron', 'Sync watch', 'सिंक वॉच'),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                      letterSpacing: 0,
                     ),
                   ),
                   const Spacer(),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: isTight ? 8 : 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.login_rounded,
-                          size: 14,
-                          color: Colors.black,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            s.watchPartyBannerJoinBtn,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  const Icon(
+                    Iconsax.people,
+                    color: AppColors.textMuted,
+                    size: 18,
                   ),
                 ],
               ),
-            ),
-          ],
+              SizedBox(height: isTight ? CinevaTokens.s8 : CinevaTokens.s12),
+              Text(
+                s.watchPartyBannerTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: isTight ? 15 : 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                  height: 1.2,
+                  letterSpacing: -0.1,
+                ),
+              ),
+              const SizedBox(height: CinevaTokens.s4),
+              Flexible(
+                child: Text(
+                  s.watchPartyBannerDesc,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Container(
+                width: double.infinity,
+                height: isTight ? 36 : 40,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                  border: Border.all(
+                    color: AppColors.borderFocused,
+                    width: 1.0,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.login_rounded,
+                      size: 16,
+                      color: AppColors.textPrimary,
+                    ),
+                    const SizedBox(width: CinevaTokens.s8),
+                    Flexible(
+                      child: Text(
+                        s.watchPartyBannerJoinBtn,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  /// Side-by-side (left-right) Bento card for Mobile below the Hero Carousel.
+  /// Side-by-side (left-right) compact card for Mobile below the Hero Carousel.
   Widget _buildCompactPairCard(
     BuildContext context,
     WidgetRef ref,
@@ -295,94 +200,51 @@ class WatchPartyJoinBanner extends ConsumerWidget {
 
     return TvFocusable(
       focusedScale: 1.02,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
       onTap: () => _showJoinModal(context, ref),
       child: Container(
         height: cardHeight,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1A131A),
-              Color(0xFF13131B),
-              Color(0xFF0E0E14),
-            ],
-          ),
+          borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
+          color: AppColors.surface,
           border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.24),
+            color: AppColors.hairline,
             width: 1.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(CinevaTokens.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFE50914), Color(0xFFB81D24)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Iconsax.people,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
+                const Icon(
+                  Iconsax.people,
+                  color: AppColors.textSecondary,
+                  size: 18,
                 ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.4),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Text(
-                    'SYNC',
-                    style: GoogleFonts.jetBrainsMono(
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
-                    ),
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: CinevaTokens.s8),
             Text(
               s.watchPartyBannerTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                height: 1.15,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+                height: 1.2,
               ),
             ),
             const SizedBox(height: 2),
@@ -391,39 +253,43 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                 s.watchPartyBannerDesc,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
-                  fontSize: 10.2,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
                   color: AppColors.textMuted,
-                  height: 1.25,
+                  height: 1.3,
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: CinevaTokens.s8),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 6.5),
+              padding: const EdgeInsets.symmetric(vertical: 7),
               decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(CinevaTokens.radiusControl - 2),
+                border: Border.all(
+                  color: AppColors.borderFocused,
+                  width: 1.0,
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(
                     Icons.login_rounded,
-                    size: 13,
-                    color: Colors.black,
+                    size: 14,
+                    color: AppColors.textPrimary,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: CinevaTokens.s4),
                   Flexible(
                     child: Text(
                       s.watchPartyBannerJoinBtn,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -442,168 +308,134 @@ class WatchPartyJoinBanner extends ConsumerWidget {
     AppStrings s,
   ) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF14141A).withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.08),
-                width: 1.0,
+      padding: const EdgeInsets.fromLTRB(
+        CinevaTokens.s16,
+        CinevaTokens.s4,
+        CinevaTokens.s16,
+        CinevaTokens.s8,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
+          border: Border.all(
+            color: AppColors.hairline,
+            width: 1.0,
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: CinevaTokens.s16,
+          vertical: CinevaTokens.s12,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                border: Border.all(color: AppColors.hairline, width: 1.0),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
+              child: const Center(
+                child: Icon(
+                  Iconsax.people,
+                  color: AppColors.textPrimary,
+                  size: 18,
                 ),
-              ],
+              ),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            child: Row(
-              children: [
-                // 1. Sleek Gradient Icon Avatar
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFE50914), Color(0xFFB81D24)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.35),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
+            const SizedBox(width: CinevaTokens.s12),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          s.watchPartyBannerTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: CinevaTokens.s8),
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ],
                   ),
-                  child: const Center(
-                    child: Icon(
-                      Iconsax.people,
-                      color: Colors.white,
-                      size: 20,
+                  const SizedBox(height: 2),
+                  Text(
+                    s.watchPartyBannerDesc,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textMuted,
+                      height: 1.3,
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
+                ],
+              ),
+            ),
+            const SizedBox(width: CinevaTokens.s12),
 
-                // 2. Title & Brief Description
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _showJoinModal(context, ref),
+                borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CinevaTokens.s12,
+                    vertical: CinevaTokens.s8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                    border: Border.all(
+                      color: AppColors.borderFocused,
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              s.watchPartyBannerTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: AppColors.primary.withValues(alpha: 0.4),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Text(
-                              'SYNC',
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
-                        ],
+                      const Icon(
+                        Icons.login_rounded,
+                        size: 14,
+                        color: AppColors.textPrimary,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(width: CinevaTokens.s4),
                       Text(
-                        s.watchPartyBannerDesc,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          color: AppColors.textMuted,
-                          height: 1.2,
+                        s.watchPartyBannerJoinBtn,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
-
-                // 3. Compact Action Button
-                Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => _showJoinModal(context, ref),
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.35),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.login_rounded,
-                            size: 14,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            s.watchPartyBannerJoinBtn,
-                            style: GoogleFonts.inter(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -809,7 +641,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                     children: [
                       Text(
                         s.watchPartyJoinRoom,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -817,7 +649,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                       ),
                       Text(
                         s.watchPartyAutoSearchDesc,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           color: AppColors.textMuted,
                           height: 1.25,
@@ -833,7 +665,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
             // Room Code Input
             Text(
               s.watchPartyRoomCode,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
@@ -901,7 +733,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
               children: [
                 Text(
                   s.watchPartyPin,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: _requiresPin
@@ -912,7 +744,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                 if (!_requiresPin)
                   Text(
                     s.watchPartyPinOptional,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       color: AppColors.textSecondary.withValues(alpha: 0.7),
                     ),
@@ -988,7 +820,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
             // Display Name Input
             Text(
               s.watchPartyNickname,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
@@ -997,10 +829,10 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
             const SizedBox(height: 6),
             TextField(
               controller: _nameController,
-              style: GoogleFonts.inter(color: Colors.white, fontSize: 13),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
                 hintText: s.watchPartyNicknameHint,
-                hintStyle: GoogleFonts.inter(
+                hintStyle: GoogleFonts.plusJakartaSans(
                   color: AppColors.textSecondary,
                   fontSize: 12,
                 ),
@@ -1102,7 +934,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                   _isSearching
                       ? s.watchPartySearchingRoom
                       : s.watchPartyJoinAndStart,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),

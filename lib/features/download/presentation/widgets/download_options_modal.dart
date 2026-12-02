@@ -401,7 +401,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
             children: [
               Text(
                 s.downloadSheetQualityTitle,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 17.5,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -412,7 +412,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                 mediaSubtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
@@ -481,7 +481,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                                   ? 'Tautan unduhan belum tersedia untuk judul ini'
                                   : 'Download stream not available for this title',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12.5,
                                 color: AppColors.textSecondary,
                               ),
@@ -536,7 +536,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                                         children: [
                                           Text(
                                             res.label,
-                                            style: GoogleFonts.outfit(
+                                            style: GoogleFonts.plusJakartaSans(
                                               fontSize: 14.5,
                                               fontWeight: FontWeight.w700,
                                               color: isSelected
@@ -547,7 +547,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                                           const SizedBox(height: 1),
                                           Text(
                                             s.downloadQualityDesc(res.label),
-                                            style: GoogleFonts.inter(
+                                            style: GoogleFonts.plusJakartaSans(
                                               fontSize: 11,
                                               color: AppColors.textMuted,
                                             ),
@@ -571,7 +571,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                                       ),
                                       child: Text(
                                         res.formattedSize,
-                                        style: GoogleFonts.outfit(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
                                           color: isSelected
@@ -617,7 +617,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   ),
                   child: Text(
                     s.downloadSheetCancel,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -645,7 +645,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     children: [
                       Text(
                         s.downloadSheetNext,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -706,7 +706,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   children: [
                     Text(
                       s.downloadSheetSubtitleTitle,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 17.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -715,7 +715,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     const SizedBox(height: 2),
                     Text(
                       '${selectedOption.label} • ${selectedOption.formattedSize}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
@@ -822,7 +822,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                               s.downloadSheetAutoTranslateTitle(
                                 primaryLangObj.name,
                               ),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
@@ -833,7 +833,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                               s.downloadSheetAutoTranslateDesc(
                                 primaryLangObj.name,
                               ),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10.5,
                                 color: AppColors.textMuted,
                               ),
@@ -864,7 +864,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   icon: const Icon(Icons.download_rounded, size: 19),
                   label: Text(
                     '${s.downloadSheetDownloadBtn} (${selectedOption.formattedSize})',
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -939,7 +939,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   children: [
                     Text(
                       langObj.displayName,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -951,7 +951,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                       detailText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textMuted,
                       ),
@@ -1010,7 +1010,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   children: [
                     Text(
                       primaryLangObj.displayName,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -1022,7 +1022,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                       s.downloadModalIndonesianPriorityDesc,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textMuted,
                       ),
@@ -1079,7 +1079,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   children: [
                     Text(
                       s.downloadModalNoSub,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -1089,7 +1089,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     const SizedBox(height: 1),
                     Text(
                       s.downloadModalNoSubDesc,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textMuted,
                       ),
@@ -1165,7 +1165,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
             Expanded(
               child: Text(
                 s.downloadModalStartedToast,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   color: Colors.white,
                   fontWeight: FontWeight.w600,

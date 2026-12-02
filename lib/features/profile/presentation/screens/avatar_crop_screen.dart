@@ -85,7 +85,7 @@ class _AvatarCropScreenState extends ConsumerState<AvatarCropScreen> {
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               'Gagal memotong gambar: $e',
-              style: GoogleFonts.inter(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white),
             ),
           ),
         );
@@ -111,7 +111,7 @@ class _AvatarCropScreenState extends ConsumerState<AvatarCropScreen> {
         ),
         title: Text(
           s.cropTitle,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -144,7 +144,7 @@ class _AvatarCropScreenState extends ConsumerState<AvatarCropScreen> {
               child: Text(
                 s.cropInstruction,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                   height: 1.4,
@@ -257,7 +257,7 @@ class _AvatarCropScreenState extends ConsumerState<AvatarCropScreen> {
                       ),
                       child: Text(
                         s.cropCancel,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.textSecondary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -311,7 +311,7 @@ class _AvatarCropScreenState extends ConsumerState<AvatarCropScreen> {
                                   const SizedBox(width: 8),
                                   Text(
                                     s.cropUseAvatar,
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: Colors.black,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,

@@ -91,9 +91,9 @@ class TvUniverseBanner extends ConsumerWidget {
                           ),
                           child: Text(
                             s.tvUniversePartOf.toUpperCase(),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 9,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.primary,
                               letterSpacing: 0.5,
                             ),
@@ -102,7 +102,7 @@ class TvUniverseBanner extends ConsumerWidget {
                         const SizedBox(width: 6),
                         Text(
                           s.tvUniverseOrderNumber(orderIndex, total),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textMuted,
@@ -115,7 +115,7 @@ class TvUniverseBanner extends ConsumerWidget {
                       universe.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -124,7 +124,7 @@ class TvUniverseBanner extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       s.tvUniverseViewGuide,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,

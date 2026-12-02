@@ -163,7 +163,7 @@ class ContinueWatchingCard extends ConsumerWidget {
                                   ? 'S${item.season}:E${item.episode}'
                                   : s.tr('SERIAL TV', 'TV SERIES', 'टीवी सीरीज़'))
                               : s.tr('FILM', 'MOVIE', 'फ़िल्म'),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -226,7 +226,7 @@ class ContinueWatchingCard extends ConsumerWidget {
             item.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.white,
               fontSize: 14,
               fontWeight: FontWeight.w700,
@@ -246,7 +246,7 @@ class ContinueWatchingCard extends ConsumerWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: AppColors.textSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -255,7 +255,7 @@ class ContinueWatchingCard extends ConsumerWidget {
               ),
               Text(
                 '${item.progressPercent}%',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   color: AppColors.primaryLight,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,

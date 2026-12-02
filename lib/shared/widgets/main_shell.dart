@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/cineva_tokens.dart';
 import '../../core/localization/app_language_provider.dart';
 import '../../core/platform/device_form_factor.dart';
 import '../../features/live_tv/presentation/providers/live_tv_providers.dart';
@@ -106,7 +107,14 @@ class MainShell extends ConsumerWidget {
     final isLiveTv = location.startsWith('/live-tv');
     final isLiveTvPlaying = ref.watch(liveTvIsPlayingProvider);
     final isLiveTvFullscreen = ref.watch(liveTvFullscreenProvider);
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final mediaQuery = MediaQuery.of(context);
+    final dpr = mediaQuery.devicePixelRatio > 0 ? mediaQuery.devicePixelRatio : 1.0;
+    final rawBottomInset = mediaQuery.viewPadding.bottom > 0
+        ? mediaQuery.viewPadding.bottom
+        : mediaQuery.padding.bottom;
+    // Snap bottom inset upward to physical pixel boundary so zero 1px subpixel
+    // gap can ever appear beneath the docked bottom navigation bar on Skia.
+    final bottomPadding = (rawBottomInset * dpr).ceil() / dpr;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isCompact = screenWidth < 360;
 
@@ -116,6 +124,7 @@ class MainShell extends ConsumerWidget {
     // Smoothly hide bottom nav bar when on Watchlist or when Live TV is actively streaming
     final bool shouldHideBottomNav =
         isWatchlist || (isLiveTv && (isLiveTvPlaying || isLiveTvFullscreen));
+    final bool showMobileBottomNav = !isWideScreen && !shouldHideBottomNav;
 
     return PopScope(
       canPop: false,
@@ -154,9 +163,15 @@ class MainShell extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
-        extendBody: !isWideScreen,
+        backgroundColor: showMobileBottomNav
+            ? AppColors.chromeRail
+            : AppColors.background,
+        // Keep body strictly above the opaque docked bottom navigation bar so
+        // scrolling content can never bleed underneath as a bottom hairline.
+        // Only extend behind system bottom bar when the nav bar is hidden.
+        extendBody: !isWideScreen && shouldHideBottomNav,
         extendBodyBehindAppBar: !isWideScreen,
+        resizeToAvoidBottomInset: false,
         body: isWideScreen
             ? Column(
                 children: [
@@ -181,89 +196,73 @@ class MainShell extends ConsumerWidget {
                 ],
               )
             : child,
-        bottomNavigationBar: isWideScreen
+        bottomNavigationBar: !showMobileBottomNav
             ? null
-            : (isLiveTvFullscreen && isLiveTv)
-                ? null
-                : AnimatedSlide(
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeInOutCubic,
-                    offset: shouldHideBottomNav ? const Offset(0, 1.2) : Offset.zero,
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeInOut,
-                      opacity: shouldHideBottomNav ? 0.0 : 1.0,
-                      child: IgnorePointer(
-                        ignoring: shouldHideBottomNav,
-                        child: Container(
-                          padding: EdgeInsets.only(bottom: bottomPadding),
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            border: const Border(
-                              top: BorderSide(
-                                color: AppColors.borderSubtle,
-                                width: 1.0,
-                              ),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.5),
-                                blurRadius: 16,
-                                offset: const Offset(0, -4),
-                              ),
-                            ],
-                          ),
-                          child: SizedBox(
-                            height: isCompact ? 56 : 62,
-                            child: Row(
-                              children: [
-                                _NavTab(
-                                  icon: Icons.home_outlined,
-                                  activeIcon: Icons.home_rounded,
-                                  label: s.navHome,
-                                  isActive: currentIndex == 0,
-                                  isCompact: isCompact,
-                                  onTap: () => _onTapBottomNav(context, ref, 0),
-                                ),
-                                _NavTab(
-                                  icon: Icons.live_tv_outlined,
-                                  activeIcon: Icons.live_tv_rounded,
-                                  label: s.navLiveTv,
-                                  isActive: currentIndex == 1,
-                                  isCompact: isCompact,
-                                  onTap: () => _onTapBottomNav(context, ref, 1),
-                                ),
-                                _NavTab(
-                                  icon: Icons.search_rounded,
-                                  activeIcon: Icons.search_rounded,
-                                  label: s.navSearch,
-                                  isActive: currentIndex == 2,
-                                  isCompact: isCompact,
-                                  onTap: () => _onTapBottomNav(context, ref, 2),
-                                ),
-                                _NavTab(
-                                  icon: Icons.history_rounded,
-                                  activeIcon: Icons.history_rounded,
-                                  label: s.navHistory,
-                                  isActive: currentIndex == 3,
-                                  isCompact: isCompact,
-                                  onTap: () => _onTapBottomNav(context, ref, 3),
-                                ),
-                                _NavTab(
-                                  icon: Icons.settings_outlined,
-                                  activeIcon: Icons.settings_rounded,
-                                  label: s.navSettings,
-                                  isActive: currentIndex == 4,
-                                  isCompact: isCompact,
-                                  onTap: () => _onTapBottomNav(context, ref, 4),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+            : ColoredBox(
+                color: AppColors.chromeRail,
+                child: Container(
+                  padding: EdgeInsets.only(
+                    top: 4,
+                    bottom: bottomPadding > 0 ? bottomPadding : 4,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppColors.chromeRail,
+                    border: Border(
+                      top: BorderSide(
+                        color: AppColors.hairline,
+                        width: 1.0,
                       ),
                     ),
                   ),
+                  child: SizedBox(
+                    height: isCompact ? 54 : 56,
+                    child: Row(
+                      children: [
+                        _NavTab(
+                          icon: Icons.home_outlined,
+                          activeIcon: Icons.home_rounded,
+                          label: s.navHome,
+                          isActive: currentIndex == 0,
+                          isCompact: isCompact,
+                          onTap: () => _onTapBottomNav(context, ref, 0),
+                        ),
+                        _NavTab(
+                          icon: Icons.live_tv_outlined,
+                          activeIcon: Icons.live_tv_rounded,
+                          label: s.navLiveTv,
+                          isActive: currentIndex == 1,
+                          isCompact: isCompact,
+                          onTap: () => _onTapBottomNav(context, ref, 1),
+                        ),
+                        _NavTab(
+                          icon: Icons.search_rounded,
+                          activeIcon: Icons.search_rounded,
+                          label: s.navSearch,
+                          isActive: currentIndex == 2,
+                          isCompact: isCompact,
+                          onTap: () => _onTapBottomNav(context, ref, 2),
+                        ),
+                        _NavTab(
+                          icon: Icons.history_rounded,
+                          activeIcon: Icons.history_rounded,
+                          label: s.navHistory,
+                          isActive: currentIndex == 3,
+                          isCompact: isCompact,
+                          onTap: () => _onTapBottomNav(context, ref, 3),
+                        ),
+                        _NavTab(
+                          icon: Icons.settings_outlined,
+                          activeIcon: Icons.settings_rounded,
+                          label: s.navSettings,
+                          isActive: currentIndex == 4,
+                          isCompact: isCompact,
+                          onTap: () => _onTapBottomNav(context, ref, 4),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -289,7 +288,7 @@ class _NavTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = AppColors.primary;
+    final activeTextColor = AppColors.textPrimary;
     final inactiveColor = AppColors.textMuted;
     final displayIcon = (isActive && activeIcon != null) ? activeIcon! : icon;
 
@@ -297,38 +296,41 @@ class _NavTab extends StatelessWidget {
       child: InkResponse(
         onTap: onTap,
         highlightShape: BoxShape.rectangle,
-        splashColor: AppColors.primary.withValues(alpha: 0.1),
-        radius: 30,
+        splashColor: AppColors.textPrimary.withValues(alpha: 0.06),
+        radius: 28,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+              duration: CinevaTokens.durationFast,
+              curve: CinevaTokens.curve,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                 color: isActive
-                    ? AppColors.primary.withValues(alpha: 0.14)
+                    ? AppColors.surfaceElevated
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                border: isActive
+                    ? Border.all(color: AppColors.hairline, width: 1.0)
+                    : null,
               ),
               child: Icon(
                 displayIcon,
-                size: isCompact ? 20 : 22,
-                color: isActive ? activeColor : inactiveColor,
+                size: 20,
+                color: isActive ? AppColors.primary : inactiveColor,
               ),
             ),
-            SizedBox(height: isCompact ? 1 : 2),
+            const SizedBox(height: 4),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.inter(
-                fontSize: isCompact ? 9.5 : 11,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                color: isActive ? activeColor : inactiveColor,
-                letterSpacing: 0.1,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: isCompact ? 11 : 11.5,
+                fontWeight: isActive ? FontWeight.w500 : FontWeight.w400,
+                color: isActive ? activeTextColor : inactiveColor,
+                letterSpacing: 0,
               ),
             ),
           ],

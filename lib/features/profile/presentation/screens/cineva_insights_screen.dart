@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_language_provider.dart';
@@ -66,7 +67,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                     'मेंबर कार्ड साझा करने के लिए तैयार है।',
                   )
                 : s.insightsCaptionCopied,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.white,
               fontSize: 13,
               fontWeight: FontWeight.w500,
@@ -97,7 +98,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
           behavior: SnackBarBehavior.floating,
           content: Text(
             s.insightsCardSaved,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.white,
               fontSize: 13,
               fontWeight: FontWeight.w500,
@@ -122,7 +123,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
         behavior: SnackBarBehavior.floating,
         content: Text(
           s.insightsCaptionCopied,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontSize: 13,
             fontWeight: FontWeight.w500,
@@ -171,7 +172,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
         ),
         title: Text(
           s.insightsScreenTitle,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -187,9 +188,14 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isSplitWide = constraints.maxWidth >= 860;
+            final bottomInset = CinevaEdgeToEdge.scrollBottomPadding(
+              context,
+              extra: 36,
+            );
 
             final cardSection = _buildCardPanel(
               s: s,
@@ -212,7 +218,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
             if (isSplitWide) {
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(28, 24, 28, 48),
+                padding: EdgeInsets.fromLTRB(28, 24, 28, bottomInset),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1140),
@@ -237,7 +243,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
 
             return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 48),
+              padding: EdgeInsets.fromLTRB(20, 18, 20, bottomInset),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 580),
@@ -371,7 +377,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                       const SizedBox(width: 8),
                       Text(
                         s.insightsShareCardBtn,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: Colors.black,
@@ -422,7 +428,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                       const SizedBox(width: 6),
                       Text(
                         s.insightsSaveCardBtn,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -455,7 +461,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                 children: [
                   Text(
                     s.tr('Caption Bagikan', 'Share Caption', 'शेयर कैप्शन'),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary,
@@ -485,7 +491,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                           const SizedBox(width: 4),
                           Text(
                             s.insightsShuffleCaptionBtn,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primaryLight,
@@ -519,7 +525,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                           const SizedBox(width: 4),
                           Text(
                             s.insightsCopyCaptionBtn,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary,
@@ -539,7 +545,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                   key: ValueKey(captionIndex),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     height: 1.45,
                     color: AppColors.textPrimary.withValues(alpha: 0.88),
@@ -603,7 +609,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                       Expanded(
                         child: Text(
                           persona,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -623,7 +629,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     tagline,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12.5,
                       color: AppColors.textSecondary,
                       height: 1.35,
@@ -645,7 +651,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                     const SizedBox(height: 8),
                     Text(
                       '${s.tr('Berikutnya:', 'Next:', 'अगला:')} $nextPersona',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
                         color: AppColors.textMuted,
                       ),
@@ -769,7 +775,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                         'Most Watched',
                         'सबसे ज़्यादा देखे गए',
                       ),
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -832,7 +838,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                                       item.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 14.5,
                                         fontWeight: FontWeight.w600,
                                         color: Colors.white,
@@ -843,7 +849,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                                       item.formattedSubtitle(lang),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 12,
                                         color: AppColors.textSecondary,
                                       ),
@@ -911,7 +917,7 @@ class _StyleToggleSegment extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 13.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.white : AppColors.textSecondary,
@@ -958,7 +964,7 @@ class _CleanMetricCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textSecondary,
@@ -972,9 +978,9 @@ class _CleanMetricCard extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 24,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: Colors.white,
             ),
           ),
@@ -983,7 +989,7 @@ class _CleanMetricCard extends StatelessWidget {
             subLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 11.5,
               color: AppColors.textMuted,
             ),
@@ -1111,7 +1117,7 @@ class _InteractiveWeeklyChartCardState
                         'Weekly Activity',
                         'साप्ताहिक गतिविधि',
                       ),
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -1130,7 +1136,7 @@ class _InteractiveWeeklyChartCardState
                               'Tap any day bar to focus & inspect',
                               'विवरण देखने के लिए किसी भी दिन पर टैप करें',
                             ),
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textMuted,
                       ),
@@ -1158,7 +1164,7 @@ class _InteractiveWeeklyChartCardState
                       ),
                       child: Text(
                         '${fullDayLabels[_focusedDayIndex!]} • ${_formatDayMinutes(focusedMins)}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primaryLight,
@@ -1255,7 +1261,7 @@ class _InteractiveWeeklyChartCardState
                           const SizedBox(height: 8),
                           Text(
                             shortDayLabels[idx],
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               fontWeight: isHighlighted
                                   ? FontWeight.w700

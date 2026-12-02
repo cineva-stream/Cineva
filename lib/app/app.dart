@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/platform/cineva_scroll_behavior.dart';
+import '../core/platform/edge_to_edge.dart';
 import '../features/backup/data/auto_backup_service.dart';
 import '../features/player/presentation/widgets/mini_player_overlay.dart';
 import '../features/updater/presentation/providers/app_update_provider.dart';
@@ -50,28 +52,31 @@ class _CinevaAppState extends ConsumerState<CinevaApp>
       ),
     );
 
-    return MaterialApp.router(
-      title: 'Cineva',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      routerConfig: appRouter,
-      scrollBehavior: const CinevaScrollBehavior(),
-      builder: (context, child) {
-        return Container(
-          color: AppColors.background,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              child ?? const SizedBox.shrink(),
-              const MiniPlayerOverlay(),
-              if (isMandatoryUpdate)
-                const Positioned.fill(
-                  child: MandatoryUpdateScreen(),
-                ),
-            ],
-          ),
-        );
-      },
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: CinevaEdgeToEdge.overlayStyle,
+      child: MaterialApp.router(
+        title: 'Cineva',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        routerConfig: appRouter,
+        scrollBehavior: const CinevaScrollBehavior(),
+        builder: (context, child) {
+          return Container(
+            color: AppColors.background,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                child ?? const SizedBox.shrink(),
+                const MiniPlayerOverlay(),
+                if (isMandatoryUpdate)
+                  const Positioned.fill(
+                    child: MandatoryUpdateScreen(),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

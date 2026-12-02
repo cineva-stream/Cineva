@@ -6,6 +6,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/platform/device_form_factor.dart';
@@ -85,7 +86,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
               Expanded(
                 child: Text(
                   s.autoBackupSuccessToast,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.w500,
                   ),
@@ -101,7 +102,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             result.errorMessage!,
-            style: GoogleFonts.inter(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: Colors.white),
           ),
         ),
       );
@@ -133,7 +134,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                     result.watchlistCount,
                     result.historyCount,
                   ),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.w500,
                   ),
@@ -157,7 +158,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             s.autoBackupDeletedToast,
-            style: GoogleFonts.inter(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: Colors.white),
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -205,7 +206,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
         ),
         title: Text(
           s.autoBackupScreenTitle,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -213,6 +214,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -221,14 +223,16 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
             ),
             child: ListView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 36),
+              padding: EdgeInsets.only(
+                bottom: CinevaEdgeToEdge.scrollBottomPadding(context, extra: 32),
+              ),
               children: [
                 // ── Description ──
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
                   child: Text(
                     s.autoBackupScreenDesc,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                       height: 1.45,
@@ -241,7 +245,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                   child: Text(
                     s.autoBackupScheduleSection,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textSecondary,
@@ -278,7 +282,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                                   children: [
                                     Text(
                                       freq.localizedTitle(s),
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 15,
                                         fontWeight: isSelected
                                             ? FontWeight.w700
@@ -291,7 +295,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                                     const SizedBox(height: 2),
                                     Text(
                                       freq.localizedDescription(s),
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 12,
                                         color: isSelected
                                             ? AppColors.primary.withValues(
@@ -380,7 +384,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                             s.autoBackupRunNowBtn,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -396,7 +400,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                   child: Text(
                     s.autoBackupSavedFilesSection,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textSecondary,
@@ -431,7 +435,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                     ),
                     child: Text(
                       s.autoBackupEmptyFiles,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         color: AppColors.textMuted,
                       ),
@@ -463,7 +467,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                                       entry.fileName,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
                                         color: Colors.white,
@@ -491,7 +495,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                                 ),
                                 child: Text(
                                   s.autoBackupRestoreBtn,
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -536,7 +540,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
         const SizedBox(width: 10),
         Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 13,
             color: AppColors.textSecondary,
           ),

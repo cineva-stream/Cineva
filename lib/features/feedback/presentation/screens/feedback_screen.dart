@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../backup/presentation/providers/backup_providers.dart';
@@ -33,7 +34,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   bool _isSubmitting = false;
 
   String _deviceInfo = 'Memuat perangkat...';
-  String _appVersion = 'Cineva v1.2.2';
+  String _appVersion = 'Cineva v1.2.3';
 
   @override
   void initState() {
@@ -117,7 +118,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       SnackBar(
         content: Text(
           message,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -185,9 +186,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     Text(
                       s.feedbackSuccessTitle,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 18.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),
@@ -195,7 +196,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     Text(
                       s.feedbackSuccessDesc,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12.5,
                         color: AppColors.textSecondary,
                         height: 1.4,
@@ -220,7 +221,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                         ),
                         child: Text(
                           s.tr('Selesai', 'Done', 'पूर्ण'),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -265,7 +266,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         ),
         title: Text(
           s.feedbackScreenTitle,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 18.5,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -275,9 +276,15 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         centerTitle: false,
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            10,
+            20,
+            CinevaEdgeToEdge.scrollBottomPadding(context, extra: 32),
+          ),
           child: Form(
             key: _formKey,
             child: Column(
@@ -312,7 +319,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       Expanded(
                         child: Text(
                           s.feedbackScreenSubtitle,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.5,
                             color: AppColors.textSecondary,
                             height: 1.4,
@@ -327,7 +334,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 // ── Category Selector ──
                 Text(
                   s.feedbackCategoryLabel,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -347,7 +354,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 // ── Name Field (Optional) ──
                 Text(
                   s.feedbackNameLabel,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -364,7 +371,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                 // ── Email Field (Optional, Auto-Filled from Google Account) ──
                 Text(
                   s.feedbackEmailLabel,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -395,7 +402,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       Expanded(
                         child: Text(
                           s.feedbackEmailHelperNote,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             color: AppColors.textSecondary,
                             height: 1.4,
@@ -412,7 +419,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   children: [
                     Text(
                       s.feedbackTitleLabel,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -441,7 +448,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   children: [
                     Text(
                       s.feedbackDescLabel,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -467,14 +474,14 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     controller: _descController,
                     minLines: 5,
                     maxLines: 8,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
                       fontSize: 13.5,
                     ),
                     cursorColor: AppColors.primary,
                     decoration: InputDecoration(
                       hintText: s.feedbackDescHint,
-                      hintStyle: GoogleFonts.inter(
+                      hintStyle: GoogleFonts.plusJakartaSans(
                         color: AppColors.textMuted,
                         fontSize: 13,
                       ),
@@ -509,7 +516,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                           children: [
                             Text(
                               _deviceInfo,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
@@ -547,7 +554,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   padding: const EdgeInsets.only(left: 6),
                   child: Text(
                     s.feedbackIncludeDeviceInfo,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       color: AppColors.textMuted,
                     ),
@@ -583,9 +590,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       _isSubmitting
                           ? s.feedbackSendingBtn
                           : s.feedbackSubmitBtn,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -654,7 +661,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             const SizedBox(width: 7),
             Text(
               cat.localizedLabel(s.isIndonesian, s.language),
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? Colors.white : AppColors.textSecondary,
@@ -680,11 +687,11 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        style: GoogleFonts.inter(color: Colors.white, fontSize: 13.5),
+        style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13.5),
         cursorColor: AppColors.primary,
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: GoogleFonts.inter(
+          hintStyle: GoogleFonts.plusJakartaSans(
             color: AppColors.textMuted,
             fontSize: 13,
           ),

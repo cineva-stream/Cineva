@@ -6,8 +6,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../data/datasources/live_tv_channels_data.dart';
 import '../../data/services/live_football_match_service.dart';
@@ -78,7 +80,11 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
     final channels = ref.watch(filteredLiveTvChannelsProvider);
     final favorites = ref.watch(liveTvFavoritesProvider);
     final favoritesNotifier = ref.read(liveTvFavoritesProvider.notifier);
-    final bottomPadding = MediaQuery.of(context).padding.bottom + 80;
+    final isWide = isWideScreenLayout(context, isTv: ref.watch(isTvProvider));
+    final bottomPadding = CinevaEdgeToEdge.shellScrollBottomPadding(
+      context,
+      hasBottomNav: !isWide,
+    );
 
     final categories = [...LiveTvChannelsData.categories, 'Favorit'];
 
@@ -89,85 +95,90 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Top Header ──
+            // ── Top Header (Quiet Screening Room Typography + Single Live Signature Dot) ──
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              padding: const EdgeInsets.fromLTRB(
+                CinevaTokens.s16,
+                CinevaTokens.s16,
+                CinevaTokens.s16,
+                CinevaTokens.s4,
+              ),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.live_tv_rounded,
-                      color: AppColors.primary,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.liveTvTitle,
-                        style: GoogleFonts.outfit(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.liveTvTitle,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                            letterSpacing: -0.3,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: Colors.redAccent,
-                              shape: BoxShape.circle,
+                        const SizedBox(height: CinevaTokens.s4),
+                        Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: AppColors.error,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${channels.length} ${s.liveTvChannelsCount}',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: AppColors.textMuted,
-                              fontWeight: FontWeight.w500,
+                            const SizedBox(width: CinevaTokens.s8),
+                            Text(
+                              '${channels.length} ${s.liveTvChannelsCount}',
+                              style: GoogleFonts.jetBrainsMono(
+                                fontSize: 12,
+                                color: AppColors.textMuted,
+                                fontWeight: FontWeight.w400,
+                                fontFeatures: CinevaTokens.tabularFigures,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
 
-            // ── Search Bar ──
+            // ── Search Bar (10px Control Radius, Raised Graphite) ──
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(
+                CinevaTokens.s16,
+                CinevaTokens.s12,
+                CinevaTokens.s16,
+                CinevaTokens.s8,
+              ),
               child: Container(
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.hairline,
                   ),
                 ),
                 child: TextField(
                   controller: _searchController,
-                  style: GoogleFonts.inter(fontSize: 13, color: Colors.white),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
                   onChanged: (val) {
                     ref.read(liveTvSearchQueryProvider.notifier).state = val;
                   },
                   decoration: InputDecoration(
+                    filled: false,
                     hintText: s.liveTvSearchHint,
-                    hintStyle: GoogleFonts.inter(
-                      fontSize: 13,
+                    hintStyle: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
                       color: AppColors.textMuted,
                     ),
                     prefixIcon: const Icon(
@@ -193,21 +204,23 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                           )
                         : null,
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
               ),
             ),
 
-            // ── Category Filter Chips ──
+            // ── Category Filter Chips (10px Control Radius, High-Contrast Off-White Selection) ──
             SizedBox(
-              height: 40,
+              height: 36,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s16),
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 itemCount: categories.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: CinevaTokens.s8),
                 itemBuilder: (context, index) {
                   final cat = categories[index];
                   final isSelected = cat == selectedCategory;
@@ -215,34 +228,37 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                     onTap: () {
                       ref.read(liveTvCategoryProvider.notifier).state = cat;
                     },
-                    borderRadius: BorderRadius.circular(18),
-                    scaleOnFocus: 1.04,
+                    borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                    scaleOnFocus: 1.02,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
+                        horizontal: CinevaTokens.s12,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.primary
+                            ? AppColors.primaryActionBg
                             : AppColors.surface,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(
+                          CinevaTokens.radiusControl,
+                        ),
                         border: Border.all(
                           color: isSelected
-                              ? AppColors.primary
-                              : Colors.white.withValues(alpha: 0.08),
-                          width: 0.8,
+                              ? AppColors.primaryActionBg
+                              : AppColors.hairline,
+                          width: 1.0,
                         ),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         s.liveTvCategoryLabel(cat),
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
                           fontWeight: isSelected
-                              ? FontWeight.w700
+                              ? FontWeight.w600
                               : FontWeight.w500,
-                          color: isSelected ? Colors.black : Colors.white70,
+                          color: isSelected
+                              ? AppColors.primaryActionFg
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -304,7 +320,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                                         '${s.footballLiveBannerTitle} • ${topMatch.competitionName} (${topMatch.broadcastingChannelNames})',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.inter(
+                                        style: GoogleFonts.plusJakartaSans(
                                           color: AppColors.primary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
@@ -318,7 +334,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                                             : '${s.localizeFootballLabel(topMatch.homeTeamName)} vs ${s.localizeFootballLabel(topMatch.awayTeamName)} (${topMatch.statusDetail})',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.outfit(
+                                        style: GoogleFonts.plusJakartaSans(
                                           color: Colors.white,
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
@@ -339,10 +355,10 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                                   ),
                                   child: Text(
                                     s.footballLiveWatchNowBtn,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: Colors.black,
                                       fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -370,7 +386,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                           const SizedBox(height: 12),
                           Text(
                             s.liveTvNoChannels,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 14,
                               color: AppColors.textMuted,
                             ),
@@ -513,7 +529,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                     channel.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
@@ -524,7 +540,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                     s.liveTvCategoryLabel(channel.category),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       color: AppColors.textMuted,
                     ),
@@ -572,7 +588,7 @@ class _LiveTvScreenState extends ConsumerState<LiveTvScreen> {
                   const SizedBox(width: 4),
                   Text(
                     s.liveTvWatchShortBtn,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,

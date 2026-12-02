@@ -193,7 +193,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
                             widget.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -203,7 +203,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
                             '${s.trailerTitle} • ${widget.trailer.name}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               color: AppColors.textMuted,
                             ),
@@ -314,7 +314,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
                           icon: const Icon(Icons.play_circle_fill_rounded, size: 22),
                           label: Text(
                             s.trailerWatchFullMedia,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),

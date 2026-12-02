@@ -7,8 +7,10 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../data/models/watch_history_item.dart';
 import '../../data/repositories/watch_history_repository.dart';
@@ -47,16 +49,16 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           s.historyClearConfirmTitle,
-          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700),
+          style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w700),
         ),
         content: Text(
           s.historyClearConfirmDesc,
-          style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
+          style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(s.dialogCancel, style: GoogleFonts.inter(color: AppColors.textMuted)),
+            child: Text(s.dialogCancel, style: GoogleFonts.plusJakartaSans(color: AppColors.textMuted)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -72,7 +74,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                         const SizedBox(width: 10),
                         Text(
                           s.historyClearedSuccess,
-                          style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w600),
+                          style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -109,36 +111,35 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            // ── Top App Bar ──
+            // ── Top App Bar (Quiet Typographic Header, Zero Glowing Accent Bar) ──
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: CinevaTokens.s16,
+                vertical: CinevaTokens.s12,
+              ),
               child: Row(
                 children: [
-                  Container(
-                    width: 3.5,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
                   Text(
                     s.historyTitle,
-                    style: GoogleFonts.outfit(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
                     ),
                   ),
                   const Spacer(),
                   if (allHistory.isNotEmpty)
                     IconButton(
                       onPressed: _confirmClearAll,
-                      icon: const Icon(Iconsax.trash, color: AppColors.textMuted, size: 20),
+                      icon: const Icon(
+                        Iconsax.trash,
+                        color: AppColors.textMuted,
+                        size: 18,
+                      ),
                       tooltip: s.searchClearAll,
                     ),
                 ],
@@ -171,8 +172,12 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                           constraints.maxWidth,
                           isTv: gIsTv,
                         );
+                        final isWide = isWideScreenLayout(context, isTv: gIsTv);
                         final bottomPad =
-                            MediaQuery.of(context).padding.bottom + 84;
+                            CinevaEdgeToEdge.shellScrollBottomPadding(
+                              context,
+                              hasBottomNav: !isWide,
+                            );
                         if (gridCols >= 2) {
                           return GridView.builder(
                             physics: const BouncingScrollPhysics(),
@@ -226,25 +231,28 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
     final isSelected = _activeFilter == key;
     return TvFocusable(
       onTap: () => setState(() => _activeFilter = key),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        height: 36,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s12),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? AppColors.primaryActionBg : AppColors.surface,
+          borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.08),
-            width: 0.8,
+            color: isSelected ? AppColors.primaryActionBg : AppColors.hairline,
+            width: 1.0,
           ),
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
-            color: isSelected ? Colors.black : AppColors.textSecondary,
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          style: GoogleFonts.plusJakartaSans(
+            color: isSelected
+                ? AppColors.primaryActionFg
+                : AppColors.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            fontFeatures: CinevaTokens.tabularFigures,
           ),
         ),
       ),
@@ -376,7 +384,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                         item.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           color: Colors.white,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -388,7 +396,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                           item.episodeTitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.primaryLight,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -409,7 +417,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                               item.isCompleted ? s.historyCompletedBadge : item.positionTimestamp,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: item.isCompleted ? AppColors.success : AppColors.textSecondary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -421,7 +429,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                       const SizedBox(height: 2),
                       Text(
                         _formatDate(item.lastWatchedAt),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.textMuted,
                           fontSize: 10,
                         ),
@@ -467,7 +475,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
             const SizedBox(height: 18),
             Text(
               s.historyEmptyTitle,
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -477,7 +485,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
             Text(
               s.historyEmptyDesc,
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 color: AppColors.textSecondary,
                 height: 1.4,
@@ -489,7 +497,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
               icon: const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 20),
               label: Text(
                 s.historyExplore,
-                style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13),
+                style: GoogleFonts.plusJakartaSans(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,

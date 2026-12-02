@@ -343,7 +343,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                               Flexible(
                                 child: Text(
                                   s.updateChangelogTitle,
-                                  style: GoogleFonts.outfit(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                     color: Colors.white,
@@ -365,7 +365,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                                 ),
                                 child: Text(
                                   'v${info.latestVersion}',
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.primary,
@@ -379,7 +379,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                             formattedDate != null
                                 ? '${info.releaseTitle} • $formattedDate'
                                 : info.releaseTitle,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: AppColors.textMuted,
                             ),
@@ -417,7 +417,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                                 : (_showTranslated
                                     ? s.updateTranslatedText
                                     : s.updateOriginalText),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               color: AppColors.primary,
                               fontWeight: FontWeight.w600,
@@ -438,7 +438,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                             ),
                             child: Text(
                               _showTranslated ? s.updateOriginalText : s.updateTranslatedText,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10.5,
                                 color: Colors.white70,
                                 fontWeight: FontWeight.w500,
@@ -474,7 +474,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                                 const SizedBox(height: 12),
                                 Text(
                                   s.updateTranslatingChangelog,
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 12,
                                     color: AppColors.textMuted,
                                   ),
@@ -501,7 +501,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                       children: [
                         Text(
                           info.formattedSize,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             color: AppColors.textMuted,
                             fontWeight: FontWeight.w600,
@@ -521,7 +521,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                             ),
                             child: Text(
                               info.targetAbi,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textSecondary,
@@ -536,7 +536,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                     if (isDownloading)
                       Text(
                         '${(updateState.progress * 100).toInt()}% ${s.updateDownloading}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
@@ -564,7 +564,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           elevation: 0,
-                          textStyle: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700),
+                          textStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
                       )
                     else
@@ -581,7 +581,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           elevation: 0,
-                          textStyle: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700),
+                          textStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
                       ),
                   ],
@@ -606,42 +606,42 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
         }
       },
       styleSheet: MarkdownStyleSheet(
-        h1: GoogleFonts.outfit(
+        h1: GoogleFonts.plusJakartaSans(
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: Colors.white,
         ),
-        h2: GoogleFonts.outfit(
+        h2: GoogleFonts.plusJakartaSans(
           fontSize: 14.5,
           fontWeight: FontWeight.w700,
           color: AppColors.primary,
         ),
-        h3: GoogleFonts.outfit(
+        h3: GoogleFonts.plusJakartaSans(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
           color: AppColors.primaryLight,
         ),
-        p: GoogleFonts.inter(
+        p: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           height: 1.55,
           color: Colors.white.withValues(alpha: 0.88),
         ),
-        listBullet: GoogleFonts.inter(
+        listBullet: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           color: AppColors.primary,
           fontWeight: FontWeight.w600,
         ),
-        strong: GoogleFonts.inter(
+        strong: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: Colors.white,
         ),
-        em: GoogleFonts.inter(
+        em: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontStyle: FontStyle.italic,
           color: Colors.white70,
         ),
-        a: GoogleFonts.inter(
+        a: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           color: AppColors.primary,
           decoration: TextDecoration.underline,
@@ -652,7 +652,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
           backgroundColor: Colors.white.withValues(alpha: 0.08),
         ),
         codeblockDecoration: BoxDecoration(
-          color: const Color(0xFF0F0F16),
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.white12, width: 0.8),
         ),

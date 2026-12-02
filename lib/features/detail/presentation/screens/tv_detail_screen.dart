@@ -7,6 +7,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../watchlist/data/watchlist_repository.dart';
@@ -189,31 +191,37 @@ class TvDetailScreen extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        body: detail.when(
-          data: (data) => _TvDetailContent(data: data),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Iconsax.warning_2,
-                  size: 48,
-                  color: AppColors.textMuted,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            detail.when(
+              data: (data) => _TvDetailContent(data: data),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Iconsax.warning_2,
+                      size: 48,
+                      color: AppColors.textMuted,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      s.detailFailed,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () => ref.invalidate(tvDetailProvider(tvId)),
+                      child: Text(s.detailRetry),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  s.detailFailed,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () => ref.invalidate(tvDetailProvider(tvId)),
-                  child: Text(s.detailRetry),
-                ),
-              ],
+              ),
             ),
-          ),
+            const StatusBarProtection(),
+          ],
         ),
       ),
     );
@@ -559,7 +567,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                   name,
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 34,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: Colors.white,
                                     height: 1.15,
                                     letterSpacing: -0.6,
@@ -572,7 +580,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                   const SizedBox(height: 4),
                                   Text(
                                     tagline,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 14,
                                       fontStyle: FontStyle.italic,
                                       color: AppColors.primaryLight,
@@ -792,7 +800,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                         color:
                                                             AppColors.textMuted,
                                                         fontWeight:
-                                                            FontWeight.w800,
+                                                            FontWeight.w600,
                                                         fontSize: 14,
                                                         letterSpacing: 0.2,
                                                       ),
@@ -829,25 +837,21 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                     vertical: 14,
                                                   ),
                                               decoration: BoxDecoration(
-                                                color: AppColors.primary,
+                                                color:
+                                                    AppColors.primaryActionBg,
                                                 borderRadius:
-                                                    BorderRadius.circular(14),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: AppColors.primary
-                                                        .withValues(alpha: 0.4),
-                                                    blurRadius: 18,
-                                                    offset: const Offset(0, 4),
-                                                  ),
-                                                ],
+                                                    BorderRadius.circular(
+                                                      CinevaTokens.radiusControl,
+                                                    ),
                                               ),
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   const Icon(
                                                     Icons.play_arrow_rounded,
-                                                    color: Colors.black,
-                                                    size: 24,
+                                                    color: AppColors
+                                                        .primaryActionFg,
+                                                    size: 22,
                                                   ),
                                                   const SizedBox(width: 8),
                                                   Text(
@@ -857,11 +861,12 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                     ),
                                                     style:
                                                         GoogleFonts.plusJakartaSans(
-                                                          color: Colors.black,
+                                                          color: AppColors
+                                                              .primaryActionFg,
                                                           fontWeight:
-                                                              FontWeight.w800,
+                                                              FontWeight.w600,
                                                           fontSize: 14,
-                                                          letterSpacing: 0.2,
+                                                          letterSpacing: 0,
                                                         ),
                                                   ),
                                                 ],
@@ -1199,7 +1204,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                       s.detailSynopsis,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                         letterSpacing: -0.3,
                       ),
@@ -1209,7 +1214,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                       constraints: const BoxConstraints(maxWidth: 900),
                       child: Text(
                         overview.isNotEmpty ? overview : s.detailNoSynopsis,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           height: 1.6,
                           color: AppColors.textSecondary,
@@ -1232,7 +1237,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                       'Episode',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                         letterSpacing: -0.3,
                       ),
@@ -1514,7 +1519,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                       maxLines: 1,
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      style: GoogleFonts.inter(
+                                                      style: GoogleFonts.plusJakartaSans(
                                                         color: Colors.white,
                                                         fontWeight:
                                                             FontWeight.w700,
@@ -1599,7 +1604,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                         s.detailCast,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 20,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                           letterSpacing: -0.3,
                         ),
@@ -1964,7 +1969,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                               : s.detailWatchTv(_selectedSeasonNumber, 1),
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: isComingSoon
                                 ? AppColors.textMuted
                                 : Colors.black,
@@ -2675,7 +2680,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                         ),
                                         child: Text(
                                           s.detailComingSoon,
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.plusJakartaSans(
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w700,
                                             color: AppColors.textMuted,

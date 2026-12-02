@@ -216,7 +216,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                     const SizedBox(width: 8),
                     Text(
                       'Pilih Saluran TV',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -276,7 +276,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                       ),
                       title: Text(
                         ch.name,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                           color: isCurrent ? AppColors.primary : Colors.white,
@@ -284,7 +284,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                       ),
                       subtitle: Text(
                         ch.category,
-                        style: GoogleFonts.inter(fontSize: 11, color: AppColors.textMuted),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted),
                       ),
                       trailing: isCurrent
                           ? const Icon(Icons.play_circle_fill_rounded,
@@ -357,7 +357,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                       const SizedBox(height: 14),
                       Text(
                         'Menghubungkan ke siaran live...',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           color: Colors.white70,
                         ),
@@ -381,7 +381,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                         const SizedBox(height: 12),
                         Text(
                           'Gagal Memuat Siaran Live',
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -390,7 +390,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _errorMessage ?? 'Saluran sedang tidak dapat dijangkau.',
-                          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
+                          style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 18),
@@ -474,7 +474,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                                         Flexible(
                                           child: Text(
                                             _currentChannel.name,
-                                            style: GoogleFonts.outfit(
+                                            style: GoogleFonts.plusJakartaSans(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w700,
                                               color: Colors.white,
@@ -505,9 +505,9 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                                               const SizedBox(width: 4),
                                               Text(
                                                 'LIVE',
-                                                style: GoogleFonts.inter(
+                                                style: GoogleFonts.plusJakartaSans(
                                                   fontSize: 9,
-                                                  fontWeight: FontWeight.w900,
+                                                  fontWeight: FontWeight.w600,
                                                   color: Colors.white,
                                                 ),
                                               ),
@@ -518,7 +518,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                                     ),
                                     Text(
                                       '${_currentChannel.category} • ${_currentChannel.quality}',
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 11,
                                         color: AppColors.textMuted,
                                       ),

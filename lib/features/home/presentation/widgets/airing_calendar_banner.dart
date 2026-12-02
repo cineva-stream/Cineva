@@ -5,9 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
@@ -108,24 +108,17 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
 
     return TvFocusable(
       focusedScale: 1.02,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
       onTap: () => context.push('/calendar'),
       child: Container(
         height: cardHeight,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: const Color(0xFF14141C),
+          borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
+          color: AppColors.surface,
           border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.24),
+            color: AppColors.hairline,
             width: 1.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -133,7 +126,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
           children: [
             Positioned.fill(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 900),
+                duration: const Duration(milliseconds: 600),
                 transitionBuilder: (child, animation) =>
                     FadeTransition(opacity: animation, child: child),
                 child: CachedNetworkImage(
@@ -155,78 +148,37 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF0F0F16).withValues(alpha: 0.90),
-                    const Color(0xFF0F0F16).withValues(alpha: 0.85),
-                    const Color(0xFF0A0A10).withValues(alpha: 0.96),
+                    AppColors.background.withValues(alpha: 0.88),
+                    AppColors.background.withValues(alpha: 0.84),
+                    AppColors.chromeRail.withValues(alpha: 0.96),
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(CinevaTokens.s12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              AppColors.primary.withValues(alpha: 0.28),
-                              AppColors.primary.withValues(alpha: 0.12),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.45),
-                            width: 1.0,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Iconsax.calendar_tick,
-                            color: AppColors.primary,
-                            size: 16,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          '2 TAB',
-                          style: GoogleFonts.inter(
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
+                      Icon(
+                        Iconsax.calendar_tick,
+                        color: AppColors.textSecondary,
+                        size: 18,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: CinevaTokens.s8),
                   Text(
                     s.calendarBannerTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      height: 1.15,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                      height: 1.2,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -235,42 +187,43 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                       s.calendarBannerSubtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 10.2,
-                        color: const Color(0xFFB0B0C0),
-                        height: 1.25,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                        height: 1.3,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: CinevaTokens.s8),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 6.5),
+                    padding: const EdgeInsets.symmetric(vertical: 7),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFFFB800),
-                          Color(0xFFFF9500),
-                        ],
+                      color: AppColors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(
+                        CinevaTokens.radiusControl - 2,
                       ),
-                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: AppColors.borderFocused,
+                        width: 1.0,
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
                           openLabel,
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.black,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: CinevaTokens.s4),
                         const Icon(
                           Icons.arrow_forward_rounded,
-                          color: Colors.black,
-                          size: 13,
+                          color: AppColors.textSecondary,
+                          size: 14,
                         ),
                       ],
                     ),
@@ -298,7 +251,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
     final isCompact = screenWidth < 360;
     final cardHeight = widget.height ??
         (isWide ? (screenHeight < 650 ? 400.0 : 490.0) : (isCompact ? 375.0 : 430.0));
-    final horizontalPad = screenWidth < 960 ? 14.0 : 18.0;
+    final horizontalPad = screenWidth < 960 ? 16.0 : 20.0;
     final isStackedCompanion = cardHeight < 300;
     final isTightCompanion = cardHeight < 215;
 
@@ -309,30 +262,17 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
 
     return TvFocusable(
       focusedScale: 1.02,
-      glowBlurRadius: 18,
-      borderRadius: BorderRadius.circular(isStackedCompanion ? 24 : 28),
+      borderRadius: BorderRadius.circular(CinevaTokens.radiusPanel),
       onTap: () => context.push('/calendar'),
       child: Container(
         height: cardHeight,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(isStackedCompanion ? 24 : 28),
-          color: const Color(0xFF13131D),
+          borderRadius: BorderRadius.circular(CinevaTokens.radiusPanel),
+          color: AppColors.surface,
           border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.28),
-            width: 1.2,
+            color: AppColors.hairline,
+            width: 1.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.65),
-              blurRadius: 20,
-              offset: const Offset(0, 6),
-            ),
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.10),
-              blurRadius: 24,
-              offset: const Offset(0, 0),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -341,7 +281,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
             // ── Rotating High-Res Cinematic Backdrop Artwork ──
             Positioned.fill(
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 900),
+                duration: const Duration(milliseconds: 600),
                 transitionBuilder: (child, animation) =>
                     FadeTransition(opacity: animation, child: child),
                 child: CachedNetworkImage(
@@ -358,33 +298,18 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
               ),
             ),
 
-            // ── Deep OLED Dark Multi-Stop Gradient Scrim ──
+            // ── Quiet Matte Graphite Scrim ──
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF0F0F18).withValues(alpha: 0.90),
-                    const Color(0xFF0D0D16).withValues(alpha: 0.72),
-                    const Color(0xFF09090F).withValues(alpha: 0.94),
-                    const Color(0xFF050508).withValues(alpha: 0.98),
+                    AppColors.background.withValues(alpha: 0.88),
+                    AppColors.background.withValues(alpha: 0.78),
+                    AppColors.chromeRail.withValues(alpha: 0.96),
                   ],
-                  stops: const [0.0, 0.35, 0.72, 1.0],
-                ),
-              ),
-            ),
-
-            // ── Atmospheric Amber Radial Glow at Bottom-Right ──
-            Positioned(
-              right: -30,
-              bottom: -30,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary.withValues(alpha: 0.14),
+                  stops: const [0.0, 0.45, 1.0],
                 ),
               ),
             ),
@@ -393,128 +318,47 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: horizontalPad,
-                vertical: isTightCompanion ? 11 : (isStackedCompanion ? 14 : 18),
+                vertical: isTightCompanion ? CinevaTokens.s12 : CinevaTokens.s16,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Live Status & Squircle Icon
                   Row(
                     children: [
-                      // Live Pulsing Dot & Label
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.4),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.9),
-                                    blurRadius: 6,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'LIVE RADAR',
-                              style: GoogleFonts.inter(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.primaryLight,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                          ],
+                      Text(
+                        s.tr('Jadwal rilis', 'Release schedule', 'रिलीज़ शेड्यूल'),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                          letterSpacing: 0,
                         ),
                       ),
-
                       const Spacer(),
-
-                      // 2-TAB Badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Text(
-                          '2 TAB',
-                          style: GoogleFonts.inter(
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Squircle Calendar Icon
-                      Container(
-                        width: isTightCompanion ? 28 : 32,
-                        height: isTightCompanion ? 28 : 32,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              AppColors.primary.withValues(alpha: 0.30),
-                              AppColors.primary.withValues(alpha: 0.12),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.5),
-                            width: 1.0,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Iconsax.calendar_tick,
-                            color: AppColors.primary,
-                            size: 16,
-                          ),
-                        ),
+                      const Icon(
+                        Iconsax.calendar_tick,
+                        color: AppColors.textMuted,
+                        size: 18,
                       ),
                     ],
                   ),
 
-                  SizedBox(height: isTightCompanion ? 8 : (isStackedCompanion ? 12 : 16)),
+                  SizedBox(height: isTightCompanion ? CinevaTokens.s8 : CinevaTokens.s12),
 
                   // Main Heading
                   Text(
                     s.calendarBannerTitle,
                     maxLines: isStackedCompanion ? 1 : 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      fontSize: isTightCompanion ? 15.5 : (isStackedCompanion ? 18 : 20),
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      height: 1.18,
-                      letterSpacing: -0.3,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: isTightCompanion ? 15 : 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                      height: 1.2,
+                      letterSpacing: -0.1,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: CinevaTokens.s4),
 
                   // Subtitle
                   Flexible(
@@ -522,11 +366,11 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                       s.calendarBannerSubtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 11.2,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFFB0B0C4),
-                        height: 1.35,
+                        color: AppColors.textMuted,
+                        height: 1.4,
                       ),
                     ),
                   ),
@@ -582,7 +426,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                                       title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 12,
@@ -603,7 +447,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                                                 : (s.language.isHindi
                                                       ? 'जल्द'
                                                       : (s.isIndonesian ? 'Segera' : 'Soon')),
-                                            style: GoogleFonts.inter(
+                                            style: GoogleFonts.plusJakartaSans(
                                               color: AppColors.primaryLight,
                                               fontWeight: FontWeight.w700,
                                               fontSize: 9.5,
@@ -659,34 +503,24 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                   // ── Action CTA Button ──
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.symmetric(
-                      vertical: isTightCompanion ? 8 : (isStackedCompanion ? 10 : 11),
-                    ),
+                    height: isTightCompanion ? 36 : 40,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFFFFB800),
-                          Color(0xFFFF9500),
-                        ],
+                      color: AppColors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                      border: Border.all(
+                        color: AppColors.borderFocused,
+                        width: 1.0,
                       ),
-                      borderRadius: BorderRadius.circular(isStackedCompanion ? 12 : 14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFFF9500).withValues(alpha: 0.38),
-                          blurRadius: 12,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(
                           Iconsax.calendar_1,
-                          color: Colors.black,
-                          size: 15,
+                          color: AppColors.textPrimary,
+                          size: 16,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: CinevaTokens.s8),
                         Flexible(
                           child: Text(
                             s.language.isHindi
@@ -694,19 +528,19 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                                 : (s.isIndonesian ? 'Buka Jadwal Lengkap' : 'Explore Full Schedule'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.black,
-                              letterSpacing: 0.2,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary,
+                              letterSpacing: 0,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: CinevaTokens.s4),
                         const Icon(
                           Icons.arrow_forward_rounded,
-                          color: Colors.black,
-                          size: 13,
+                          color: AppColors.textSecondary,
+                          size: 14,
                         ),
                       ],
                     ),
@@ -740,7 +574,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: Colors.white.withValues(alpha: 0.9),
@@ -759,41 +593,31 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
     String currentImage,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: CinevaTokens.s16,
+        vertical: CinevaTokens.s8,
+      ),
       child: TvFocusable(
         focusedScale: 1.02,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
         onTap: () => context.push('/calendar'),
         child: Container(
-          height: 108,
+          height: 104,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            color: const Color(0xFF14141C),
+            borderRadius: BorderRadius.circular(CinevaTokens.radiusCard),
+            color: AppColors.surface,
             border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.22),
+              color: AppColors.hairline,
               width: 1.0,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.6),
-                blurRadius: 18,
-                offset: const Offset(0, 5),
-              ),
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, 0),
-              ),
-            ],
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // ── Smooth 4-second Rotating Cinematic Artwork (Right-biased & vibrant) ──
               Positioned.fill(
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 900),
+                  duration: const Duration(milliseconds: 600),
                   transitionBuilder: (child, animation) =>
                       FadeTransition(opacity: animation, child: child),
                   child: CachedNetworkImage(
@@ -810,17 +634,16 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                 ),
               ),
 
-              // ── Modern Scrim: Rich dark gradient on left for text legibility, transparent on right for artwork ──
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      const Color(0xFF0F0F16).withValues(alpha: 0.96),
-                      const Color(0xFF0F0F16).withValues(alpha: 0.88),
-                      const Color(0xFF0F0F16).withValues(alpha: 0.55),
-                      const Color(0xFF0F0F16).withValues(alpha: 0.25),
+                      AppColors.chromeRail.withValues(alpha: 0.96),
+                      AppColors.background.withValues(alpha: 0.88),
+                      AppColors.background.withValues(alpha: 0.56),
+                      AppColors.background.withValues(alpha: 0.24),
                       Colors.transparent,
                     ],
                     stops: const [0.0, 0.42, 0.65, 0.85, 1.0],
@@ -828,197 +651,121 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                 ),
               ),
 
-              // ── Subtle Top/Bottom Edge Vignette ──
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.25),
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.55),
-                    ],
-                    stops: const [0.0, 0.4, 1.0],
-                  ),
-                ),
-              ),
-
-              // ── Ambient Amber Accent Glow at Bottom-Left ──
-              Positioned(
-                left: -20,
-                bottom: -20,
-                child: Container(
-                  width: 90,
-                  height: 90,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                  ),
-                ),
-              ),
-
-              // ── Content Layout ──
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CinevaTokens.s16,
+                  vertical: CinevaTokens.s12,
+                ),
                 child: Row(
                   children: [
-                    // Modern Squircle Icon Container
                     Container(
-                      width: 46,
-                      height: 46,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            AppColors.primary.withValues(alpha: 0.25),
-                            AppColors.primary.withValues(alpha: 0.10),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(14),
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                         border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.4),
+                          color: AppColors.hairline,
                           width: 1.0,
                         ),
                       ),
                       child: const Center(
                         child: Icon(
                           Iconsax.calendar_tick,
-                          color: AppColors.primary,
-                          size: 22,
+                          color: AppColors.textPrimary,
+                          size: 18,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: CinevaTokens.s12),
 
-                    // Information Column
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Live Indicator & Tag
                           Row(
                             children: [
                               Container(
                                 width: 6,
                                 height: 6,
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.primary.withValues(alpha: 0.8),
-                                      blurRadius: 6,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: CinevaTokens.s8),
                               Text(
-                                s.calendarTitle.toUpperCase(),
-                                style: GoogleFonts.inter(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 1.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  '2 TAB',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 8.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    letterSpacing: 0.5,
-                                  ),
+                                s.calendarTitle,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textSecondary,
+                                  letterSpacing: 0,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 4),
 
-                          // Main Title
                           Text(
                             s.calendarBannerTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
                               height: 1.2,
                             ),
                           ),
                           const SizedBox(height: 2),
 
-                          // Subtitle
                           Text(
                             s.calendarBannerSubtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xFFB0B0C0),
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.textMuted,
                             ),
                           ),
                         ],
                       ),
                     ),
 
-                    const SizedBox(width: 10),
+                    const SizedBox(width: CinevaTokens.s12),
 
-                    // Modern Cinema Amber Action Button
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 8,
+                        horizontal: CinevaTokens.s12,
+                        vertical: CinevaTokens.s8,
                       ),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFFFFB800),
-                            Color(0xFFFF9500),
-                          ],
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                        border: Border.all(
+                          color: AppColors.borderFocused,
+                          width: 1.0,
                         ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFFF9500).withValues(alpha: 0.4),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             s.isIndonesian ? 'Buka' : 'Open',
-                            style: GoogleFonts.inter(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.black,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary,
                             ),
                           ),
-                          const SizedBox(width: 3),
+                          const SizedBox(width: CinevaTokens.s4),
                           const Icon(
                             Icons.arrow_forward_rounded,
-                            color: Colors.black,
-                            size: 13,
+                            color: AppColors.textPrimary,
+                            size: 14,
                           ),
                         ],
                       ),
@@ -1030,6 +777,6 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
           ),
         ),
       ),
-    ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.04, end: 0);
+    );
   }
 }

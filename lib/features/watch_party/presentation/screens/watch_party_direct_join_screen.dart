@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
@@ -221,9 +222,15 @@ class _WatchPartyDirectJoinScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              20,
+              24,
+              CinevaEdgeToEdge.scrollBottomPadding(context, extra: 24),
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: _isLoading
@@ -235,7 +242,7 @@ class _WatchPartyDirectJoinScreenState
                         Text(
                           s.watchPartyConnectingToRoom(_cleanCode),
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -282,7 +289,7 @@ class _WatchPartyDirectJoinScreenState
           const SizedBox(height: 16),
           Text(
             s.watchPartyRoomNotFoundTitle,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -292,7 +299,7 @@ class _WatchPartyDirectJoinScreenState
           Text(
             _errorMessage ?? s.watchPartyRoomNotFoundDesc(_cleanCode),
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: AppColors.textSecondary,
               fontSize: 13.5,
               height: 1.5,
@@ -313,7 +320,7 @@ class _WatchPartyDirectJoinScreenState
               ),
               child: Text(
                 s.watchPartyBackToHome,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
@@ -418,10 +425,10 @@ class _WatchPartyDirectJoinScreenState
                               ),
                               child: Text(
                                 s.watchPartyBadgeTitle,
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.plusJakartaSans(
                                   color: Colors.black,
                                   fontSize: 10,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -447,7 +454,7 @@ class _WatchPartyDirectJoinScreenState
                                   const SizedBox(width: 5),
                                   Text(
                                     _cleanCode,
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: Colors.white,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
@@ -472,10 +479,10 @@ class _WatchPartyDirectJoinScreenState
                   children: [
                     Text(
                       media.title,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         color: Colors.white,
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -484,7 +491,7 @@ class _WatchPartyDirectJoinScreenState
                       const SizedBox(height: 3),
                       Text(
                         'S${media.season ?? 1} E${media.episode ?? 1}: ${media.episodeTitle}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.primaryLight,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -498,7 +505,7 @@ class _WatchPartyDirectJoinScreenState
                         const SizedBox(width: 6),
                         Text(
                           'Host: ${room.hostName}',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.white70,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
@@ -509,7 +516,7 @@ class _WatchPartyDirectJoinScreenState
                         const SizedBox(width: 5),
                         Text(
                           s.watchPartySpectators(room.members.length),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
@@ -528,7 +535,7 @@ class _WatchPartyDirectJoinScreenState
         // ── 2. Member Name Input ──
         Text(
           s.watchPartyYourRoomName,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white70,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
@@ -537,10 +544,10 @@ class _WatchPartyDirectJoinScreenState
         const SizedBox(height: 6),
         TextField(
           controller: _nameController,
-          style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+          style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
           decoration: InputDecoration(
             hintText: s.watchPartyEnterYourNameHint,
-            hintStyle: GoogleFonts.inter(color: Colors.white30),
+            hintStyle: GoogleFonts.plusJakartaSans(color: Colors.white30),
             prefixIcon: const Icon(Iconsax.user, color: AppColors.textSecondary, size: 18),
             filled: true,
             fillColor: AppColors.surfaceVariant.withValues(alpha: 0.4),
@@ -568,7 +575,7 @@ class _WatchPartyDirectJoinScreenState
               const SizedBox(width: 6),
               Text(
                 s.watchPartyRoomPin4Digits,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   color: const Color(0xFFFFD54F),
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -583,7 +590,7 @@ class _WatchPartyDirectJoinScreenState
             keyboardType: TextInputType.number,
             maxLength: 4,
             obscureText: true,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.white,
               fontSize: 18,
               letterSpacing: 4,
@@ -592,7 +599,7 @@ class _WatchPartyDirectJoinScreenState
             decoration: InputDecoration(
               counterText: '',
               hintText: '••••',
-              hintStyle: GoogleFonts.inter(color: Colors.white24, letterSpacing: 4),
+              hintStyle: GoogleFonts.plusJakartaSans(color: Colors.white24, letterSpacing: 4),
               prefixIcon: const Icon(Iconsax.key, color: Color(0xFFFFD54F), size: 18),
               filled: true,
               fillColor: AppColors.surfaceVariant.withValues(alpha: 0.4),
@@ -629,7 +636,7 @@ class _WatchPartyDirectJoinScreenState
                 Expanded(
                   child: Text(
                     s.watchPartyPinLockout(_cooldownSeconds),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.redAccent,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -643,7 +650,7 @@ class _WatchPartyDirectJoinScreenState
           const SizedBox(height: 12),
           Text(
             _errorMessage!,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.redAccent,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -670,7 +677,7 @@ class _WatchPartyDirectJoinScreenState
                 ),
                 child: Text(
                   s.dialogCancel,
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -693,7 +700,7 @@ class _WatchPartyDirectJoinScreenState
                   _cooldownSeconds > 0
                       ? s.watchPartyLockedCountdown(_cooldownSeconds)
                       : (isLocked ? s.watchPartyVerifyAndJoin : s.watchPartyJoinWatching),
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),

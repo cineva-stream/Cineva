@@ -123,16 +123,16 @@ class PlatformCatalogScreen extends ConsumerWidget {
                         children: [
                           Text(
                             platform.name,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                               letterSpacing: 0.3,
                             ),
                           ),
                           Text(
                             platform.localizedTagline(appLang),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               color: AppColors.textMuted,
                             ),
@@ -528,7 +528,7 @@ class _CatalogFilterChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.white : AppColors.textSecondary,
@@ -621,7 +621,7 @@ class _PlatformMovieCard extends ConsumerWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 8.5,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: 0.4,
                           ),
                         ),

@@ -95,7 +95,7 @@ class _DownloadFeatureAnnouncementDialogState
                           s.downloadModalTitle,
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                             letterSpacing: -0.2,
                           ),
@@ -103,7 +103,7 @@ class _DownloadFeatureAnnouncementDialogState
                         const SizedBox(height: 8),
                         Text(
                           s.downloadModalDescription,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
                             color: AppColors.textMuted,
                             height: 1.45,
@@ -137,7 +137,7 @@ class _DownloadFeatureAnnouncementDialogState
                               Expanded(
                                 child: Text(
                                   s.downloadModalNote,
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11.5,
                                     color: Colors.white.withValues(alpha: 0.9),
                                     height: 1.4,
@@ -185,7 +185,7 @@ class _DownloadFeatureAnnouncementDialogState
                                 Expanded(
                                   child: Text(
                                     s.downloadModalDontShowAgain,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
                                       color:
@@ -335,7 +335,7 @@ class _DownloadFeatureAnnouncementDialogState
                         s.downloadModalBadge,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: Colors.black,
                           letterSpacing: 0.4,
                         ),
@@ -350,7 +350,7 @@ class _DownloadFeatureAnnouncementDialogState
                   s.downloadModalPosterHeader,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                     letterSpacing: 0.4,
                     shadows: [
@@ -366,7 +366,7 @@ class _DownloadFeatureAnnouncementDialogState
                 // Localized Poster Subtitle
                 Text(
                   s.downloadModalPosterSubtitle,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
                     color: Colors.white.withValues(alpha: 0.88),
                     fontWeight: FontWeight.w500,

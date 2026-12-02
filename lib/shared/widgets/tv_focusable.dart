@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/cineva_tokens.dart';
 
-/// Reusable focusable wrapper for Android TV D-Pad and Desktop keyboard navigation.
+/// Reusable focusable wrapper for Android TV D-Pad and Desktop keyboard/pointer navigation.
 ///
-/// Features requested:
-/// - 1.11x scale magnification on focus with smooth cubic easing.
-/// - Atmospheric Cinema Amber ambient smooth glow behind the child (no harsh borders).
-/// - Automatic centering in view via [Scrollable.ensureVisible].
-/// - Remote D-Pad (OK/Select) and Keyboard (Enter/Space) activation.
+/// Unslop motion & focus design:
+/// - Desktop pointer hover: quiet hairline highlight with zero jumpy card scaling or colored glow.
+/// - Keyboard / Android TV D-Pad focus: crisp 1.5px focus ring and subtle micro-lift (max 1.02x).
+/// - Unified `CinevaTokens.curve` (`Cubic(0.22, 1, 0.36, 1)`) at 140ms.
 class TvFocusable extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -123,9 +123,13 @@ class _TvFocusableState extends State<TvFocusable> {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveGlowColor = widget.glowColor ?? AppColors.primary;
-    final isHighlighted = _isFocused || _isHovered;
-    final radius = widget.borderRadius ?? BorderRadius.circular(14);
+    final effectiveFocusColor = widget.glowColor ?? AppColors.primary;
+    final radius = widget.borderRadius ??
+        BorderRadius.circular(CinevaTokens.radiusCard);
+    // Keep hover calm (1.0x) and reserve gentle micro-lift (max 1.02x) for D-Pad / keyboard focus only
+    final requestedFocusScale = (widget.scaleOnFocus ?? widget.focusedScale)
+        .clamp(1.0, 1.02);
+    final targetScale = _isFocused ? requestedFocusScale : 1.0;
 
     return Focus(
       focusNode: _focusNode,
@@ -145,14 +149,9 @@ class _TvFocusableState extends State<TvFocusable> {
           child: Padding(
             padding: widget.padding,
             child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(
-                begin: 1.0,
-                end: isHighlighted
-                    ? (widget.scaleOnFocus ?? widget.focusedScale)
-                    : 1.0,
-              ),
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
+              tween: Tween<double>(begin: 1.0, end: targetScale),
+              duration: CinevaTokens.durationFast,
+              curve: CinevaTokens.curve,
               builder: (context, scale, child) {
                 return Transform.scale(
                   scale: scale,
@@ -161,35 +160,29 @@ class _TvFocusableState extends State<TvFocusable> {
                     alignment: Alignment.center,
                     clipBehavior: Clip.none,
                     children: [
-                      // Atmospheric smooth ambient glow layer behind the item
-                      if (isHighlighted)
+                      // Child content
+                      widget.child,
+                      // Subtle hover hairline tint (Desktop pointer) without colored glow
+                      if (_isHovered && !_isFocused && widget.showFocusBorder)
                         Positioned.fill(
                           child: IgnorePointer(
-                            child: AnimatedOpacity(
-                              opacity: isHighlighted ? 1.0 : 0.0,
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeOutCubic,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: radius,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: effectiveGlowColor.withValues(
-                                        alpha: _isFocused ? 0.38 : 0.25,
-                                      ),
-                                      blurRadius: widget.glowBlurRadius,
-                                      spreadRadius: widget.glowSpreadRadius,
-                                      offset: Offset.zero,
-                                    ),
-                                  ],
+                            child: AnimatedContainer(
+                              duration: CinevaTokens.durationFast,
+                              curve: CinevaTokens.curve,
+                              decoration: BoxDecoration(
+                                borderRadius: radius,
+                                color: AppColors.textPrimary.withValues(
+                                  alpha: 0.03,
+                                ),
+                                border: Border.all(
+                                  color: AppColors.borderFocused,
+                                  width: 1.0,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      // Child content
-                      widget.child,
-                      // Crisp D-Pad focus ring on TV / Keyboard focus
+                      // Crisp focus ring for Keyboard & Android TV D-Pad navigation
                       if (_isFocused && widget.showFocusBorder)
                         Positioned.fill(
                           child: IgnorePointer(
@@ -197,10 +190,8 @@ class _TvFocusableState extends State<TvFocusable> {
                               decoration: BoxDecoration(
                                 borderRadius: radius,
                                 border: Border.all(
-                                  color: effectiveGlowColor.withValues(
-                                    alpha: 0.9,
-                                  ),
-                                  width: 2.0,
+                                  color: effectiveFocusColor,
+                                  width: 1.5,
                                 ),
                               ),
                             ),

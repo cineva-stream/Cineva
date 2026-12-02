@@ -3,10 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 
-/// Top-tier streaming section header with accent bar, icon, title, and action button.
+/// Quiet, typographic section header aligned to the 4px grid.
+///
+/// Hierarchy comes from type size, color, and spacing—without glowing accent bars
+/// or decorative section icons competing with the movie artwork below.
 class SectionHeader extends ConsumerWidget {
   final String title;
   final IconData? icon;
@@ -24,75 +28,51 @@ class SectionHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Title with Amber Indicator Bar & Icon
           Expanded(
-            child: Row(
-              children: [
-                Container(
-                  width: 3.5,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.5),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                if (icon != null) ...[
-                  Icon(icon, size: 19, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ),
-              ],
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
-          const SizedBox(width: 8),
-
-          // "Lihat Semua ›" action
+          const SizedBox(width: CinevaTokens.s8),
           if (onSeeAll != null)
             TvFocusable(
-              focusedScale: 1.05,
-              borderRadius: BorderRadius.circular(10),
+              focusedScale: 1.02,
+              borderRadius: BorderRadius.circular(CinevaTokens.radiusTag),
               onTap: onSeeAll,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CinevaTokens.s8,
+                  vertical: CinevaTokens.s4,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       seeAllLabel ?? ref.watch(appStringsProvider).homeSeeAll,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryLight,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0,
                       ),
                     ),
-                    const SizedBox(width: 2),
+                    const SizedBox(width: CinevaTokens.s4),
                     const Icon(
                       Icons.chevron_right_rounded,
                       size: 16,
-                      color: AppColors.primaryLight,
+                      color: AppColors.textMuted,
                     ),
                   ],
                 ),

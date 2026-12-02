@@ -28,13 +28,30 @@ import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.cinevagroup.cinevastream/muxer"
+    private val VOICE_SEARCH_CHANNEL = "com.cinevagroup.cinevastream/voice_search"
     private val TAG = "CinevaMuxer"
+    private val REQ_VOICE_SEARCH = 2045
+    private val REQ_RECORD_AUDIO_PERMISSION = 2046
     private var isPlayerActiveForPip: Boolean = false
     private var pipMethodChannel: MethodChannel? = null
+    private var voiceSearchMethodChannel: MethodChannel? = null
+    private var pendingVoiceSearchResult: MethodChannel.Result? = null
+    private var pendingVoiceLocale: String? = null
+    private var pendingVoicePrompt: String? = null
+    private var activeSpeechRecognizer: android.speech.SpeechRecognizer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        try {
+            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
+        } catch (_: Throwable) {}
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
@@ -621,6 +638,243 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 else -> result.notImplemented()
+            }
+        }
+
+        voiceSearchMethodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VOICE_SEARCH_CHANNEL)
+        voiceSearchMethodChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isVoiceSearchAvailable" -> {
+                    val hasIntentActivity = try {
+                        val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        packageManager.queryIntentActivities(intent, 0).isNotEmpty()
+                    } catch (_: Throwable) {
+                        false
+                    }
+                    val hasRecognizer = try {
+                        android.speech.SpeechRecognizer.isRecognitionAvailable(this)
+                    } catch (_: Throwable) {
+                        false
+                    }
+                    result.success(hasIntentActivity || hasRecognizer)
+                }
+                "startVoiceSearch" -> {
+                    val locale = call.argument<String>("locale")
+                    val prompt = call.argument<String>("prompt")
+                    val preferDirect = call.argument<Boolean>("preferDirect") ?: false
+
+                    // Cancel any previous pending voice search callback safely
+                    try {
+                        pendingVoiceSearchResult?.success(null)
+                    } catch (_: Throwable) {}
+                    pendingVoiceSearchResult = result
+                    pendingVoiceLocale = locale
+                    pendingVoicePrompt = prompt
+
+                    launchVoiceRecognition(
+                        locale = locale,
+                        prompt = prompt,
+                        preferDirect = preferDirect
+                    )
+                }
+                "stopVoiceSearch" -> {
+                    stopDirectSpeechRecognizer()
+                    try {
+                        pendingVoiceSearchResult?.success(null)
+                    } catch (_: Throwable) {}
+                    pendingVoiceSearchResult = null
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun buildRecognizerIntent(locale: String?, prompt: String?): Intent {
+        return Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(
+                android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+            putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            if (!locale.isNullOrBlank() && !locale.equals("auto", ignoreCase = true)) {
+                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, locale)
+                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale)
+                putExtra("android.speech.extra.ONLY_RETURN_LANGUAGE_PREFERENCE", locale)
+            }
+            if (!prompt.isNullOrBlank()) {
+                putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt)
+            }
+        }
+    }
+
+    private fun launchVoiceRecognition(locale: String?, prompt: String?, preferDirect: Boolean) {
+        if (preferDirect && android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
+            ensureAudioPermissionAndStartDirect(locale, prompt)
+            return
+        }
+
+        try {
+            val intent = buildRecognizerIntent(locale, prompt)
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQ_VOICE_SEARCH)
+        } catch (e: Throwable) {
+            Log.w(TAG, "RecognizerIntent activity unavailable (${e.message}), falling back to SpeechRecognizer")
+            if (android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
+                ensureAudioPermissionAndStartDirect(locale, prompt)
+            } else {
+                val callback = pendingVoiceSearchResult
+                pendingVoiceSearchResult = null
+                callback?.error(
+                    "VOICE_UNAVAILABLE",
+                    "Speech recognition service is not available on this device",
+                    null
+                )
+            }
+        }
+    }
+
+    private fun ensureAudioPermissionAndStartDirect(locale: String?, prompt: String?) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(android.Manifest.permission.RECORD_AUDIO),
+                REQ_RECORD_AUDIO_PERMISSION
+            )
+        } else {
+            startDirectSpeechRecognizer(locale, prompt)
+        }
+    }
+
+    private fun stopDirectSpeechRecognizer() {
+        runOnUiThread {
+            try {
+                activeSpeechRecognizer?.stopListening()
+            } catch (_: Throwable) {}
+            try {
+                activeSpeechRecognizer?.cancel()
+            } catch (_: Throwable) {}
+            try {
+                activeSpeechRecognizer?.destroy()
+            } catch (_: Throwable) {}
+            activeSpeechRecognizer = null
+        }
+    }
+
+    private fun startDirectSpeechRecognizer(locale: String?, prompt: String?) {
+        runOnUiThread {
+            stopDirectSpeechRecognizer()
+            try {
+                val recognizer = android.speech.SpeechRecognizer.createSpeechRecognizer(this)
+                activeSpeechRecognizer = recognizer
+                recognizer.setRecognitionListener(object : android.speech.RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) {
+                        try {
+                            voiceSearchMethodChannel?.invokeMethod("onListeningState", "listening")
+                        } catch (_: Throwable) {}
+                    }
+
+                    override fun onBeginningOfSpeech() {}
+
+                    override fun onRmsChanged(rmsdB: Float) {
+                        try {
+                            voiceSearchMethodChannel?.invokeMethod("onRmsChanged", rmsdB.toDouble())
+                        } catch (_: Throwable) {}
+                    }
+
+                    override fun onBufferReceived(buffer: ByteArray?) {}
+
+                    override fun onEndOfSpeech() {
+                        try {
+                            voiceSearchMethodChannel?.invokeMethod("onListeningState", "processing")
+                        } catch (_: Throwable) {}
+                    }
+
+                    override fun onError(error: Int) {
+                        stopDirectSpeechRecognizer()
+                        val callback = pendingVoiceSearchResult
+                        pendingVoiceSearchResult = null
+                        // Error 6 = ERROR_SPEECH_TIMEOUT, 7 = ERROR_NO_MATCH -> return null cleanly
+                        if (error == android.speech.SpeechRecognizer.ERROR_NO_MATCH ||
+                            error == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
+                            error == android.speech.SpeechRecognizer.ERROR_CLIENT
+                        ) {
+                            callback?.success(null)
+                        } else {
+                            callback?.error("SPEECH_ERROR_$error", "Speech recognition error ($error)", null)
+                        }
+                    }
+
+                    override fun onResults(results: Bundle?) {
+                        val matches = results?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)
+                        val text = matches?.firstOrNull { it.isNotBlank() }?.trim()
+                        stopDirectSpeechRecognizer()
+                        val callback = pendingVoiceSearchResult
+                        pendingVoiceSearchResult = null
+                        callback?.success(text)
+                    }
+
+                    override fun onPartialResults(partialResults: Bundle?) {
+                        val matches = partialResults?.getStringArrayList(
+                            android.speech.SpeechRecognizer.RESULTS_RECOGNITION
+                        )
+                        val text = matches?.firstOrNull { it.isNotBlank() }?.trim()
+                        if (!text.isNullOrEmpty()) {
+                            try {
+                                voiceSearchMethodChannel?.invokeMethod("onPartialResult", text)
+                            } catch (_: Throwable) {}
+                        }
+                    }
+
+                    override fun onEvent(eventType: Int, params: Bundle?) {}
+                })
+
+                val intent = buildRecognizerIntent(locale, prompt)
+                recognizer.startListening(intent)
+            } catch (e: Throwable) {
+                stopDirectSpeechRecognizer()
+                val callback = pendingVoiceSearchResult
+                pendingVoiceSearchResult = null
+                callback?.error("SPEECH_INIT_ERROR", e.message ?: "Failed to initialize SpeechRecognizer", null)
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_VOICE_SEARCH) {
+            val callback = pendingVoiceSearchResult
+            pendingVoiceSearchResult = null
+            if (resultCode == RESULT_OK && data != null) {
+                val matches = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
+                val spokenText = matches?.firstOrNull { it.isNotBlank() }?.trim()
+                callback?.success(spokenText)
+            } else {
+                callback?.success(null)
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_RECORD_AUDIO_PERMISSION) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                startDirectSpeechRecognizer(pendingVoiceLocale, pendingVoicePrompt)
+            } else {
+                val callback = pendingVoiceSearchResult
+                pendingVoiceSearchResult = null
+                callback?.error("PERMISSION_DENIED", "Microphone permission denied", null)
             }
         }
     }

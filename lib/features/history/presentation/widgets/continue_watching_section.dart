@@ -51,7 +51,7 @@ class ContinueWatchingSection extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Text(
                       s.homeContinueWatching,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -71,7 +71,7 @@ class ContinueWatchingSection extends ConsumerWidget {
                       children: [
                         Text(
                           s.homeSeeAll,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,

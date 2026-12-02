@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
@@ -97,7 +98,7 @@ class _OnboardingProfileScreenState
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               '${s.profileGalleryError}: $e',
-              style: GoogleFonts.inter(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: Colors.white),
             ),
           ),
         );
@@ -176,14 +177,17 @@ class _OnboardingProfileScreenState
 
     // 3. Desktop Manual Mode or Smartphone Setup
     final formContent = SafeArea(
+      bottom: false,
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: isDesktop ? 540 : double.infinity),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 32 : 24,
-              vertical: 16,
+            padding: EdgeInsets.fromLTRB(
+              isDesktop ? 32 : 24,
+              16,
+              isDesktop ? 32 : 24,
+              CinevaEdgeToEdge.scrollBottomPadding(context, extra: 28),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -195,18 +199,18 @@ class _OnboardingProfileScreenState
                   Row(
                     children: [
                       Text(
-                        'CINEVA',
-                        style: GoogleFonts.outfit(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2.5,
-                          color: Colors.white,
+                        'Cineva',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Container(
-                        margin: const EdgeInsets.only(left: 3, top: 2),
-                        width: 5,
-                        height: 5,
+                        margin: const EdgeInsets.only(left: 4, top: 2),
+                        width: 6,
+                        height: 6,
                         decoration: const BoxDecoration(
                           color: AppColors.primary,
                           shape: BoxShape.circle,
@@ -225,7 +229,7 @@ class _OnboardingProfileScreenState
                       children: [
                         Text(
                           s.profileSkip,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textSecondary,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -251,9 +255,9 @@ class _OnboardingProfileScreenState
               Text(
                 s.profileCreateTitle,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: Colors.white,
                   letterSpacing: -0.5,
                 ),
@@ -267,7 +271,7 @@ class _OnboardingProfileScreenState
               Text(
                 s.profileCreateSubtitle,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13.5,
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w400,
@@ -336,7 +340,7 @@ class _OnboardingProfileScreenState
                 alignment: Alignment.centerLeft,
                 child: Text(
                   s.profileChooseAvatar,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
@@ -415,7 +419,7 @@ class _OnboardingProfileScreenState
                 alignment: Alignment.centerLeft,
                 child: Text(
                   s.profileNickname,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -437,7 +441,7 @@ class _OnboardingProfileScreenState
                 alignment: Alignment.centerLeft,
                 child: Text(
                   s.profileUsername,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
@@ -485,7 +489,7 @@ class _OnboardingProfileScreenState
                     children: [
                       Text(
                         s.profileSaveAndEnter,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.black,
@@ -532,7 +536,7 @@ class _OnboardingProfileScreenState
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F0F16),
+        color: AppColors.background,
         border: Border(
           bottom: BorderSide(
             color: Colors.white.withValues(alpha: 0.06),
@@ -586,7 +590,7 @@ class _OnboardingProfileScreenState
                             s.desktopSyncTabQr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: isQr ? Colors.black : AppColors.textSecondary,
@@ -632,7 +636,7 @@ class _OnboardingProfileScreenState
                             s.desktopSyncTabManual,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: !isQr ? Colors.black : AppColors.textSecondary,
@@ -693,7 +697,7 @@ class _OnboardingProfileScreenState
               const SizedBox(height: 2),
               Text(
                 s.profileGallery,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w600,
                   color: isCustomSelected
@@ -729,7 +733,7 @@ class _OnboardingProfileScreenState
         controller: controller,
         textCapitalization: textCapitalization,
         inputFormatters: inputFormatters,
-        style: GoogleFonts.inter(
+        style: GoogleFonts.plusJakartaSans(
           color: Colors.white,
           fontSize: 14.5,
           fontWeight: FontWeight.w500,
@@ -748,7 +752,7 @@ class _OnboardingProfileScreenState
               if (prefixText != null)
                 Text(
                   prefixText,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: AppColors.textMuted,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
@@ -757,7 +761,7 @@ class _OnboardingProfileScreenState
             ],
           ),
           hintText: hintText,
-          hintStyle: GoogleFonts.inter(
+          hintStyle: GoogleFonts.plusJakartaSans(
             color: AppColors.textMuted,
             fontSize: 13.5,
           ),

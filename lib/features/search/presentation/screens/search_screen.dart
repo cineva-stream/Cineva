@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/debouncer.dart';
@@ -256,22 +257,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   if (pref != ContentPreference.all)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+                        horizontal: CinevaTokens.s12,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(CinevaTokens.radiusTag),
                         border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.4),
-                          width: 0.8,
+                          color: AppColors.hairline,
+                          width: 1.0,
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(pref.icon, size: 13, color: AppColors.primary),
-                          const SizedBox(width: 5),
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: CinevaTokens.s8),
                           Text(
                             s.searchPriority(
                               pref.getLocalizedLabel(
@@ -279,10 +287,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 s.language,
                               ),
                             ),
-                            style: GoogleFonts.inter(
-                              color: AppColors.primaryLight,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.plusJakartaSans(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -398,19 +406,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           );
                         },
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
+                          duration: CinevaTokens.durationFast,
+                          curve: CinevaTokens.curve,
+                          height: 36,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
+                            horizontal: CinevaTokens.s12,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.background,
-                            borderRadius: BorderRadius.circular(20),
+                            color: hasActiveSearchFilters
+                                ? AppColors.primaryActionBg
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              CinevaTokens.radiusControl,
+                            ),
                             border: Border.all(
                               color: hasActiveSearchFilters
-                                  ? AppColors.primary
-                                  : Colors.white.withValues(alpha: 0.14),
-                              width: hasActiveSearchFilters ? 1.3 : 1.0,
+                                  ? AppColors.primaryActionBg
+                                  : AppColors.hairline,
+                              width: 1.0,
                             ),
                           ),
                           child: Row(
@@ -418,33 +431,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             children: [
                               Icon(
                                 Icons.tune_rounded,
-                                size: 14,
+                                size: 15,
                                 color: hasActiveSearchFilters
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
+                                    ? AppColors.primaryActionFg
+                                    : AppColors.textMuted,
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: CinevaTokens.s8),
                               Text(
                                 hasActiveSearchFilters
                                     ? '${sortOption.localizedLabel(s)}${selectedYear != null ? ' • $selectedYear' : ''}${activeGenre.id != 'all' ? ' • ${activeGenre.getLocalizedLabel(s.isIndonesian, s.language)}' : ''}'
                                     : s.filterAndSortTitle,
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
                                   fontWeight: hasActiveSearchFilters
-                                      ? FontWeight.w700
+                                      ? FontWeight.w600
                                       : FontWeight.w500,
                                   color: hasActiveSearchFilters
-                                      ? AppColors.primary
+                                      ? AppColors.primaryActionFg
                                       : AppColors.textSecondary,
+                                  letterSpacing: 0,
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: CinevaTokens.s4),
                               Icon(
                                 Icons.keyboard_arrow_down_rounded,
                                 size: 16,
                                 color: hasActiveSearchFilters
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
+                                    ? AppColors.primaryActionFg
+                                    : AppColors.textMuted,
                               ),
                             ],
                           ),
@@ -666,7 +680,7 @@ class _FilterChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? AppColors.primary : AppColors.textSecondary,
@@ -723,7 +737,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text(
                         s.searchHistory,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -742,7 +756,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                       ),
                       child: Text(
                         s.searchClearAll,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           color: AppColors.textMuted,
                           fontWeight: FontWeight.w500,
@@ -787,7 +801,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                           const SizedBox(width: 6),
                           Text(
                             q,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               color: AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -827,7 +841,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                   children: [
                     Text(
                       s.searchPlatforms,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -835,7 +849,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                     ),
                     Text(
                       s.searchPlatformsSub,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textMuted,
                       ),
@@ -915,7 +929,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                   children: [
                     Text(
                       s.searchTopSearched,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -923,7 +937,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                     ),
                     Text(
                       s.searchTopSearchedSub,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textMuted,
                       ),
@@ -1091,7 +1105,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
               child: Text(
                 '${index + 1}',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   color: isTop3 ? AppColors.primary : AppColors.textMuted,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -1135,7 +1149,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                     item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -1157,7 +1171,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                         ),
                         child: Text(
                           isMovie ? s.searchBadgeMovie : s.searchBadgeTv,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: isMovie
                                 ? AppColors.primaryLight
                                 : Colors.blue.shade300,
@@ -1171,7 +1185,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                       if (item.year.isNotEmpty) ...[
                         Text(
                           item.year,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textMuted,
                             fontSize: 11,
                           ),
@@ -1186,7 +1200,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                       const SizedBox(width: 2),
                       Text(
                         item.rating.toStringAsFixed(1),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.textMuted,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -1215,7 +1229,13 @@ class _SearchDiscoveryView extends ConsumerWidget {
 
   Widget _buildPlatformChip(BuildContext context, StreamingPlatform platform) {
     return TvFocusable(
-      onTap: () => context.push('/platform/${platform.id}'),
+      onTap: () {
+        if (platform.id == 'youtube') {
+          context.push('/youtube');
+        } else {
+          context.push('/platform/${platform.id}');
+        }
+      },
       borderRadius: BorderRadius.circular(14),
       scaleOnFocus: 1.05,
       child: Container(
@@ -1401,10 +1421,10 @@ class _MovieSearchCard extends ConsumerWidget {
                                 .getLocalizedLabel(s.isIndonesian, s.language)
                                 .split(' ')
                                 .first,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               color: Colors.black,
                               fontSize: 8.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1586,10 +1606,10 @@ class _TvSearchCard extends ConsumerWidget {
                                 .getLocalizedLabel(s.isIndonesian, s.language)
                                 .split(' ')
                                 .first,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               color: Colors.black,
                               fontSize: 8.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1686,7 +1706,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text(
                         s.searchTabMovies,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -1768,7 +1788,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text(
                         s.searchTabTv,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,

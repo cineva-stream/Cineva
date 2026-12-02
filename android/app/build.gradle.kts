@@ -81,7 +81,7 @@ run {
 
 android {
     namespace = "com.cinevagroup.cinevastream"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 35)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -93,7 +93,7 @@ android {
     defaultConfig {
         applicationId = "com.cinevagroup.cinevastream"
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = maxOf(flutter.targetSdkVersion, 35)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true

@@ -117,9 +117,9 @@ class FranchiseCollectionBanner extends ConsumerWidget {
                                 ),
                                 child: Text(
                                   s.collectionPartOf.toUpperCase(),
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 9,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     color: AppColors.primary,
                                     letterSpacing: 0.5,
                                   ),
@@ -132,7 +132,7 @@ class FranchiseCollectionBanner extends ConsumerWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -141,7 +141,7 @@ class FranchiseCollectionBanner extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text(
                             s.collectionViewFull,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,

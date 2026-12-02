@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/genre_constants.dart';
 import '../../../../core/localization/app_language_provider.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 
 /// Clean, modern bottom sheet presenting all curated genres for Movies and TV Series.
@@ -27,7 +29,7 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(appStringsProvider);
     final activeGenre = ref.watch(selectedHomeGenreProvider);
-    final bottomInset = MediaQuery.of(context).padding.bottom;
+    final bottomInset = CinevaEdgeToEdge.scrollBottomPadding(context, extra: 16);
 
     return Align(
       alignment: Alignment.bottomCenter,
@@ -37,23 +39,18 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
           maxHeight: MediaQuery.of(context).size.height * 0.78,
         ),
         child: Container(
-          padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset + 16),
-          decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(CinevaTokens.radiusSheet),
+            ),
             border: Border(
               top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: AppColors.hairline,
                 width: 1,
               ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.6),
-                blurRadius: 28,
-                offset: const Offset(0, -6),
-              ),
-            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -62,47 +59,39 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
               // Drag handle
               Center(
                 child: Container(
-                  width: 44,
-                  height: 4.5,
+                  width: 40,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(3),
+                    color: AppColors.borderFocused,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: CinevaTokens.s16),
 
               // Header
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.tune_rounded, color: AppColors.primary, size: 20),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           s.tr('Pilih Genre', 'Select Genre', 'शैली चुनें'),
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           s.tr(
                             'Saring film dan serial TV sesuai selera',
                             'Filter movies and TV series by genre',
                             'शैली के अनुसार फ़िल्में और टीवी सीरीज़ फ़िल्टर करें',
                           ),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             color: AppColors.textMuted,
                           ),
@@ -185,7 +174,7 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
                               ],
                               Text(
                                 genre.getLocalizedLabel(s.isIndonesian, s.language),
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                                   color: isSelected ? Colors.black : Colors.white,

@@ -436,9 +436,9 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
                         children: [
                           Text(
                             title,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 19,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                               letterSpacing: -0.2,
                             ),
@@ -447,7 +447,7 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
                           ),
                           Text(
                             '${_selectedSort.localizedLabel(s)} • ${_selectedYear?.toString() ?? s.filterAllYears}',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: AppColors.textMuted,
                             ),
@@ -512,7 +512,7 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
                                 const SizedBox(width: 6),
                                 Text(
                                   s.filterButtonShort,
-                                  style: GoogleFonts.inter(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 12,
                                     fontWeight: isFilterActive
                                         ? FontWeight.w700
@@ -725,7 +725,7 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? AppColors.primary : AppColors.textSecondary,

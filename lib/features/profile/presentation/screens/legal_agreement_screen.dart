@@ -181,7 +181,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           ),
           title: Text(
             s.legalAgreementTitle,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.white,
               fontWeight: FontWeight.w700,
               fontSize: 20,
@@ -278,7 +278,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                                     'Please scroll to the bottom to agree.',
                                     'सहमत होने के लिए कृपया नीचे तक स्क्रॉल करें।',
                                   ),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               color: _hasScrolledToBottom
                                   ? Colors.white
                                   : AppColors.textMuted,
@@ -331,7 +331,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                 'DOCUMENT $docIndex OF $totalDocs',
                 'दस्तावेज़ $docIndex / $totalDocs',
               ),
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.primaryLight,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -345,10 +345,10 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
         // ── Document Main Title (H1 Style) ──
         Text(
           doc.title,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             letterSpacing: -0.5,
             height: 1.25,
           ),
@@ -356,7 +356,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
         const SizedBox(height: 6),
         Text(
           doc.subtitle,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: AppColors.textSecondary,
             fontSize: 13.5,
             fontWeight: FontWeight.w500,
@@ -390,7 +390,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           ),
           child: Text(
             doc.calloutSummary,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: Colors.white.withValues(alpha: 0.95),
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
@@ -431,7 +431,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                   Expanded(
                     child: Text(
                       s.legalJurisdictionNotice,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -443,7 +443,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
               const SizedBox(height: 8),
               Text(
                 doc.concludingNotice,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   color: AppColors.textMuted,
                   fontSize: 12,
                   height: 1.5,
@@ -468,17 +468,17 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
             children: [
               Text(
                 '§${sec.number}',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   color: AppColors.primaryLight,
                   fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   sec.title,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -499,7 +499,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           // Section Body Paragraph
           Text(
             sec.body,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: AppColors.textSecondary,
               fontSize: 13.5,
               height: 1.6,
@@ -531,7 +531,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                     Expanded(
                       child: Text(
                         point,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                           height: 1.55,
@@ -639,7 +639,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                           _hasScrolledToBottom
                               ? s.legalFullyRead
                               : s.legalScrollHint,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: _hasScrolledToBottom
                                 ? FontWeight.w600
@@ -664,7 +664,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                             children: [
                               Text(
                                 s.legalScrollToBottom,
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.primary,
@@ -735,10 +735,10 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                       const SizedBox(width: 8),
                       Text(
                         s.legalAgreeButton,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: _hasScrolledToBottom
-                              ? FontWeight.w800
+                              ? FontWeight.w600
                               : FontWeight.w600,
                           color: _hasScrolledToBottom
                               ? Colors.black

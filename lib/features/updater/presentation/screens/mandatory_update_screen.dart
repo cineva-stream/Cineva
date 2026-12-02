@@ -122,47 +122,18 @@ class MandatoryUpdateScreen extends ConsumerWidget {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Subtle top ambient cinema spotlight glow
-            Positioned(
-              top: -140,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: Center(
-                  child: Container(
-                    width: 520,
-                    height: 360,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          AppColors.primary.withValues(alpha: 0.14),
-                          AppColors.primary.withValues(alpha: 0.03),
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
-                    ),
-                  ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxContentWidth),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isCompact ? 20 : 28,
+                  vertical: isCompact ? 18 : 28,
                 ),
-              ),
-            ),
-
-            SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxContentWidth),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isCompact ? 20 : 28,
-                      vertical: isCompact ? 18 : 28,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                         Expanded(
                           child: Center(
                             child: SingleChildScrollView(
@@ -216,7 +187,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                   Text(
                                     s.mandatoryUpdateTitle,
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: isCompact ? 22 : 25,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,
@@ -233,7 +204,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                       info.missedUpdateCount,
                                     ),
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: isCompact ? 12.5 : 13.5,
                                       color: AppColors.textSecondary,
                                       height: 1.55,
@@ -282,7 +253,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: GoogleFonts.outfit(
+                                                  style: GoogleFonts.plusJakartaSans(
                                                     fontSize: 13.5,
                                                     fontWeight: FontWeight.w600,
                                                     color: Colors.white,
@@ -298,7 +269,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   textAlign: TextAlign.right,
-                                                  style: GoogleFonts.inter(
+                                                  style: GoogleFonts.plusJakartaSans(
                                                     fontSize: 12,
                                                     color: AppColors.textMuted,
                                                     fontWeight: FontWeight.w500,
@@ -342,7 +313,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                     Text(
                                       s.updateFailed,
                                       textAlign: TextAlign.center,
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 12,
                                         color: AppColors.error,
                                         fontWeight: FontWeight.w500,
@@ -386,7 +357,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                   ),
                                   child: Text(
                                     s.updateCancel,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                       color: Colors.white,
@@ -426,7 +397,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                     isReadyToInstall
                                         ? s.updateInstallAction
                                         : s.updateDownloadButton,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.black,
@@ -443,8 +414,6 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          ],
-        ),
       ),
     );
   }
@@ -524,7 +493,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: isCompact ? 10.5 : 11,
             color: AppColors.textMuted,
             fontWeight: FontWeight.w500,
@@ -536,7 +505,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: isCompact ? 14 : 15.5,
             fontWeight: FontWeight.w700,
             color: valueColor,
@@ -568,7 +537,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
           children: [
             Text(
               s.updateDownloading,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
@@ -576,7 +545,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
             ),
             Text(
               '$pct%  •  $sizeProgress',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
@@ -609,31 +578,31 @@ class MandatoryUpdateScreen extends ConsumerWidget {
         }
       },
       styleSheet: MarkdownStyleSheet(
-        h1: GoogleFonts.outfit(
+        h1: GoogleFonts.plusJakartaSans(
           fontSize: 14.5,
           fontWeight: FontWeight.w700,
           color: Colors.white,
         ),
-        h2: GoogleFonts.outfit(
+        h2: GoogleFonts.plusJakartaSans(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
           color: Colors.white,
         ),
-        h3: GoogleFonts.outfit(
+        h3: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: Colors.white.withValues(alpha: 0.9),
         ),
-        p: GoogleFonts.inter(
+        p: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           height: 1.55,
           color: AppColors.textSecondary,
         ),
-        listBullet: GoogleFonts.inter(
+        listBullet: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           color: AppColors.textMuted,
         ),
-        strong: GoogleFonts.inter(
+        strong: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: Colors.white.withValues(alpha: 0.92),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/utils/tmdb_genres.dart';
@@ -143,7 +144,9 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                     child: GestureDetector(
                       onTap: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(isWide ? 28 : 22),
+                        borderRadius: BorderRadius.circular(
+                          isWide ? CinevaTokens.radiusPanel : CinevaTokens.radiusCard,
+                        ),
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -237,146 +240,105 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
 
                             // ── Billboard Content Overlay ──
                             Positioned(
-                              bottom: isWide ? 40 : 20,
-                              left: isWide ? 44 : 18,
-                              right: isWide ? null : 18,
+                              bottom: isWide ? CinevaTokens.s32 : CinevaTokens.s20,
+                              left: isWide ? CinevaTokens.s32 : CinevaTokens.s16,
+                              right: isWide ? null : CinevaTokens.s16,
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(
-                                  maxWidth: isWide ? 640 : double.infinity,
+                                  maxWidth: isWide ? 600 : double.infinity,
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    // Trending Rank & Quality Badges
+                                    // Quiet Sentence-Case Context Label (Single Signature Dot, Zero Pill Clutter)
                                     Row(
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.primary.withValues(alpha: 0.18),
-                                            borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(
-                                              color: AppColors.primary.withValues(alpha: 0.5),
-                                              width: 1,
-                                            ),
+                                          width: 6,
+                                          height: 6,
+                                          decoration: const BoxDecoration(
+                                            color: AppColors.primary,
+                                            shape: BoxShape.circle,
                                           ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(Icons.local_fire_department_rounded,
-                                                  size: 14, color: AppColors.primary),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                movie.mediaType == 'tv'
-                                                    ? s.tr(
-                                                        'POPULER TV #${index + 1}',
-                                                        'POPULAR TV #${index + 1}',
-                                                        'लोकप्रिय टीवी #${index + 1}',
-                                                      )
-                                                    : s.tr(
-                                                        'TRENDING #${index + 1}',
-                                                        'TRENDING #${index + 1}',
-                                                        'ट्रेंडिंग #${index + 1}',
-                                                      ),
-                                                style: GoogleFonts.inter(
-                                                  color: Colors.white,
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w700,
-                                                  letterSpacing: 0.5,
+                                        ),
+                                        const SizedBox(width: CinevaTokens.s8),
+                                        Text(
+                                          movie.mediaType == 'tv'
+                                              ? s.tr(
+                                                  'Serial populer #${index + 1}',
+                                                  'Popular series #${index + 1}',
+                                                  'लोकप्रिय सीरीज़ #${index + 1}',
+                                                )
+                                              : s.tr(
+                                                  'Sedang tren #${index + 1}',
+                                                  'Trending #${index + 1}',
+                                                  'ट्रेंडिंग #${index + 1}',
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        // 4K UHD badge
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.12),
-                                            borderRadius: BorderRadius.circular(6),
-                                            border: Border.all(
-                                              color: Colors.white.withValues(alpha: 0.25),
-                                              width: 0.8,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '4K UHD',
-                                            style: GoogleFonts.inter(
-                                              color: Colors.white,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 0.5,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        // HDR badge
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.12),
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
-                                          child: Text(
-                                            'HDR',
-                                            style: GoogleFonts.inter(
-                                              color: AppColors.textSecondary,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                          style: GoogleFonts.plusJakartaSans(
+                                            color: AppColors.textPrimary,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            letterSpacing: 0,
+                                            fontFeatures: CinevaTokens.tabularFigures,
                                           ),
                                         ),
                                       ],
                                     ),
 
-                                    SizedBox(height: isWide ? 12 : 10),
+                                    const SizedBox(height: CinevaTokens.s8),
 
-                                    // Movie Title
+                                    // Movie Title (Weight 600, Calm Optical Contrast)
                                     Text(
                                       movie.title,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.plusJakartaSans(
-                                        fontSize: isWide ? 38 : (isCompact ? 21 : 26),
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
+                                        fontSize: isWide ? 36 : (isCompact ? 22 : 26),
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textPrimary,
                                         height: 1.12,
-                                        letterSpacing: -0.6,
+                                        letterSpacing: isWide ? -0.6 : -0.3,
                                         shadows: [
                                           Shadow(
-                                            color: Colors.black.withValues(alpha: 0.85),
-                                            blurRadius: 14,
-                                            offset: const Offset(0, 3),
+                                            color: Colors.black.withValues(alpha: 0.65),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 2),
                                           ),
                                         ],
                                       ),
                                     ),
 
-                                    SizedBox(height: isWide ? 10 : 8),
+                                    const SizedBox(height: CinevaTokens.s8),
 
-                                    // Metadata Info Row (Rating, Year, Genres)
+                                    // Metadata Info Row (Tabular Rating, Year, Genres)
                                     Row(
                                       children: [
-                                        const Icon(Icons.star_rounded, color: AppColors.star, size: 17),
-                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.star_rounded,
+                                          color: AppColors.primary,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: CinevaTokens.s4),
                                         Text(
                                           movie.voteAverage.toStringAsFixed(1),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 13,
+                                          style: GoogleFonts.jetBrainsMono(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 12.5,
+                                            fontFeatures: CinevaTokens.tabularFigures,
                                           ),
                                         ),
                                         if (movie.year.isNotEmpty) ...[
                                           _buildDotDivider(),
                                           Text(
                                             movie.year,
-                                            style: const TextStyle(
+                                            style: GoogleFonts.jetBrainsMono(
                                               color: AppColors.textSecondary,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w400,
+                                              fontFeatures: CinevaTokens.tabularFigures,
                                             ),
                                           ),
                                         ],
@@ -387,10 +349,10 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                               genreText,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
+                                              style: GoogleFonts.plusJakartaSans(
                                                 color: AppColors.textSecondary,
                                                 fontSize: 13,
-                                                fontWeight: FontWeight.w500,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                           ),
@@ -400,105 +362,94 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
 
                                     // Widescreen Synopsis Snippet
                                     if (isWide && movie.overview.isNotEmpty) ...[
-                                      const SizedBox(height: 12),
+                                      const SizedBox(height: CinevaTokens.s12),
                                       Text(
                                         movie.overview,
-                                        maxLines: 3,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.inter(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 14,
                                           height: 1.5,
                                           color: AppColors.textSecondary,
                                           fontWeight: FontWeight.w400,
-                                          shadows: [
-                                            Shadow(
-                                              color: Colors.black.withValues(alpha: 0.9),
-                                              blurRadius: 8,
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
                                         ),
                                       ),
                                     ],
 
-                                    SizedBox(height: isWide ? 22 : 16),
+                                    SizedBox(height: isWide ? CinevaTokens.s20 : CinevaTokens.s16),
 
-                                    // Action Buttons Row
+                                    // Action Buttons Row (One Primary Off-White Action + One Quiet Secondary Action)
                                     if (isWide) ...[
-                                      // Widescreen Action Buttons (natural widths, D-Pad/Hover tactile)
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           TvFocusable(
-                                            focusedScale: 1.05,
-                                            glowBlurRadius: 16,
-                                            glowColor: AppColors.primary,
-                                            borderRadius: BorderRadius.circular(14),
+                                            focusedScale: 1.02,
+                                            borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                                             onFocusChange: _onFocusChanged,
                                             onTap: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+                                              height: 44,
+                                              padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s20),
                                               decoration: BoxDecoration(
-                                                color: AppColors.primary,
-                                                borderRadius: BorderRadius.circular(14),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: AppColors.primary.withValues(alpha: 0.4),
-                                                    blurRadius: 16,
-                                                    offset: const Offset(0, 4),
-                                                  ),
-                                                ],
+                                                color: AppColors.primaryActionBg,
+                                                borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                                               ),
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   const Icon(
                                                     Icons.play_arrow_rounded,
-                                                    color: Colors.black,
-                                                    size: 24,
+                                                    color: AppColors.primaryActionFg,
+                                                    size: 20,
                                                   ),
-                                                  const SizedBox(width: 8),
+                                                  const SizedBox(width: CinevaTokens.s8),
                                                   Text(
                                                     s.homeWatchNow,
                                                     style: GoogleFonts.plusJakartaSans(
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w800,
+                                                      color: AppColors.primaryActionFg,
+                                                      fontWeight: FontWeight.w600,
                                                       fontSize: 14,
-                                                      letterSpacing: 0.2,
+                                                      letterSpacing: 0,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(width: 12),
+                                          const SizedBox(width: CinevaTokens.s12),
                                           TvFocusable(
-                                            focusedScale: 1.05,
-                                            glowBlurRadius: 10,
-                                            borderRadius: BorderRadius.circular(14),
+                                            focusedScale: 1.02,
+                                            borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                                             onFocusChange: _onFocusChanged,
                                             onTap: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                                              height: 44,
+                                              padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s20),
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.12),
-                                                borderRadius: BorderRadius.circular(14),
+                                                color: AppColors.surfaceElevated.withValues(alpha: 0.82),
+                                                borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                                                 border: Border.all(
-                                                  color: Colors.white.withValues(alpha: 0.25),
+                                                  color: AppColors.borderFocused,
                                                   width: 1,
                                                 ),
                                               ),
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  const Icon(Icons.info_outline_rounded, color: Colors.white, size: 20),
-                                                  const SizedBox(width: 8),
+                                                  const Icon(
+                                                    Icons.info_outline_rounded,
+                                                    color: AppColors.textPrimary,
+                                                    size: 18,
+                                                  ),
+                                                  const SizedBox(width: CinevaTokens.s8),
                                                   Text(
                                                     s.homeDetail,
-                                                    style: GoogleFonts.inter(
-                                                      color: Colors.white,
-                                                      fontWeight: FontWeight.w600,
+                                                    style: GoogleFonts.plusJakartaSans(
+                                                      color: AppColors.textPrimary,
+                                                      fontWeight: FontWeight.w500,
                                                       fontSize: 14,
+                                                      letterSpacing: 0,
                                                     ),
                                                   ),
                                                 ],
@@ -508,65 +459,75 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                         ],
                                       ),
                                     ] else ...[
-                                      // Mobile Action Buttons (Full width responsive)
                                       Row(
                                         children: [
                                           Expanded(
                                             flex: 6,
-                                            child: ElevatedButton.icon(
-                                              onPressed: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
-                                              icon: Icon(
-                                                Icons.play_arrow_rounded,
-                                                color: Colors.black,
-                                                size: isCompact ? 20 : 24,
-                                              ),
-                                              label: Text(
-                                                s.homeWatchNow,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w800,
-                                                  fontSize: isCompact ? 12 : 14,
-                                                  letterSpacing: 0.2,
+                                            child: SizedBox(
+                                              height: 44,
+                                              child: ElevatedButton.icon(
+                                                onPressed: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
+                                                icon: const Icon(
+                                                  Icons.play_arrow_rounded,
+                                                  color: AppColors.primaryActionFg,
+                                                  size: 20,
                                                 ),
-                                              ),
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColors.primary,
-                                                padding: EdgeInsets.symmetric(vertical: isCompact ? 10 : 12),
-                                                elevation: 6,
-                                                shadowColor: AppColors.primary.withValues(alpha: 0.4),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(14),
+                                                label: Text(
+                                                  s.homeWatchNow,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    color: AppColors.primaryActionFg,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: isCompact ? 13 : 14,
+                                                    letterSpacing: 0,
+                                                  ),
+                                                ),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: AppColors.primaryActionBg,
+                                                  foregroundColor: AppColors.primaryActionFg,
+                                                  elevation: 0,
+                                                  padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s16),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                                                  ),
                                                 ),
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(width: 8),
+                                          const SizedBox(width: CinevaTokens.s8),
                                           Expanded(
                                             flex: 4,
-                                            child: OutlinedButton.icon(
-                                              onPressed: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
-                                              icon: Icon(Icons.info_outline_rounded, color: Colors.white, size: isCompact ? 16 : 18),
-                                              label: Text(
-                                                s.homeDetail,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.inter(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: isCompact ? 12 : 14,
+                                            child: SizedBox(
+                                              height: 44,
+                                              child: OutlinedButton.icon(
+                                                onPressed: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
+                                                icon: const Icon(
+                                                  Icons.info_outline_rounded,
+                                                  color: AppColors.textPrimary,
+                                                  size: 16,
                                                 ),
-                                              ),
-                                              style: OutlinedButton.styleFrom(
-                                                backgroundColor: Colors.white.withValues(alpha: 0.12),
-                                                side: BorderSide(
-                                                  color: Colors.white.withValues(alpha: 0.25),
-                                                  width: 1,
+                                                label: Text(
+                                                  s.homeDetail,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    color: AppColors.textPrimary,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: isCompact ? 13 : 14,
+                                                    letterSpacing: 0,
+                                                  ),
                                                 ),
-                                                padding: EdgeInsets.symmetric(vertical: isCompact ? 10 : 12),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(12),
+                                                style: OutlinedButton.styleFrom(
+                                                  backgroundColor: AppColors.surfaceElevated.withValues(alpha: 0.78),
+                                                  side: const BorderSide(
+                                                    color: AppColors.borderFocused,
+                                                    width: 1,
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(horizontal: CinevaTokens.s12),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
+                                                  ),
                                                 ),
                                               ),
                                             ),

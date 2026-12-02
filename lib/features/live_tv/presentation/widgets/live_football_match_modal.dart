@@ -172,7 +172,7 @@ class _LiveFootballMatchModalState
                                   style: GoogleFonts.plusJakartaSans(
                                     color: AppColors.primary,
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     letterSpacing: 1.1,
                                   ),
                                 ),
@@ -182,7 +182,7 @@ class _LiveFootballMatchModalState
                           const SizedBox(height: 4),
                           Text(
                             s.footballLiveModalTitle,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -257,20 +257,20 @@ class _LiveFootballMatchModalState
                                   if (hasScore)
                                     Text(
                                       '${match.homeScore}  :  ${match.awayScore}',
-                                      style: GoogleFonts.outfit(
+                                      style: GoogleFonts.plusJakartaSans(
                                         color: Colors.white,
                                         fontSize: 28,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w600,
                                         letterSpacing: 0.5,
                                       ),
                                     )
                                   else
                                     Text(
                                       'VS',
-                                      style: GoogleFonts.outfit(
+                                      style: GoogleFonts.plusJakartaSans(
                                         color: AppColors.primary,
                                         fontSize: 24,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w600,
                                         letterSpacing: 1.5,
                                       ),
                                     ),
@@ -305,7 +305,7 @@ class _LiveFootballMatchModalState
                       // ── Official Broadcasting Channel(s) Section (Real-Time EPG Verified) ──
                       Text(
                         s.footballLiveBroadcastOn,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.textSecondary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -390,7 +390,7 @@ class _LiveFootballMatchModalState
                                           ch.name,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.outfit(
+                                          style: GoogleFonts.plusJakartaSans(
                                             color: isSelected
                                                 ? AppColors.primary
                                                 : Colors.white,
@@ -403,7 +403,7 @@ class _LiveFootballMatchModalState
                                           epgInfo,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.plusJakartaSans(
                                             color: Colors.white60,
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w500,
@@ -434,7 +434,7 @@ class _LiveFootballMatchModalState
                         const SizedBox(height: 6),
                         Text(
                           s.footballLiveOtherMatches,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textMuted,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
@@ -492,7 +492,7 @@ class _LiveFootballMatchModalState
                                     children: [
                                       Text(
                                         matchLabel,
-                                        style: GoogleFonts.outfit(
+                                        style: GoogleFonts.plusJakartaSans(
                                           color: isSelected
                                               ? AppColors.primary
                                               : Colors.white,
@@ -503,7 +503,7 @@ class _LiveFootballMatchModalState
                                       const SizedBox(height: 2),
                                       Text(
                                         m.broadcastingChannelNames,
-                                        style: GoogleFonts.inter(
+                                        style: GoogleFonts.plusJakartaSans(
                                           color: Colors.white60,
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w500,
@@ -547,7 +547,7 @@ class _LiveFootballMatchModalState
                         ),
                         child: Text(
                           s.footballLiveDismissBtn,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -573,7 +573,7 @@ class _LiveFootballMatchModalState
                           s.footballLiveWatchNowBtn,
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -628,7 +628,7 @@ class _LiveFootballMatchModalState
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontSize: 13.5,
             fontWeight: FontWeight.w700,

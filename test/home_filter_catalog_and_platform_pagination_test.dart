@@ -120,7 +120,7 @@ void main() {
 
       expect(find.byType(MovieCarousel), findsOneWidget);
       // First item is TV (index 0 is even)
-      expect(find.text('POPULER TV #1'), findsOneWidget);
+      expect(find.text('Serial populer #1'), findsOneWidget);
     });
   });
 

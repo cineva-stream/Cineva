@@ -96,9 +96,9 @@ class AppStrings {
   String searchPriority(String label) =>
       tr('Prioritas $label', 'Priority $label', 'प्राथमिकता $label');
   String get searchHint => tr(
-    'Cari film atau serial TV...',
-    'Search movies or TV shows...',
-    'फ़िल्में या टीवी शो खोजें...',
+    'Cari film atau serial TV',
+    'Search movies or TV shows',
+    'फ़िल्में या टीवी शो खोजें',
   );
   String get searchGenres =>
       tr('Kategori & Genre', 'Categories & Genres', 'श्रेणियाँ और शैलियाँ');
@@ -197,9 +197,9 @@ class AppStrings {
   );
   String get detailSynopsis => tr('Sinopsis', 'Synopsis', 'सारांश');
   String get detailNoSynopsis => tr(
-    'Belum ada sinopsis.',
-    'No synopsis available.',
-    'कोई सारांश उपलब्ध नहीं है।',
+    'Belum ada sinopsis',
+    'No synopsis available',
+    'कोई सारांश उपलब्ध नहीं है',
   );
   String get detailCast => tr('Pemeran', 'Cast', 'कलाकार');
   String get detailSeasons =>
@@ -717,9 +717,9 @@ class AppStrings {
   String get downloadModalStartDownload =>
       tr('Mulai Mengunduh', 'Start Download', 'डाउनलोड शुरू करें');
   String get downloadModalStartedToast => tr(
-    'Unduhan dimulai! Ketuk ikon Unduhan di AppBar untuk melihat proses.',
-    'Download started! Tap the Downloads icon in the AppBar to view progress.',
-    'डाउनलोड शुरू हुआ! प्रगति देखने के लिए ऐपबार में डाउनलोड आइकन पर टैप करें।',
+    'Unduhan dimulai. Ketuk ikon Unduhan di AppBar untuk melihat proses.',
+    'Download started. Tap the Downloads icon in the AppBar to view progress.',
+    'डाउनलोड शुरू हुआ। प्रगति देखने के लिए ऐपबार में डाउनलोड आइकन पर टैप करें।',
   );
   String get downloadModalViewToast => tr('Lihat', 'View', 'देखें');
   String get downloadModalNextSub => tr('Lanjut', 'Next', 'आगे');
@@ -1559,7 +1559,7 @@ class AppStrings {
   );
   String get tvSyncSubtitle => tr(
     'Pindai QR code ini melalui aplikasi Cineva di handphone Anda. Bekerja otomatis baik di Wi-Fi rumah maupun paket data seluler (4G/5G).',
-    'Scan this QR code from your Cineva smartphone app. Works seamlessly over home Wi-Fi and mobile cellular (4G/5G).',
+    'Scan this QR code from your Cineva smartphone app. Works automatically over home Wi-Fi and mobile cellular (4G/5G).',
     'अपने स्मार्टफ़ोन पर Cineva ऐप से इस QR कोड को स्कैन करें। होम Wi-Fi और मोबाइल डेटा (4G/5G) दोनों पर स्वचालित रूप से काम करता है।',
   );
   String get tvSyncStep1Title => tr(
@@ -1615,9 +1615,9 @@ class AppStrings {
     'वैकल्पिक कोड: $code',
   );
   String get tvSyncSuccessTitle => tr(
-    'Profil Berhasil Ditautkan!',
-    'Profile Linked Successfully!',
-    'प्रोफ़ाइल सफलतापूर्वक लिंक हो गई!',
+    'Profil Berhasil Ditautkan',
+    'Profile Linked',
+    'प्रोफ़ाइल लिंक हो गई',
   );
   String tvSyncWelcomeUser(String name) =>
       tr('Selamat Datang, $name', 'Welcome, $name', 'स्वागत है, $name');
@@ -1869,9 +1869,9 @@ class AppStrings {
     'देखना शुरू करें (अतिथि मोड)',
   );
   String get onboardingGoogleSyncSuccessGoHome => tr(
-    'Akun Google terhubung! Memuat data Anda...',
-    'Google Account linked! Loading your data...',
-    'Google खाता जुड़ गया! आपका डेटा लोड हो रहा है...',
+    'Akun Google terhubung. Memuat data Anda...',
+    'Google Account linked. Loading your data...',
+    'Google खाता जुड़ गया। आपका डेटा लोड हो रहा है...',
   );
 
   // ── Download Feature Announcement Modal ──
@@ -1887,9 +1887,9 @@ class AppStrings {
     'बिना इंटरनेट के कभी भी पसंदीदा फ़िल्में और सीरीज़ देखें',
   );
   String get downloadModalTitle => tr(
-    'Fitur Unduhan Offline Siap Dicoba!',
-    'Offline Downloads Are Ready to Try!',
-    'ऑफ़लाइन डाउनलोड आज़माने के लिए तैयार है!',
+    'Unduhan Offline Siap Digunakan',
+    'Offline Downloads Ready',
+    'ऑफ़लाइन डाउनलोड तैयार है',
   );
   String get downloadModalDescription => tr(
     'Sekarang kamu bisa menyimpan film dan episode serial favorit langsung ke perangkatmu untuk dinikmati kapan saja secara offline.',
@@ -1981,7 +1981,7 @@ class AppStrings {
   String get watchPartyTypeMessage =>
       tr('Ketik pesan...', 'Type a message...', 'संदेश लिखें...');
   String get watchPartyCodeCopied =>
-      tr('Kode ruangan disalin!', 'Room code copied!', 'रूम कोड कॉपी हो गया!');
+      tr('Kode ruangan disalin', 'Room code copied', 'रूम कोड कॉपी हो गया');
   String get watchPartyLeaveConfirm =>
       tr('Keluar dari Ruangan?', 'Leave Room?', 'रूम छोड़ें?');
   String get watchPartyLeaveConfirmDesc => tr(
@@ -2036,9 +2036,9 @@ class AppStrings {
     'गलत रूम पिन। कृपया होस्ट से जांचें।',
   );
   String get watchPartyPinCopied => tr(
-    'Kode & PIN ruangan disalin!',
-    'Room code & PIN copied!',
-    'रूम कोड और पिन कॉपी हो गए!',
+    'Kode & PIN ruangan disalin',
+    'Room code & PIN copied',
+    'रूम कोड और पिन कॉपी हो गए',
   );
   String get watchPartyRoomProtected =>
       tr('Ruangan Terkunci PIN', 'PIN Protected Room', 'पिन सुरक्षित रूम');
@@ -2324,7 +2324,7 @@ class AppStrings {
   );
   String get migrationFeature3Desc => tr(
     'Bebas peringatan keamanan dan pembaruan masa depan lebih cepat',
-    'Protected against security warnings with seamless future updates',
+    'Protected against security warnings with faster future updates',
     'सुरक्षा चेतावनियों से सुरक्षित और भविष्य में तेज़ अपडेट',
   );
   String get migrationUninstallBtn => tr(
@@ -2425,14 +2425,14 @@ class AppStrings {
   String get feedbackSendingBtn =>
       tr('Mengirim Masukan...', 'Sending...', 'भेजा जा रहा है...');
   String get feedbackSuccessTitle => tr(
-    'Masukan Berhasil Terkirim!',
-    'Feedback Sent!',
-    'सुझाव सफलतापूर्वक भेजा गया!',
+    'Masukan Terkirim',
+    'Feedback Sent',
+    'सुझाव भेजा गया',
   );
   String get feedbackSuccessDesc => tr(
-    'Terima kasih banyak atas partisipasi Anda. Laporan Anda telah kami terima untuk ditindaklanjuti.',
-    'Thank you for your feedback! Your report has been submitted to the Cineva team.',
-    'आपकी प्रतिक्रिया के लिए बहुत धन्यवाद! आपकी रिपोर्ट Cineva टीम को प्राप्त हो गई है।',
+    'Terima kasih atas masukan Anda. Laporan telah kami terima untuk ditindaklanjuti.',
+    'Thank you for your feedback. Your report has been submitted to the Cineva team.',
+    'आपकी प्रतिक्रिया के लिए धन्यवाद। आपकी रिपोर्ट Cineva टीम को प्राप्त हो गई है।',
   );
   String get feedbackErrorTitle =>
       tr('Gagal Mengirim', 'Submission Failed', 'भेजने में विफल');
@@ -2779,5 +2779,141 @@ class AppStrings {
     }
     return raw;
   }
+
+  // ── 24. CINEVA YOUTUBE AD-FREE HUB ──
+  String get ytSearchHint => tr(
+    'Cari di YouTube',
+    'Search YouTube',
+    'YouTube पर खोजें',
+  );
+  String get ytAdFreeBadge => tr(
+    'TANPA IKLAN',
+    'AD-FREE',
+    'विज्ञापन-मुक्त',
+  );
+  String get ytTabHome => tr('Beranda', 'Home', 'होम');
+  String get ytTabMusic => tr('Musik', 'Music', 'संगीत');
+  String get ytTabSubs => tr('Subskripsi', 'Subs', 'सब्सक्रिप्शन');
+  String get ytTabLive => tr('Live', 'Live', 'लाइव');
+  String get ytTabMovies => tr('Film & Anime', 'Movies & Anime', 'फ़िल्में और एनीमे');
+  String get ytTabGaming => tr('Gaming', 'Gaming', 'गेमिंग');
+  String get ytTabSports => tr('Olahraga', 'Sports', 'खेल');
+  String get ytTabMore => tr('Lainnya', 'More', 'अधिक');
+  String get ytSubscribeBtn => tr('Subscribe', 'Subscribe', 'सब्सक्राइब');
+  String get ytSubscribedBtn => tr('Disubscribe', 'Subscribed', 'सब्सक्राइब्ड');
+  String get ytCommentsTitle => tr('Komentar', 'Comments', 'टिप्पणियाँ');
+  String get ytCommentPlaceholder => tr(
+    'Lihat komentar penonton...',
+    'View viewer comments...',
+    'दर्शकों की टिप्पणियाँ देखें...',
+  );
+  String get ytNoComments => tr(
+    'Belum ada komentar untuk ditampilkan.',
+    'No comments available for this video.',
+    'इस वीडियो के लिए कोई टिप्पणी उपलब्ध नहीं है।',
+  );
+  String get ytMoreLabel => tr('lainnya', 'more', 'अधिक');
+  String get ytShowLessLabel => tr('Lebih sedikit', 'Show less', 'कम दिखाएं');
+  String get ytDescriptionTitle => tr('Deskripsi', 'Description', 'विवरण');
+  String get ytRelatedVideosTitle => tr(
+    'Video Berikutnya',
+    'Up Next',
+    'अगला वीडियो',
+  );
+  String get ytEmptySubs => tr(
+    'Belum ada channel yang di-subscribe. Tekan tombol Subscribe pada video untuk menyimpan channel favorit Anda.',
+    'No subscribed channels yet. Tap Subscribe on any video to follow your favorite channels.',
+    'अभी तक कोई चैनल सब्सक्राइब नहीं किया गया है। अपने पसंदीदा चैनल को फ़ॉलो करने के लिए वीडियो पर सब्सक्राइब दबाएं।',
+  );
+  String get ytVideoUnavailable => tr(
+    'Gagal memuat video YouTube. Silakan coba lagi.',
+    'Failed to load YouTube video. Please try again.',
+    'YouTube वीडियो लोड करने में विफल। कृपया पुनः प्रयास करें।',
+  );
+  String get ytSavedToBookmark => tr(
+    'Video disimpan ke daftar tonton nanti',
+    'Video saved to Watch Later',
+    'वीडियो बाद में देखने के लिए सहेजा गया',
+  );
+  String get ytRemovedFromBookmark => tr(
+    'Video dihapus dari daftar simpanan',
+    'Video removed from saved list',
+    'वीडियो सहेजी गई सूची से हटाया गया',
+  );
+  String get ytVoiceSearchTitle => tr(
+    'Pencarian Suara YouTube',
+    'YouTube Voice Search',
+    'YouTube वॉइस सर्च',
+  );
+  String get ytVoiceListeningPrompt => tr(
+    'Mendengarkan... Ucapkan kata kunci pencarian Anda',
+    'Listening... Speak your YouTube search query',
+    'सुन रहा है... अपनी YouTube खोज बोलें',
+  );
+  String get ytVoiceLanguageLabel => tr(
+    'Bahasa Suara',
+    'Voice Language',
+    'आवाज़ की भाषा',
+  );
+  String get ytVoiceSelectLanguageTitle => tr(
+    'Pilih Bahasa Pencarian Suara (85+ Bahasa Dunia)',
+    'Select Voice Search Language (85+ World Languages)',
+    'वॉइस सर्च भाषा चुनें (85+ विश्व भाषाएं)',
+  );
+  String get ytVoiceSearchLanguageHint => tr(
+    'Cari bahasa atau negara (misal: Indonesia, English, Jepang, Arab)...',
+    'Search language or country (e.g. Indonesian, English, Japanese, Arabic)...',
+    'भाषा या देश खोजें (जैसे: हिंदी, Indonesian, English, Japanese)...',
+  );
+  String get ytVoiceNoSpeechDetected => tr(
+    'Suara tidak terdengar. Ketuk ikon mikrofon untuk mencoba lagi.',
+    'No speech detected. Tap the microphone icon to try again.',
+    'कोई आवाज़ नहीं सुनाई दी। पुनः प्रयास करने के लिए माइक्रोफ़ोन आइकन टैप करें।',
+  );
+  String get ytVoiceUnavailable => tr(
+    'Layanan pengenalan suara tidak tersedia di perangkat ini.',
+    'Voice recognition service is not available on this device.',
+    'इस डिवाइस पर वॉइस पहचान सेवा उपलब्ध नहीं है।',
+  );
+  String get ytVoiceTapToSpeak => tr(
+    'Ketuk mikrofon untuk mulai berbicara',
+    'Tap microphone to start speaking',
+    'बोलना शुरू करने के लिए माइक्रोफ़ोन टैप करें',
+  );
+  String get ytPlayerSettingsTitle => tr(
+    'Pengaturan Pemutar',
+    'Player Settings',
+    'प्लेयर सेटिंग्स',
+  );
+  String get ytSettingQuality => tr(
+    'Kualitas',
+    'Quality',
+    'क्वालिटी',
+  );
+  String get ytSettingSpeed => tr(
+    'Kecepatan Pemutaran',
+    'Playback Speed',
+    'प्लेबैक गति',
+  );
+  String get ytSettingSpeedNormal => tr(
+    'Normal',
+    'Normal',
+    'सामान्य',
+  );
+  String get ytSettingCaptions => tr(
+    'Subtitle (CC)',
+    'Captions (CC)',
+    'सबटाइटल (CC)',
+  );
+  String get ytSettingCaptionsOff => tr(
+    'Nonaktif',
+    'Off',
+    'बंद',
+  );
+  String get ytSettingCaptionsAutoSuffix => tr(
+    'Terjemahan Otomatis',
+    'Auto-translate',
+    'ऑटो-अनुवाद',
+  );
 }
 

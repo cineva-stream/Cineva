@@ -1,67 +1,55 @@
-# Cineva v1.2.2 — Release Notes 🎬
+# Cineva v1.2.3 — Release Notes 🎬
 
-**Cineva v1.2.2 (Build 23)** delivers a major overhaul to the **Live TV & Real-Time Football Broadcast** experience, expands the **Streaming Platform Discovery Catalog** with **Vidio, WeTV, and Viu** powered by **Multi-Source TMDB Aggregation & Content Preference Prioritization**, and introduces a suite of new cinematic and data-resilience features. Key highlights include the **Real-Time EPG + Live Scoreboard Football Detection Engine** paired with a **Tournament-Styled Live Football Modal**, an in-app **Local Loopback DASH-to-HLS fMP4 Bridge** for crash-free dynamic MPD streaming, **11 Streaming Platform Hubs with Regional & Content-Preference Prioritization**, a dedicated **Full-Screen Content Preference Selector**, **Account-Free Local Auto Backup** directly to `Documents/Cineva`, **Scene Bookmarks & Cinematic Quote Card Studio**, **Two-Row Rich Media Sharing with Instant `0ms` Deep Links**, **Watch Party `1.05x` Smooth Micro-Speed Catch-Up**, a **3-Missed-Updates Mandatory Update Guard**, and a **Trilingual Release Notes Timeline**.
+**Cineva v1.2.3 (Build 24)** introduces the built-in **Ad-Free YouTube Hub** with **Multi-Language Voice Search (85+ world languages)**, **PiP Mini-Player with Playback Resume**, and **Adaptive Player Settings**, alongside a **Full-App Modern UI Redesign (*Graphite Screening Room*)** and **App-Wide Immersive Edge-to-Edge** across all 34 screens, modals, and bottom sheets on Android Mobile, Tablet, Windows Desktop, and Android TV.
 
 ---
 
-## Key Features & Enhancements (v1.2.2)
+## Key Features & Enhancements (v1.2.3)
 
-### 1. Real-Time EPG Football Match Detection & Tournament Modal
-* **Real-Time XMLTV EPG & Live Scoreboard Cross-Verification**:
-  * The live football detection engine now cross-references currently airing TV programmes (`start <= now < stop`) from the real-time XMLTV Electronic Program Guide across Cineva's sports and national channels (*SCTV HD, Indosiar HD, RCTI HD, MNCTV HD, GTV HD, iNews HD, Moji, TVRI Sport HD, TVRI Nasional, beIN Sports 1 HD, beIN Sports 2 HD, beIN Sports 3 HD, Soccer Channel HD, Sportstars HD, SPOTV 2 HD, A Spor HD*) against live match feeds from the ESPN Soccer Scoreboard.
-  * The **"Broadcasting on"** section is now **100% real-time and verified**: it strictly displays only the channel(s) genuinely airing the selected match right now, complete with each channel's live EPG programme title and broadcast time window (e.g., `UEL 2026/27: OLY Vs MIL (L) • 00:40–02:55 WIB`).
-  * When multiple matches kick off simultaneously across different channels (e.g., Match A on *beIN Sports 1 HD*, Match B on *beIN Sports 2 HD*, and Match C on *SCTV HD & beIN Sports 3 HD*), each fixture is cleanly separated and mapped to its exact broadcasting channel(s).
-  * Automatically filters out unbroadcast foreign fixtures as well as non-football sports and magazine fillers (*Premier Padel, V-League Volleyball, Highlights, Mini Matches*).
-* **Redesigned Tournament Matchday Arena Modal**:
-  * Re-engineered the **`LIVE FOOTBALL MATCH`** modal with an authentic football tournament broadcast aesthetic free of badge clutter: a clean competition header with a live indicator dot, a matchday scoreboard arena with circular team crest rings, official broadcaster cards with verified channel logos and live schedule slots, and a pinned **"Watch Now"** action bar that immediately launches the selected live channel.
+### 1. Ad-Free YouTube Hub & Curated FYP Discovery Feed
+* **True FYP Home Feed & 5-Second Dwell Inline Autoplay**:
+  * Upgraded YouTube InnerTube feed extraction (`lockupViewModel` support and smart duration filtering `<= 45 min`) so the Home feed delivers a rich, diverse **For You (FYP)** video stream instead of sparse multi-hour uploads.
+  * Resting on a video card for 5 seconds automatically triggers muted, ad-free inline preview playback with quick **Mute/Unmute**, **CC**, and progress scrubber controls.
+* **Multi-Language Voice Search (85+ World Languages)**:
+  * Wired the Search microphone button directly to native Android speech recognition (`MethodChannel` supporting `RecognizerIntent` + `SpeechRecognizer`) and Windows SAPI speech input, supporting automatic device language detection plus 85+ selectable languages worldwide.
 
-### 2. Live TV Player Engine Overhaul & 75 Verified Channels with Official Logos
-* **In-App Local Loopback DASH-to-HLS fMP4 Bridge (`127.0.0.1`)**:
-  * Built an internal loopback proxy that dynamically translates live DASH MPD manifests (`index.mpd` with `<SegmentTimeline>` on *SCTV HD, Indosiar HD, Moji, Metro TV, ANTV, tvOne, MDTV, RTV, BTV, TVRI*) into standard fMP4 HLS live playlists (`#EXT-X-MAP`) on the fly, eliminating `dashdec` segmentation faults and infinite buffering in FFmpeg / `libmpv`.
-* **Smart Dynamic Master Playlist & Cross-Domain Redirect Resolver**:
-  * Automatically resolves dynamic Wurl/Xumo master playlists (*FIFA+ Live HD, NBC News NOW, ABC News Live*) directly to their 720p/1080p video child playlists and pre-resolves cross-domain `302` redirects (*RCTI HD, GTV HD, MNCTV HD, iNews HD*) while injecting native `libmpv` `Referer` and `User-Agent` headers and disabling empty WebVTT subtitle tracks (`sid=no`).
-* **75 Curated Live Channels & Verified Full-Resolution Logos**:
-  * Audited and upgraded all 75 Live TV channels across every category (*Sports, Indonesian National, News, Movies, Kids, Music, Documentary*) with multi-URL automatic failover (`fallbackStreamUrls`) and verified official high-resolution channel logos (including updated official logos for *Trans TV* and *iNews HD*).
+### 2. YouTube Player Controls, PiP Mini-Player & Multi-Device Ergonomics
+* **Clean Player HUD & Adaptive Settings Panel**:
+  * Removed redundant clutter badges from the player surface and added a dedicated **Settings** icon that opens a **right-side panel in Fullscreen** and a **bottom sheet in Vertical/Portrait mode**, offering quick control over **Video Quality**, **Playback Speed (`0.25x`–`2.0x`)**, and native **YouTube Closed Captions (CC)**.
+* **Curved-Screen Safe Fullscreen Seekbar & Channel Avatars**:
+  * Applied horizontal display-cutout and safe-area insets to the fullscreen progress bar so scrubbing at the start and end of the timeline is never obstructed by curved mobile display edges.
+  * Fixed missing channel profile avatars in the vertical related-videos feed on mobile.
+* **PiP Mini-Player with Accurate Position Preservation**:
+  * Pressing the top-left chevron-down button now minimizes the active YouTube stream into a floating **Picture-in-Picture (PiP) Mini-Player** instead of closing playback, allowing uninterrupted watching while browsing or searching.
+  * Fixed a bug where re-expanding from PiP reset playback back to `0:00`—video streams now seamlessly resume from the exact current timestamp.
+* **Mobile Portrait Lock & Responsive Tablet/Windows Layouts**:
+  * Locked all YouTube Hub pages to portrait orientation on mobile smartphones while allowing landscape automatically when entering fullscreen video playback, and refined responsive split-pane layouts for Tablets and Windows Desktop.
 
-### 3. Vidio, WeTV & Viu Platform Catalogs & Content-Preference Prioritization
-* **New Asian & Indonesian Streaming Platforms (`Vidio`, `WeTV`, `Viu`)**:
-  * Expanded the **Browse by Platform** section on the Search Screen to **11 platforms** (*Netflix, Prime Video, Disney+, Apple TV+, Max, Hulu, Paramount+, Peacock, Vidio, WeTV, and Viu*) with official high-resolution brand logos and full trilingual taglines (**Indonesian, English, and Hindi**).
-  * Powered by a **Multi-Source TMDB Aggregation Engine** that combines regional Watch Providers (`watch_region: 'ID'` & Asian storefronts), Original Broadcast Networks (*Vidio Originals `3579`, WeTV Originals `3732|2224`, Tencent Video `2007`, Viu Originals `7237|2980`*), and Production Studios (*Vidio / Screenplay Films, WeTV / Tencent Pictures, Viu Studios*) so every movie, original series, C-Drama, K-Drama, anime/donghua, and variety show is discovered.
-* **Smart Content-Preference Prioritization Across All 11 Platforms**:
-  * When the user sets **Content Preference** (for example, **Indonesia**), every platform catalog (*Netflix, Prime Video, Disney+ Hotstar `337|122`, Max `1899|1825|384`, Vidio, WeTV, Viu*, etc.) automatically prioritizes titles originating from that country/language (`with_original_language: 'id'` & `watch_region: 'ID'`), followed by the platform's regional Indonesia catalog and a seamless fallback to the global catalog for platforms without an Indonesian storefront (*Hulu, Paramount+, Peacock*).
+### 3. Full-App UI Redesign — *Graphite Screening Room* (All 34 Screens)
+* **Matte Graphite Surface Ramp & Quiet Visual Hierarchy**:
+  * Redesigned all 34 screens, modals, and bottom sheets around a cohesive **Graphite Screening Room** palette (`#0C0C0D` chrome rail, `#111113` canvas, `#18181B` surface, `#1D1D20` variant, `#232327` elevated) with subtle `1px` hairlines (`8%`) and a single restrained **Tungsten Amber (`#F59E0B`)** accent dot.
+  * Eliminated colored glow shadows, ambient radial blobs, hue-to-hue chrome gradients, decorative sparkle icons, and stacked uppercase badge clutter across Home, Hero Billboard, Detail pages, Airing Calendar, Downloads, Insights, Updater, Watch Party, Settings, and Players.
+* **Unified Typography, Tabular Metrics & Motion System**:
+  * Standardized interface typography onto **`Plus Jakarta Sans`** (`w400`–`w600` max) paired with **`JetBrains Mono`** tabular figures (`tnum`) for all ratings, timestamps, file sizes, years, and counts.
+  * Replaced jumpy desktop hover scaling (`1.06x`–`1.08x`) in `TvFocusable` with calm hairline hover highlights (`140ms`) and crisp `1.5px` keyboard/D-Pad focus rings on a unified easing curve (`Cubic(0.22, 1, 0.36, 1)`).
+  * Refined interface copy across all 3 supported languages (**Indonesian, English, and Hindi**) to be clear and direct.
 
-### 4. Account-Free Local Auto Backup (`Documents/Cineva`)
-* **Automated On-Device Data Protection**:
-  * Added an **Auto Backup** management screen in Settings that automatically backs up watch history, watchlist items, user profile data, and app preferences directly to the local `Documents/Cineva` directory without requiring a cloud account.
-  * Supports **Weekly (7-day)**, **Monthly (30-day)**, or **Off** schedules, alongside an instant **Back Up Now** trigger and a saved backups manager for one-tap restoration or cleanup.
-
-### 5. Scene Bookmarks & Cinematic Quote Card Studio
-* **In-Player Scene Bookmarking**:
-  * Users can bookmark memorable scenes at the exact timestamp directly inside the video player, automatically capturing the active subtitle line or custom notes.
-* **Cinematic Quote Card Generator**:
-  * Transform bookmarked scenes and dialogue lines into high-resolution, cinema-styled quote cards ready to save or share across social platforms.
-
-### 6. Two-Row Rich Media Sharing & Instant `0ms` Root Deep Links
-* **Ergonomic Two-Row Detail Action Bar & Poster Sharing**:
-  * Movie and TV Series detail screens now feature a balanced two-row action layout with a **Share** button that automatically attaches the official title poster alongside a direct deep link (`https://cineva-stream.github.io/movie/:id` and `/tv/:id`).
-* **Instant `0ms` Native App Launch**:
-  * Root web deep-link pages for Movies, TV Series, and Watch Party rooms (`/party/:code`) immediately trigger native app opening at `0ms`, backed by a responsive English fallback landing page when the app is not yet installed.
-
-### 7. Watch Party `1.05x` Smooth Micro-Speed Catch-Up
-* **Buffer-Free Playback Synchronization**:
-  * When a Watch Party participant drifts slightly behind the host (`0.8 – 3.5 seconds`), the video player automatically applies an imperceptible **`1.05x`** micro-speed boost until synchronized—eliminating jarring hard seeks and re-buffering interruptions.
-
-### 8. Mandatory Update Guard, Dedicated Content Preference Screen & Release Notes Timeline
-* **3-Missed-Updates Mandatory Update Screen**:
-  * Presents a full-screen *Cinema Amber* mandatory update gate whenever the installed application falls 3 or more versions behind the latest release.
-* **Dedicated Full-Screen Content Preference & App Language Selectors**:
-  * Upgraded the **Content Preference** setting from a modal bottom sheet to a dedicated minimalist full-screen page matching the **App Language** screen aesthetic, featuring crisp country flag badges (`ID`, `JP`, `US`, `KR`, `IN`), smooth `1px` hairline dividers, and Cineva Orange active highlights.
-* **Trilingual Release Notes Timeline & Plain-Text SMTP Feedback Auto-Reply**:
-  * Added an interactive vertical **Release Notes** timeline summarizing core version highlights across all 3 supported languages (**Indonesian, English, and Hindi**), plus automated plain-text confirmation emails (`Asia/Jakarta WIB`) upon feedback submission.
+### 4. App-Wide Immersive Edge-to-Edge & Flush Navigation Shell
+* **End-to-End Edge-to-Edge Support (Android SDK 35+)**:
+  * Added a centralized `CinevaEdgeToEdge` utility (`StatusBarProtection`, `scrollBottomPadding`, `shellScrollBottomPadding`, `imeBottomPadding`, `horizontalSafePadding`), root `AnnotatedRegion<SystemUiOverlayStyle>`, and dark launch/normal Android window themes (`#111113`) with `compileSdk`/`targetSdk >= 35`.
+  * Converted all scrollable screens to `SafeArea(bottom: false)` with proper bottom `contentPadding` so lists scroll cleanly behind transparent navigation bars without clipping or IME keyboard double-padding.
+* **Pixel-Snapped Flush Mobile Bottom Navigation Bar**:
+  * Resolved a sub-pixel gap beneath the mobile bottom navigation bar where long scrolling pages could peek through as a thin line on fractional-DPR Android screens by docking the opaque `chromeRail` bar flush to physical pixel boundaries.
 
 ---
 
 ## Previous Releases
+
+### Cineva v1.2.2
+* **Real-Time EPG Football Match Detection & Tournament Modal**: Cross-verified live XMLTV EPG schedules against ESPN Soccer Scoreboard with a redesigned tournament matchday modal and live broadcaster mapping.
+* **Live TV DASH-to-HLS fMP4 Bridge & 75 Verified Channels**: Built an in-app loopback proxy for dynamic DASH MPD channels alongside 75 curated channels with multi-URL failover and verified official logos.
+* **Vidio, WeTV & Viu Catalogs & Content-Preference Prioritization**: Expanded Browse by Platform to 11 streaming platforms with Multi-Source TMDB Aggregation and country/language prioritization.
+* **Local Auto Backup, Scene Bookmarks & Quote Card Studio**: Added account-free scheduled backups to `Documents/Cineva`, timestamped scene bookmarks with shareable quote cards, two-row poster deep-link sharing (`0ms` launch), Watch Party `1.05x` micro-speed catch-up, 3-missed-updates Mandatory Update guard, dedicated Content Preference screen, and trilingual Release Notes timeline.
 
 ### Cineva v1.2.1
 * **Full Trilingual Localization (`id`, `en`, `hi`)**: Complete user interface localization across Indonesian, English, and Hindi (हिन्दी), paired with automatic `en-US` episode metadata enrichment.
@@ -93,13 +81,13 @@
 
 ## Release Information
 
-* **App Version**: 1.2.2
-* **Build Number**: 23
+* **App Version**: 1.2.3
+* **Build Number**: 24
 * **Supported Platforms**: Android 5.0 (API 21)+ (Smartphones, Tablets & Android TV / Google TV), Windows 10/11 (64-bit)
 * **Release Assets**:
-  * `Cineva_setup_v1.2.2.exe` (Official Windows Desktop Installer)
-  * `Cineva_v1.2.2-android-tv.apk` (Dedicated Android TV & Smart TV Build — **Recommended for TV**)
-  * `Cineva_v1.2.2-arm64-v8a.apk` (Modern 64-bit Android Phones & Tablets)
-  * `Cineva_v1.2.2-armeabi-v7a.apk` (Legacy 32-bit Android Devices)
-  * `Cineva_v1.2.2-x86_64.apk` (PC Emulators & x86_64 Android Devices)
-  * `Cineva_v1.2.2.apk` (Universal APK — All CPU Architectures)
+  * `Cineva_setup_v1.2.3.exe` (Official Windows Desktop Installer)
+  * `Cineva_v1.2.3-android-tv.apk` (Dedicated Android TV & Smart TV Build — **Recommended for TV**)
+  * `Cineva_v1.2.3-arm64-v8a.apk` (Modern 64-bit Android Phones & Tablets)
+  * `Cineva_v1.2.3-armeabi-v7a.apk` (Legacy 32-bit Android Devices)
+  * `Cineva_v1.2.3-x86_64.apk` (PC Emulators & x86_64 Android Devices)
+  * `Cineva_v1.2.3.apk` (Universal APK — All CPU Architectures)

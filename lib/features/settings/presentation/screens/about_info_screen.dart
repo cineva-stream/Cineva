@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
@@ -117,7 +118,10 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: CustomScrollView(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           // ── 1. Sliver App Bar with Seamless Poster Collage ──
@@ -234,17 +238,17 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                           children: [
                             Text(
                               AppConstants.appName,
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: Colors.white,
                                 fontSize: 30,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: -0.5,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               s.aboutTagline,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.primaryLight,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -285,7 +289,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                       'Community & Developer',
                       'समुदाय और डेवलपर',
                     ),
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -336,7 +340,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                     children: [
                                       Text(
                                         'Cineva Group',
-                                        style: GoogleFonts.outfit(
+                                        style: GoogleFonts.plusJakartaSans(
                                           color: Colors.white,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
@@ -358,7 +362,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                         ),
                                         child: Text(
                                           'GitHub',
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.plusJakartaSans(
                                             color: AppColors.primaryLight,
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
@@ -370,7 +374,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     'https://github.com/cineva-stream',
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: AppColors.textSecondary,
                                       fontSize: 12.5,
                                     ),
@@ -438,7 +442,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                           s.aboutJoinTelegramTitle,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.outfit(
+                                          style: GoogleFonts.plusJakartaSans(
                                             color: Colors.white,
                                             fontSize: 16,
                                             fontWeight: FontWeight.w700,
@@ -461,7 +465,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                         ),
                                         child: Text(
                                           'Telegram',
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.plusJakartaSans(
                                             color: const Color(0xFF54C1FF),
                                             fontSize: 10,
                                             fontWeight: FontWeight.w700,
@@ -473,7 +477,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     'https://t.me/cineva_platform',
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: const Color(0xFF54C1FF),
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
@@ -482,7 +486,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     s.aboutJoinTelegramDesc,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: AppColors.textSecondary,
                                       fontSize: 11.5,
                                     ),
@@ -550,7 +554,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                       'Developer Contact',
                                       'डेवलपर संपर्क',
                                     ),
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: Colors.white,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
@@ -559,7 +563,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     'cineva.dev@gmail.com',
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: AppColors.primaryLight,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w600,
@@ -572,7 +576,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                       'Contact us for recommendations or bug reports',
                                       'फ़ीचर सुझावों या बग रिपोर्ट के लिए हमसे संपर्क करें',
                                     ),
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       color: AppColors.textSecondary,
                                       fontSize: 11.5,
                                     ),
@@ -615,7 +619,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                       'About the Application',
                       'ऐप के बारे में',
                     ),
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -624,7 +628,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                   const SizedBox(height: 8),
                   Text(
                     s.aboutDescription,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppColors.textSecondary,
                       fontSize: 13.5,
                       height: 1.6,
@@ -641,7 +645,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                       'Features & Architecture',
                       'विशेषताएं और आर्किटेक्चर',
                     ),
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -697,7 +701,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                             const SizedBox(width: 8),
                             Text(
                               s.aboutCreditsTitle,
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
@@ -708,7 +712,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                         const SizedBox(height: 8),
                         Text(
                           s.aboutCreditsDesc,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textSecondary,
                             fontSize: 12.5,
                             height: 1.5,
@@ -730,7 +734,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                           children: [
                             Text(
                               'Made with ',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.textMuted,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -743,7 +747,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                             ),
                             Text(
                               ' by Cineva Group',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.textMuted,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -759,7 +763,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                             'सभी फ़िल्म और टीवी सीरीज़ के बौद्धिक संपदा अधिकार उनके संबंधित स्टूडियो के पास सुरक्षित हैं।',
                           ),
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textMuted.withValues(alpha: 0.6),
                             fontSize: 11,
                           ),
@@ -768,11 +772,19 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 36),
+                  SizedBox(
+                    height: CinevaEdgeToEdge.scrollBottomPadding(
+                      context,
+                      extra: 32,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
+        ],
+      ),
+          const StatusBarProtection(),
         ],
       ),
     );
@@ -840,7 +852,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
           const SizedBox(width: 6),
           Text(
             label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: isPrimary
                   ? AppColors.primaryLight
                   : AppColors.textSecondary,
@@ -884,7 +896,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
@@ -893,7 +905,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                   const SizedBox(height: 2),
                   Text(
                     description,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                       height: 1.45,

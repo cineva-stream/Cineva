@@ -104,7 +104,7 @@ void main() {
       expect(find.text('FITUR BARU'), findsOneWidget);
       expect(find.text('UNDUH & TONTON OFFLINE'), findsOneWidget);
       expect(find.text('Tonton film & serial favorit tanpa kuota internet'), findsOneWidget);
-      expect(find.text('Fitur Unduhan Offline Siap Dicoba!'), findsOneWidget);
+      expect(find.text('Unduhan Offline Siap Digunakan'), findsOneWidget);
       expect(find.textContaining('Catatan: Kami tidak dapat memastikan'), findsOneWidget);
       expect(find.text('Jangan tampilkan lagi'), findsOneWidget);
       expect(find.text('Bagus, Coba Sekarang'), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
       expect(find.text('NEW FEATURE'), findsOneWidget);
       expect(find.text('DOWNLOAD & WATCH OFFLINE'), findsOneWidget);
       expect(find.text('Watch movies & series anytime without internet'), findsOneWidget);
-      expect(find.text('Offline Downloads Are Ready to Try!'), findsOneWidget);
+      expect(find.text('Offline Downloads Ready'), findsOneWidget);
       expect(find.textContaining('Note: We cannot guarantee'), findsOneWidget);
       expect(find.text("Don't show again"), findsOneWidget);
       expect(find.text('Great, Try Now'), findsOneWidget);

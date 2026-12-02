@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
@@ -34,37 +35,46 @@ class CollectionDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: collectionAsync.when(
-        data: (collection) => _buildContent(context, collection, s),
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
-        error: (error, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Iconsax.warning_2, size: 48, color: AppColors.textMuted),
-              const SizedBox(height: 16),
-              Text(
-                s.tr(
-                  'Gagal memuat data koleksi',
-                  'Failed to load collection data',
-                  'संग्रह डेटा लोड करने में विफल',
-                ),
-                style: GoogleFonts.inter(color: AppColors.textPrimary),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          collectionAsync.when(
+            data: (collection) => _buildContent(context, collection, s),
+            loading: () => const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
+            error: (error, _) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Iconsax.warning_2,
+                    size: 48,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    s.tr(
+                      'Gagal memuat data koleksi',
+                      'Failed to load collection data',
+                      'संग्रह डेटा लोड करने में विफल',
+                    ),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () =>
+                        ref.invalidate(collectionDetailProvider(collectionId)),
+                    child: Text(s.detailRetry),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => ref.invalidate(collectionDetailProvider(collectionId)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black,
-                ),
-                child: Text(s.detailRetry),
-              ),
-            ],
+            ),
           ),
-        ),
+          const StatusBarProtection(),
+        ],
       ),
     );
   }
@@ -103,9 +113,9 @@ class CollectionDetailScreen extends ConsumerWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF1E1610),
-              Color(0xFF121218),
-              Color(0xFF000000),
+              AppColors.surfaceElevated,
+              AppColors.surface,
+              AppColors.background,
             ],
           ),
         ),
@@ -225,9 +235,9 @@ class CollectionDetailScreen extends ConsumerWidget {
                           ),
                           child: Text(
                             s.collectionPartOf.toUpperCase(),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.primary,
                               letterSpacing: 0.8,
                             ),
@@ -236,7 +246,7 @@ class CollectionDetailScreen extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Text(
                           s.collectionCountMovies(collection.parts.length),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textSecondary,
@@ -247,9 +257,9 @@ class CollectionDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Text(
                       collection.name,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -257,7 +267,7 @@ class CollectionDetailScreen extends ConsumerWidget {
                       const SizedBox(height: 10),
                       Text(
                         collection.overview,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                           height: 1.5,
@@ -271,7 +281,7 @@ class CollectionDetailScreen extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Text(
                           s.collectionTimeline,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
@@ -408,9 +418,9 @@ class _CollectionPartListItem extends StatelessWidget {
               child: Center(
                 child: Text(
                   '$partNumber',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.primary,
                   ),
                 ),
@@ -454,7 +464,7 @@ class _CollectionPartListItem extends StatelessWidget {
                       if (part.year.isNotEmpty) ...[
                         Text(
                           part.year,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: AppColors.primary,
@@ -471,7 +481,7 @@ class _CollectionPartListItem extends StatelessWidget {
                         part.voteAverage > 0
                             ? part.voteAverage.toStringAsFixed(1)
                             : 'N/A',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -484,7 +494,7 @@ class _CollectionPartListItem extends StatelessWidget {
                     part.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
@@ -497,7 +507,7 @@ class _CollectionPartListItem extends StatelessWidget {
                         : 'No synopsis available.',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.5,
                       color: AppColors.textMuted,
                       height: 1.35,
@@ -510,7 +520,7 @@ class _CollectionPartListItem extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         s.collectionWatchNow,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primary,

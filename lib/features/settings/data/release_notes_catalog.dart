@@ -52,6 +52,39 @@ class ReleaseNotesCatalog {
 
   static const List<ReleaseNoteEntry> entries = [
     ReleaseNoteEntry(
+      version: '1.2.3',
+      dateId: 'Des 2026',
+      dateEn: 'Dec 2026',
+      dateHi: 'दिसंबर 2026',
+      featuresId: [
+        'YouTube Hub bebas iklan dengan feed FYP & autoplay 5 detik',
+        'Pencarian suara YouTube multi-bahasa (85+ bahasa dunia)',
+        'Panel pengaturan player YouTube: Kualitas, Kecepatan & CC',
+        'Mini-Player PiP YouTube dengan resume posisi durasi akurat',
+        'Redesign seluruh 34 halaman dengan tema Graphite Screening Room',
+        'Immersive Edge-to-Edge di seluruh layar & Android SDK 35+',
+        'Layout responsif Tablet/Windows & perbaikan bottom nav bar',
+      ],
+      featuresEn: [
+        'Ad-free YouTube Hub with FYP feed & 5-second inline autoplay',
+        'Multi-language YouTube voice search (85+ world languages)',
+        'YouTube player settings panel: Quality, Speed & CC subtitles',
+        'YouTube PiP mini-player with accurate playback position resume',
+        'Full 34-screen Graphite Screening Room UI redesign (Unslop)',
+        'App-wide Immersive Edge-to-Edge & Android SDK 35+ support',
+        'Responsive Tablet/Windows layouts & flush bottom navigation bar',
+      ],
+      featuresHi: [
+        'विज्ञापन-मुक्त YouTube हब, FYP फ़ीड और 5-सेकंड ऑटोप्ले',
+        'बहु-भाषी YouTube वॉयस सर्च (85+ विश्व भाषाएं)',
+        'YouTube प्लेयर सेटिंग्स: क्वालिटी, स्पीड और CC सबटाइटल',
+        'YouTube PiP मिनी-प्लेयर सटीक टाइमस्टैम्प रेज़्यूमे के साथ',
+        'सभी 34 स्क्रीन का Graphite Screening Room आधुनिक रीडिज़ाइन',
+        'सभी पेजों पर इमर्सिव Edge-to-Edge और Android SDK 35+',
+        'टैबलेट/विंडोज़ रिस्पॉन्सिव लेआउट और बेहतर बॉटम नेविगेशन',
+      ],
+    ),
+    ReleaseNoteEntry(
       version: '1.2.2',
       dateId: 'Nov 2026',
       dateEn: 'Nov 2026',

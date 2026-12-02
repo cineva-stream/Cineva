@@ -7,6 +7,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/cineva_tokens.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
@@ -146,6 +148,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -180,7 +183,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                       children: [
                         Text(
                           activeTab == 0 ? s.calendarTitle : s.upcomingTitle,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
@@ -195,7 +198,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                     : '${selectedUpcomingDate.day} ${_getMonthName(selectedUpcomingDate, s)} ${selectedUpcomingDate.year}${isUpcomingDateToday ? ' • ${s.calendarToday}' : ''}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: AppColors.primary,
@@ -240,7 +243,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                       ),
                       label: Text(
                         s.calendarToday,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primary,
@@ -276,7 +279,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                       ),
                       label: Text(
                         s.upcomingFilterAll,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primary,
@@ -354,35 +357,28 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                         ref.read(selectedCalendarDateProvider.notifier).state =
                             date;
                       },
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(
+                        CinevaTokens.radiusControl,
+                      ),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeOutCubic,
+                        duration: CinevaTokens.durationMedium,
+                        curve: CinevaTokens.curve,
                         width: 58,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primary
-                              : AppColors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(16),
+                              ? AppColors.primaryActionBg
+                              : AppColors.surface,
+                          borderRadius: BorderRadius.circular(
+                            CinevaTokens.radiusControl,
+                          ),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.primary
+                                ? AppColors.primaryActionBg
                                 : (isDateToday
                                       ? AppColors.primary.withValues(alpha: 0.5)
-                                      : Colors.white.withValues(alpha: 0.08)),
-                            width: isSelected || isDateToday ? 1.5 : 1,
+                                      : AppColors.hairline),
+                            width: 1.0,
                           ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.35,
-                                    ),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ]
-                              : null,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Column(
@@ -390,13 +386,13 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           children: [
                             Text(
                               _getDayName(date, s),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11,
                                 fontWeight: isSelected
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
                                 color: isSelected
-                                    ? Colors.black
+                                    ? AppColors.primaryActionFg
                                     : (isDateToday
                                           ? AppColors.primary
                                           : AppColors.textMuted),
@@ -405,9 +401,9 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                             const SizedBox(height: 4),
                             Text(
                               date.day.toString(),
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: isSelected
                                     ? Colors.black
                                     : AppColors.textPrimary,
@@ -505,7 +501,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                               Text(
                                 s.calendarNoShows,
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
@@ -515,7 +511,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                               Text(
                                 s.calendarNoShowsSub,
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   color: AppColors.textMuted,
                                 ),
@@ -534,9 +530,11 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                         );
                         if (gridCols >= 2) {
                           return GridView.builder(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 8,
+                            padding: EdgeInsets.fromLTRB(
+                              20,
+                              8,
+                              20,
+                              CinevaEdgeToEdge.scrollBottomPadding(context),
                             ),
                             physics: const BouncingScrollPhysics(),
                             gridDelegate:
@@ -559,9 +557,11 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           );
                         }
                         return ListView.separated(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
+                          padding: EdgeInsets.fromLTRB(
+                            16,
+                            4,
+                            16,
+                            CinevaEdgeToEdge.scrollBottomPadding(context),
                           ),
                           physics: const BouncingScrollPhysics(),
                           itemCount: shows.length,
@@ -602,7 +602,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                             'Failed to load schedule',
                             'प्रसारण समय-सारणी लोड करने में विफल',
                           ),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -643,33 +643,26 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                   .state =
                               null;
                         },
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(
+                          CinevaTokens.radiusControl,
+                        ),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          curve: Curves.easeOutCubic,
+                          duration: CinevaTokens.durationMedium,
+                          curve: CinevaTokens.curve,
                           width: 62,
                           decoration: BoxDecoration(
                             color: isAllSelected
-                                ? AppColors.primary
-                                : AppColors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(16),
+                                ? AppColors.primaryActionBg
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              CinevaTokens.radiusControl,
+                            ),
                             border: Border.all(
                               color: isAllSelected
-                                  ? AppColors.primary
-                                  : Colors.white.withValues(alpha: 0.08),
-                              width: isAllSelected ? 1.5 : 1,
+                                  ? AppColors.primaryActionBg
+                                  : AppColors.hairline,
+                              width: 1.0,
                             ),
-                            boxShadow: isAllSelected
-                                ? [
-                                    BoxShadow(
-                                      color: AppColors.primary.withValues(
-                                        alpha: 0.35,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ]
-                                : null,
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Column(
@@ -679,15 +672,15 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                 Iconsax.calendar_tick,
                                 size: 18,
                                 color: isAllSelected
-                                    ? Colors.black
-                                    : AppColors.primary,
+                                    ? AppColors.primaryActionFg
+                                    : AppColors.textSecondary,
                               ),
                               const SizedBox(height: 5),
                               Text(
-                                s.upcomingFilterAll.toUpperCase(),
-                                style: GoogleFonts.outfit(
+                                s.upcomingFilterAll,
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   color: isAllSelected
                                       ? Colors.black
                                       : AppColors.textPrimary,
@@ -715,35 +708,28 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                         ref.read(selectedUpcomingDateProvider.notifier).state =
                             date;
                       },
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(
+                        CinevaTokens.radiusControl,
+                      ),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeOutCubic,
+                        duration: CinevaTokens.durationMedium,
+                        curve: CinevaTokens.curve,
                         width: 58,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primary
-                              : AppColors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(16),
+                              ? AppColors.primaryActionBg
+                              : AppColors.surface,
+                          borderRadius: BorderRadius.circular(
+                            CinevaTokens.radiusControl,
+                          ),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.primary
+                                ? AppColors.primaryActionBg
                                 : (isDateToday
                                       ? AppColors.primary.withValues(alpha: 0.5)
-                                      : Colors.white.withValues(alpha: 0.08)),
-                            width: isSelected || isDateToday ? 1.5 : 1,
+                                      : AppColors.hairline),
+                            width: 1.0,
                           ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.35,
-                                    ),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ]
-                              : null,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Column(
@@ -751,13 +737,13 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           children: [
                             Text(
                               _getDayName(date, s),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11,
                                 fontWeight: isSelected
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
                                 color: isSelected
-                                    ? Colors.black
+                                    ? AppColors.primaryActionFg
                                     : (isDateToday
                                           ? AppColors.primary
                                           : AppColors.textMuted),
@@ -766,9 +752,9 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                             const SizedBox(height: 4),
                             Text(
                               date.day.toString(),
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: isSelected
                                     ? Colors.black
                                     : AppColors.textPrimary,
@@ -850,7 +836,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                               Text(
                                 s.upcomingNoMedia,
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
@@ -860,7 +846,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                               Text(
                                 s.upcomingNoMediaSub,
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   color: AppColors.textMuted,
                                 ),
@@ -887,7 +873,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                       'Show All Upcoming Releases',
                                       'सभी आगामी रिलीज़ दिखाएं',
                                     ),
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -915,9 +901,11 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                         );
                         if (gridCols >= 2) {
                           return GridView.builder(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 8,
+                            padding: EdgeInsets.fromLTRB(
+                              20,
+                              8,
+                              20,
+                              CinevaEdgeToEdge.scrollBottomPadding(context),
                             ),
                             physics: const BouncingScrollPhysics(),
                             gridDelegate:
@@ -940,9 +928,11 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           );
                         }
                         return ListView.separated(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
+                          padding: EdgeInsets.fromLTRB(
+                            16,
+                            4,
+                            16,
+                            CinevaEdgeToEdge.scrollBottomPadding(context),
                           ),
                           physics: const BouncingScrollPhysics(),
                           itemCount: items.length,
@@ -983,7 +973,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                             'Failed to load upcoming releases',
                             'आगामी रिलीज़ सूची लोड करने में विफल',
                           ),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -1042,9 +1032,9 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
             const SizedBox(width: 6),
             Text(
               label,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.5,
-                fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive ? Colors.black : AppColors.textPrimary,
               ),
             ),
@@ -1082,7 +1072,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.black : AppColors.textSecondary,
@@ -1120,7 +1110,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.black : AppColors.textSecondary,
@@ -1219,9 +1209,9 @@ class _AiringShowListItem extends StatelessWidget {
                             ),
                             child: Text(
                               show.regionBadge,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.primary,
                                 letterSpacing: 0.5,
                               ),
@@ -1238,7 +1228,7 @@ class _AiringShowListItem extends StatelessWidget {
                             show.voteAverage > 0
                                 ? show.voteAverage.toStringAsFixed(1)
                                 : 'N/A',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -1251,7 +1241,7 @@ class _AiringShowListItem extends StatelessWidget {
                         show.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -1264,7 +1254,7 @@ class _AiringShowListItem extends StatelessWidget {
                             : 'No overview available.',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
                           color: AppColors.textMuted,
                           height: 1.35,
@@ -1281,7 +1271,7 @@ class _AiringShowListItem extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             s.tr('Lihat Serial', 'View Series', 'सीरीज़ देखें'),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,
@@ -1405,9 +1395,9 @@ class _UpcomingMediaListItem extends ConsumerWidget {
                             ),
                             child: Text(
                               media.countdownLabel(s),
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.primary,
                               ),
                             ),
@@ -1416,7 +1406,7 @@ class _UpcomingMediaListItem extends ConsumerWidget {
                           // Type tag (MOVIE / TV)
                           Text(
                             isMovie ? 'FILM' : 'SERIAL',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textMuted,
@@ -1480,7 +1470,7 @@ class _UpcomingMediaListItem extends ConsumerWidget {
                         media.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -1490,7 +1480,7 @@ class _UpcomingMediaListItem extends ConsumerWidget {
                       if (media.formattedDate.isNotEmpty)
                         Text(
                           'Rilis: ${media.formattedDate}',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primaryLight,
@@ -1503,7 +1493,7 @@ class _UpcomingMediaListItem extends ConsumerWidget {
                             : 'No synopsis available yet.',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
                           color: AppColors.textMuted,
                           height: 1.35,

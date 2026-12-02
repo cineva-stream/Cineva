@@ -576,7 +576,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Nonton Bareng Teman'), findsOneWidget);
-        expect(find.text('SYNC'), findsOneWidget);
+        expect(find.text('SYNC'), findsNothing);
         expect(find.text('Gabung Nobar'), findsOneWidget);
 
         // Tap Join button to open bottom sheet

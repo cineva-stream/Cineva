@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../data/legal_content.dart';
@@ -41,7 +42,7 @@ class LegalDocumentScreen extends ConsumerWidget {
         ),
         title: Text(
           doc.title,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 20,
@@ -58,17 +59,22 @@ class LegalDocumentScreen extends ConsumerWidget {
       ),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+        padding: EdgeInsets.fromLTRB(
+          22,
+          24,
+          22,
+          CinevaEdgeToEdge.scrollBottomPadding(context, extra: 32),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // ── Document Main Title (H1 Style) ──
             Text(
               doc.title,
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontSize: 26,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.5,
                 height: 1.25,
               ),
@@ -76,7 +82,7 @@ class LegalDocumentScreen extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(
               doc.subtitle,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textSecondary,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w500,
@@ -113,7 +119,7 @@ class LegalDocumentScreen extends ConsumerWidget {
               ),
               child: Text(
                 doc.calloutSummary,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   color: Colors.white.withValues(alpha: 0.95),
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -150,7 +156,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           s.legalJurisdictionNotice,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -162,7 +168,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     doc.concludingNotice,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppColors.textMuted,
                       fontSize: 12,
                       height: 1.5,
@@ -191,17 +197,17 @@ class LegalDocumentScreen extends ConsumerWidget {
             children: [
               Text(
                 '§${sec.number}',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   color: AppColors.primaryLight,
                   fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   sec.title,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -222,7 +228,7 @@ class LegalDocumentScreen extends ConsumerWidget {
           // Section Body Paragraph
           Text(
             sec.body,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               color: AppColors.textSecondary,
               fontSize: 13.5,
               height: 1.6,
@@ -254,7 +260,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         point,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                           height: 1.55,

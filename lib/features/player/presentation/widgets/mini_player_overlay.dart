@@ -251,7 +251,7 @@ class _MiniPlayerOverlayState extends ConsumerState<MiniPlayerOverlay>
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0B0B0F),
+                          color: AppColors.chromeRail,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: AppColors.primary.withValues(alpha: 0.45),

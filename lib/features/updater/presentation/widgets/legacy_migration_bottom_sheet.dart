@@ -204,7 +204,7 @@ class _LegacyMigrationBottomSheetState
                               ? AppColors.primary
                               : const Color(0xFFFF4D4D),
                           fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 1.1,
                         ),
                       ),
@@ -218,9 +218,9 @@ class _LegacyMigrationBottomSheetState
                         ? s.migrationOldAppTitle
                         : s.migrationDialogTitle,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 18.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                       letterSpacing: -0.2,
                       height: 1.25,
@@ -232,7 +232,7 @@ class _LegacyMigrationBottomSheetState
                   Text(
                     isOldApp ? s.migrationOldAppDesc : s.migrationDialogDesc,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12.5,
                       color: AppColors.textSecondary,
                       height: 1.45,
@@ -323,9 +323,9 @@ class _LegacyMigrationBottomSheetState
                               ),
                         label: Text(
                           s.migrationOpenNewAppBtn,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -354,7 +354,7 @@ class _LegacyMigrationBottomSheetState
                         ),
                         label: Text(
                           s.migrationUninstallThisAppBtn,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -375,7 +375,7 @@ class _LegacyMigrationBottomSheetState
                       ),
                       child: Text(
                         s.migrationDismissLaterBtn,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -413,7 +413,7 @@ class _LegacyMigrationBottomSheetState
                               ),
                         label: Text(
                           s.migrationUninstallBtn,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -434,7 +434,7 @@ class _LegacyMigrationBottomSheetState
                       ),
                       child: Text(
                         s.migrationDismissBtn,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -482,7 +482,7 @@ class _LegacyMigrationBottomSheetState
             children: [
               Text(
                 title,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -491,7 +491,7 @@ class _LegacyMigrationBottomSheetState
               const SizedBox(height: 1.5),
               Text(
                 desc,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 11,
                   color: AppColors.textMuted,
                   height: 1.3,

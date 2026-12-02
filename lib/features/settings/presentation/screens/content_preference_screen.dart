@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/content_preference.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
@@ -109,7 +110,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
         ),
         title: Text(
           s.settingsContentPref,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: Colors.white,
@@ -117,6 +118,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -130,22 +132,24 @@ class ContentPreferenceScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
                   child: Text(
                     s.settingsContentPrefDesc,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                       height: 1.45,
                     ),
                   ),
                 ),
-                Divider(
+                const Divider(
                   height: 1,
                   thickness: 1,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                 ),
                 Expanded(
                   child: ListView.separated(
                     physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.zero,
+                    padding: EdgeInsets.only(
+                      bottom: CinevaEdgeToEdge.scrollBottomPadding(context),
+                    ),
                     itemCount: ContentPreference.values.length,
                     separatorBuilder: (_, _) => Divider(
                       height: 1,
@@ -190,7 +194,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                                             s.isIndonesian,
                                             currentLang,
                                           ),
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.plusJakartaSans(
                                             fontSize: 15,
                                             fontWeight: isSelected
                                                 ? FontWeight.w700
@@ -206,7 +210,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                                             s.isIndonesian,
                                             currentLang,
                                           ),
-                                          style: GoogleFonts.inter(
+                                          style: GoogleFonts.plusJakartaSans(
                                             fontSize: 12,
                                             color: isSelected
                                                 ? AppColors.primary.withValues(

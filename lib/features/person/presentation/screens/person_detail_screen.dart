@@ -7,6 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
@@ -40,37 +41,46 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: detailAsync.when(
-        data: (person) => _buildContent(context, person, filter, s),
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
-        error: (error, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Iconsax.warning_2, size: 48, color: AppColors.textMuted),
-              const SizedBox(height: 16),
-              Text(
-                s.tr(
-                  'Gagal memuat profil pemeran',
-                  'Failed to load actor profile',
-                  'कलाकार प्रोफ़ाइल लोड करने में विफल',
-                ),
-                style: GoogleFonts.inter(color: AppColors.textPrimary),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          detailAsync.when(
+            data: (person) => _buildContent(context, person, filter, s),
+            loading: () => const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
+            error: (error, _) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Iconsax.warning_2,
+                    size: 48,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    s.tr(
+                      'Gagal memuat profil pemeran',
+                      'Failed to load actor profile',
+                      'कलाकार प्रोफ़ाइल लोड करने में विफल',
+                    ),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () =>
+                        ref.invalidate(personDetailProvider(widget.personId)),
+                    child: Text(s.detailRetry),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => ref.invalidate(personDetailProvider(widget.personId)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black,
-                ),
-                child: Text(s.detailRetry),
-              ),
-            ],
+            ),
           ),
-        ),
+          const StatusBarProtection(),
+        ],
       ),
     );
   }
@@ -111,7 +121,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
           ),
           title: Text(
             person.name,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -168,9 +178,9 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                 Text(
                   person.name,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 24,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -182,7 +192,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                   person.knownForDepartment == 'Directing'
                       ? s.personDirecting
                       : s.personActing,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
@@ -231,7 +241,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                     children: [
                       Text(
                         s.personBiography,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -245,7 +255,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                               : s.personNoBiography,
                           maxLines: 4,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                             height: 1.6,
@@ -255,7 +265,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                           person.biography.isNotEmpty
                               ? person.biography
                               : s.personNoBiography,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                             height: 1.6,
@@ -279,7 +289,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                             child: Text(
                               _isBioExpanded ? s.personReadLess : s.personReadMore,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primary,
@@ -299,9 +309,9 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                   children: [
                     Text(
                       s.personFilmography,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -314,7 +324,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                       ),
                       child: Text(
                         '${filteredCredits.length}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primary,
@@ -367,7 +377,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
               child: Center(
                 child: Text(
                   s.personNoCredits,
-                  style: GoogleFonts.inter(color: AppColors.textMuted),
+                  style: GoogleFonts.plusJakartaSans(color: AppColors.textMuted),
                 ),
               ),
             ),
@@ -423,7 +433,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 color: AppColors.textSecondary,
               ),
@@ -456,7 +466,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 11.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? Colors.black : AppColors.textSecondary,
@@ -526,7 +536,7 @@ class _FilmographyCard extends StatelessWidget {
                             credit.voteAverage > 0
                                 ? credit.voteAverage.toStringAsFixed(1)
                                 : '—',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
@@ -546,7 +556,7 @@ class _FilmographyCard extends StatelessWidget {
             credit.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -558,7 +568,7 @@ class _FilmographyCard extends StatelessWidget {
               credit.character!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 10,
                 color: AppColors.textMuted,
               ),
@@ -566,7 +576,7 @@ class _FilmographyCard extends StatelessWidget {
           if (credit.year.isNotEmpty)
             Text(
               credit.year,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,

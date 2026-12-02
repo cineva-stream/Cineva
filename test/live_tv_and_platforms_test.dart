@@ -43,8 +43,8 @@ void main() {
   });
 
   group('StreamingPlatform Entity Tests', () {
-    test('Supported platforms list contains all 11 major networks including Vidio, WeTV, and Viu with trilingual taglines', () {
-      expect(StreamingPlatform.supportedPlatforms.length, 11);
+    test('Supported platforms list contains all 12 major networks including Vidio, WeTV, Viu, and YouTube with trilingual taglines', () {
+      expect(StreamingPlatform.supportedPlatforms.length, 12);
       expect(StreamingPlatform.fromId('netflix').providerId, 8);
       expect(StreamingPlatform.fromId('prime').providerId, 9);
       expect(StreamingPlatform.fromId('disney').providerId, 337);
@@ -53,6 +53,7 @@ void main() {
       expect(StreamingPlatform.fromId('hulu').providerId, 15);
       expect(StreamingPlatform.fromId('paramount').providerId, 531);
       expect(StreamingPlatform.fromId('peacock').providerId, 387);
+      expect(StreamingPlatform.fromId('youtube').id, 'youtube');
 
       // Verify Vidio, WeTV, and Viu multi-source TMDB configuration
       final vidio = StreamingPlatform.fromId('vidio');
@@ -474,16 +475,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Live TV Streaming'), findsOneWidget);
-      final animatedSlide = tester.widget<AnimatedSlide>(find.byType(AnimatedSlide).first);
-      expect(animatedSlide.offset, const Offset(0, 1.2));
-
-      final ignorePointer = tester.widget<IgnorePointer>(
-        find.descendant(
-          of: find.byType(AnimatedSlide),
-          matching: find.byType(IgnorePointer),
-        ),
-      );
-      expect(ignorePointer.ignoring, isTrue);
+      // Bottom navigation bar is cleanly unmounted when Live TV is playing
+      expect(find.text('Beranda'), findsNothing);
+      expect(find.text('Cari'), findsNothing);
+      expect(find.text('Riwayat'), findsNothing);
     });
 
     testWidgets('Bottom navigation bar is hidden on /watchlist and Watchlist shows Chevron Left', (tester) async {
@@ -511,17 +506,10 @@ void main() {
       // Watchlist displays Chevron Left back button
       expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
 
-      // Bottom bar slides down and ignores pointer
-      final animatedSlide = tester.widget<AnimatedSlide>(find.byType(AnimatedSlide).first);
-      expect(animatedSlide.offset, const Offset(0, 1.2));
-
-      final ignorePointer = tester.widget<IgnorePointer>(
-        find.descendant(
-          of: find.byType(AnimatedSlide),
-          matching: find.byType(IgnorePointer),
-        ),
-      );
-      expect(ignorePointer.ignoring, isTrue);
+      // Bottom bar is cleanly hidden on /watchlist
+      expect(find.text('Beranda'), findsNothing);
+      expect(find.text('Cari'), findsNothing);
+      expect(find.text('Riwayat'), findsNothing);
     });
   });
 

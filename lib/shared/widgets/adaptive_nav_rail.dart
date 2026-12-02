@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/cineva_tokens.dart';
 import '../../core/localization/app_language_provider.dart';
 import 'tv_focusable.dart';
 
@@ -76,16 +77,16 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
 
     return Container(
       width: width,
-      decoration: const BoxDecoration(color: AppColors.surface),
+      decoration: const BoxDecoration(color: AppColors.chromeRail),
       child: Stack(
         children: [
-          // Subtle 1px right border overlay that does not shift horizontal centering
-          Positioned(
+          // Quiet 1px right hairline border
+          const Positioned(
             top: 0,
             bottom: 0,
             right: 0,
             width: 1.0,
-            child: Container(color: Colors.white.withValues(alpha: 0.06)),
+            child: ColoredBox(color: AppColors.hairline),
           ),
           // Content centered across the full width of the rail
           SafeArea(
@@ -98,19 +99,18 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 18),
-                  // Top App Brand Logo (pinned at the top, perfectly centered horizontally)
+                  const SizedBox(height: CinevaTokens.s16),
+                  // Top App Brand Logo (pinned at the top, centered horizontally)
                   Center(
                     child: Image.asset(
                       'assets/images/logo_cineva.png',
-                      width: widget.isTv ? 48 : 42,
-                      height: widget.isTv ? 48 : 42,
+                      width: widget.isTv ? 44 : 40,
+                      height: widget.isTv ? 44 : 40,
                       fit: BoxFit.contain,
                     ),
                   ),
 
-                  // Navigation Items centered vertically within remaining space,
-                  // and strictly centered horizontally along the exact same vertical axis
+                  // Navigation Items centered vertically within remaining space
                   Expanded(
                     child: Center(
                       child: FocusTraversalGroup(
@@ -126,7 +126,8 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
                                 index < destinations.length;
                                 index++
                               ) ...[
-                                if (index > 0) const SizedBox(height: 8),
+                                if (index > 0)
+                                  const SizedBox(height: CinevaTokens.s4),
                                 Builder(
                                   builder: (context) {
                                     final item = destinations[index];
@@ -142,47 +143,37 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
                                           width: itemWidth,
                                           child: TvFocusable(
                                             focusNode: _focusNodes[index],
-                                            focusedScale: 1.04,
-                                            glowBlurRadius: 10,
-                                            glowSpreadRadius: 0,
+                                            focusedScale: 1.02,
                                             borderRadius: BorderRadius.circular(
-                                              14,
+                                              CinevaTokens.radiusControl,
                                             ),
                                             onTap: () => widget
                                                 .onDestinationSelected(index),
                                             child: AnimatedContainer(
-                                              duration: const Duration(
-                                                milliseconds: 200,
-                                              ),
-                                              curve: Curves.easeOutCubic,
+                                              duration:
+                                                  CinevaTokens.durationFast,
+                                              curve: CinevaTokens.curve,
                                               width: itemWidth,
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                    vertical: 9,
-                                                    horizontal: 4,
+                                                    vertical: CinevaTokens.s8,
+                                                    horizontal: CinevaTokens.s4,
                                                   ),
                                               decoration: BoxDecoration(
                                                 color: isSelected
-                                                    ? AppColors.primary
-                                                          .withValues(
-                                                            alpha: 0.16,
-                                                          )
+                                                    ? AppColors.surfaceElevated
                                                     : Colors.transparent,
                                                 borderRadius:
-                                                    BorderRadius.circular(14),
-                                                border: isSelected
-                                                    ? Border.all(
-                                                        color: AppColors.primary
-                                                            .withValues(
-                                                              alpha: 0.35,
-                                                            ),
-                                                        width: 1.0,
-                                                      )
-                                                    : Border.all(
-                                                        color:
-                                                            Colors.transparent,
-                                                        width: 1.0,
-                                                      ),
+                                                    BorderRadius.circular(
+                                                      CinevaTokens
+                                                          .radiusControl,
+                                                    ),
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? AppColors.hairline
+                                                      : Colors.transparent,
+                                                  width: 1.0,
+                                                ),
                                               ),
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
@@ -198,11 +189,13 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
                                                           ? AppColors.primary
                                                           : AppColors.textMuted,
                                                       size: widget.isTv
-                                                          ? 25
-                                                          : 22,
+                                                          ? 22
+                                                          : 20,
                                                     ),
                                                   ),
-                                                  const SizedBox(height: 4),
+                                                  const SizedBox(
+                                                    height: CinevaTokens.s4,
+                                                  ),
                                                   SizedBox(
                                                     width: double.infinity,
                                                     child: Text(
@@ -212,19 +205,22 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
                                                           TextAlign.center,
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: widget.isTv
-                                                            ? 11.0
-                                                            : 10.0,
-                                                        fontWeight: isSelected
-                                                            ? FontWeight.w700
-                                                            : FontWeight.w500,
-                                                        color: isSelected
-                                                            ? AppColors.primary
-                                                            : AppColors
-                                                                  .textMuted,
-                                                        letterSpacing: 0.1,
-                                                      ),
+                                                      style:
+                                                          GoogleFonts.plusJakartaSans(
+                                                            fontSize: 11.0,
+                                                            fontWeight:
+                                                                isSelected
+                                                                ? FontWeight
+                                                                      .w500
+                                                                : FontWeight
+                                                                      .w400,
+                                                            color: isSelected
+                                                                ? AppColors
+                                                                      .textPrimary
+                                                                : AppColors
+                                                                      .textMuted,
+                                                            letterSpacing: 0,
+                                                          ),
                                                     ),
                                                   ),
                                                 ],
@@ -243,7 +239,7 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: CinevaTokens.s16),
                 ],
               ),
             ),

@@ -49,16 +49,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Indonesian title & v1.2.2 core feature
+        // Indonesian title & v1.2.3 core feature
         expect(find.text('Catatan Rilis'), findsOneWidget);
-        expect(find.text('v1.2.2'), findsOneWidget);
+        expect(find.text('v1.2.3'), findsOneWidget);
         expect(
-          find.text('Deteksi pertandingan sepak bola Live via Real-Time EPG'),
+          find.text('YouTube Hub bebas iklan dengan feed FYP & autoplay 5 detik'),
           findsOneWidget,
         );
 
         // Latest version header uses Cineva Orange
-        final latestVersionText = tester.widget<Text>(find.text('v1.2.2'));
+        final latestVersionText = tester.widget<Text>(find.text('v1.2.3'));
         expect(latestVersionText.style?.color, AppColors.primary);
 
         // Switch to English
@@ -69,7 +69,7 @@ void main() {
 
         expect(find.text('Release Notes'), findsOneWidget);
         expect(
-          find.text('Real-Time EPG live football match & broadcaster detection'),
+          find.text('Ad-free YouTube Hub with FYP feed & 5-second inline autoplay'),
           findsOneWidget,
         );
 
@@ -81,7 +81,7 @@ void main() {
 
         expect(find.text('रिलीज़ नोट्स'), findsOneWidget);
         expect(
-          find.text('रियल-टाइम EPG लाइव फुटबॉल मैच और प्रसारण चैनल पहचान'),
+          find.text('विज्ञापन-मुक्त YouTube हब, FYP फ़ीड और 5-सेकंड ऑटोप्ले'),
           findsOneWidget,
         );
       },

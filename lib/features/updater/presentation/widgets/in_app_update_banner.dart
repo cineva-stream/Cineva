@@ -108,7 +108,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                 children: [
                   Text(
                     s.updateAvailableTitle,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -126,7 +126,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                     ),
                     child: Text(
                       'v${info.latestVersion}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
@@ -146,7 +146,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                       ),
                       child: Text(
                         info.targetAbi,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
@@ -155,7 +155,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                     ),
                   Text(
                     info.formattedSize,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.5,
                       color: AppColors.textMuted,
                       fontWeight: FontWeight.w500,
@@ -168,7 +168,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                 info.shortSummary.isNotEmpty
                     ? info.shortSummary
                     : s.updateNewVersionSubtitle(info.latestVersion),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                   height: 1.35,
@@ -192,7 +192,7 @@ class InAppUpdateBanner extends ConsumerWidget {
             side: BorderSide(color: AppColors.primary.withValues(alpha: 0.4)),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            textStyle: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w600),
+            textStyle: GoogleFonts.plusJakartaSans(fontSize: 11.5, fontWeight: FontWeight.w600),
           ),
         ),
 
@@ -216,7 +216,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                   children: [
                     Text(
                       '${(updateState.progress * 100).toInt()}%',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
@@ -226,7 +226,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                       onTap: notifier.cancelDownload,
                       child: Text(
                         s.updateCancel,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                           color: Colors.redAccent.shade100,
@@ -269,7 +269,7 @@ class InAppUpdateBanner extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               elevation: 0,
-              textStyle: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700),
+              textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
             ),
           )
         else if (isError)
@@ -283,7 +283,7 @@ class InAppUpdateBanner extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               elevation: 0,
-              textStyle: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700),
+              textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
             ),
           )
         else
@@ -297,7 +297,7 @@ class InAppUpdateBanner extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               elevation: 0,
-              textStyle: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700),
+              textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
             ),
           ),
 
@@ -353,7 +353,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                         Flexible(
                           child: Text(
                             s.updateAvailableTitle,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
@@ -375,7 +375,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                           ),
                           child: Text(
                             'v${info.latestVersion}',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
@@ -402,7 +402,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                 info.shortSummary.isNotEmpty
                     ? info.shortSummary
                     : s.updateNewVersionSubtitle(info.latestVersion),
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12.5,
                   height: 1.45,
                   color: AppColors.textSecondary,
@@ -422,7 +422,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                     children: [
                       Text(
                         s.updateSeeMore,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primary,
@@ -452,7 +452,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                       children: [
                         Text(
                           s.updateDownloading,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primary,
@@ -460,7 +460,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                         ),
                         Text(
                           '${(updateState.progress * 100).toInt()}%',
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
@@ -486,7 +486,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                           updateState.totalBytes > 0
                               ? '${(updateState.receivedBytes / (1024 * 1024)).toStringAsFixed(1)} MB / ${info.formattedSize}'
                               : info.formattedSize,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             color: AppColors.textMuted,
                           ),
@@ -495,7 +495,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                           onTap: notifier.cancelDownload,
                           child: Text(
                             s.updateCancel,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
                               color: Colors.redAccent.shade100,
@@ -517,7 +517,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                         const SizedBox(width: 5),
                         Text(
                           info.formattedSize,
-                          style: GoogleFonts.inter(fontSize: 11.5, color: AppColors.textMuted),
+                          style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: AppColors.textMuted),
                         ),
                       ],
                     ),
@@ -541,7 +541,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         elevation: 0,
-                        textStyle: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700),
+                        textStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -554,7 +554,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         s.updateFailed,
-                        style: GoogleFonts.inter(fontSize: 11.5, color: Colors.redAccent.shade100),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: Colors.redAccent.shade100),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -566,7 +566,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                       ),
                       child: Text(
                         s.updateRetry,
-                        style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -581,7 +581,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                       children: [
                         Text(
                           info.formattedSize,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             color: AppColors.textMuted,
                             fontWeight: FontWeight.w500,
@@ -601,7 +601,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                             ),
                             child: Text(
                               info.targetAbi,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textSecondary,
@@ -621,7 +621,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         elevation: 0,
-                        textStyle: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w700),
+                        textStyle: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],

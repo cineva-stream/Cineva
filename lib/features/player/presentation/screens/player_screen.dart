@@ -318,7 +318,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.plusJakartaSans(
                               color: Colors.white,
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
@@ -333,7 +333,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: Colors.white.withValues(alpha: 0.72),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -349,7 +349,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.textSecondary,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w400,
@@ -2392,14 +2392,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
             title: Text(
               s.playerOfflineFailedTitle,
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
             ),
             content: Text(
               '${s.playerOfflineFailedDesc}\n\n$e',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: AppColors.textSecondary,
                 fontSize: 13,
               ),
@@ -3950,7 +3950,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 10,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -4051,7 +4051,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             )
@@ -4896,12 +4896,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         style.syncOffsetMs == 0
                             ? s.tr('0.00 detik', '0.00 seconds', '0.00 सेकंड')
                             : '${style.syncOffsetMs > 0 ? "+" : ""}${(style.syncOffsetMs / 1000.0).toStringAsFixed(2)} ${s.tr("detik", "seconds", "सेकंड")}',
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.plusJakartaSans(
                           color: style.syncOffsetMs != 0
                               ? AppColors.primary
                               : Colors.white,
                           fontSize: 26,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -6023,7 +6023,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   Expanded(
                     child: Text(
                       title,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         color: Colors.white,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -6276,7 +6276,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                   child: Text(
                     isTv ? 'TV Series' : 'Movie',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primary,
@@ -6298,7 +6298,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               // Main Media Title
               Text(
                 widget.title,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -6325,7 +6325,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                   child: Text(
                     _currentEpisodeTitle!,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary,
@@ -6349,7 +6349,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   const SizedBox(width: 6),
                   Text(
                     s.playerSynopsisTitle,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -6363,7 +6363,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               if (hasSynopsis)
                 Text(
                   _currentOverview!,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.5,
                     height: 1.55,
                     color: Colors.white.withValues(alpha: 0.88),
@@ -6392,7 +6392,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       Text(
                         s.playerNoSynopsis,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontStyle: FontStyle.italic,
                           height: 1.45,
@@ -6513,7 +6513,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.plusJakartaSans(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -6646,7 +6646,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           style: const TextStyle(
                             color: AppColors.primary,
                             fontSize: 9,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -6724,7 +6724,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 10,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -6855,7 +6855,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             style: const TextStyle(
                               color: AppColors.primary,
                               fontSize: 9,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -7370,7 +7370,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           style: const TextStyle(
                             color: AppColors.primary,
                             fontSize: 9,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -7442,7 +7442,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 9,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -7710,7 +7710,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   style: TextStyle(
                     color: isActive ? Colors.black : AppColors.primary,
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -7807,10 +7807,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   child: Center(
                     child: Text(
                       unreadCount > 9 ? '9+' : '$unreadCount',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.plusJakartaSans(
                         color: Colors.white,
                         fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
