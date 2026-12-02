@@ -1,6 +1,6 @@
 # Cineva v1.2.3 — Release Notes 🎬
 
-**Cineva v1.2.3 (Build 24)** introduces the built-in **Ad-Free YouTube Hub** with **Multi-Language Voice Search (85+ world languages)**, **PiP Mini-Player with Playback Resume**, and **Adaptive Player Settings**, alongside a **Full-App Modern UI Redesign (*Graphite Screening Room*)** and **App-Wide Immersive Edge-to-Edge** across all 34 screens, modals, and bottom sheets on Android Mobile, Tablet, Windows Desktop, and Android TV.
+**Cineva v1.2.3 (Build 24)** introduces the built-in **Ad-Free YouTube Hub** with **Multi-Language Voice Search (85+ world languages)**, **Native Background Media Notification**, **Distraction-Free Fullscreen & Deduplicated Quality Sorting**, **PiP Mini-Player with Playback Resume**, and **Movie & TV Series Multi-Audio / Dubbing Discovery**, alongside a **Full-App Modern UI Redesign (*Graphite Screening Room*)** and **App-Wide Immersive Edge-to-Edge** across all 34 screens, modals, and bottom sheets on Android Mobile, Tablet, Windows Desktop, and Android TV.
 
 ---
 
@@ -13,7 +13,15 @@
 * **Multi-Language Voice Search (85+ World Languages)**:
   * Wired the Search microphone button directly to native Android speech recognition (`MethodChannel` supporting `RecognizerIntent` + `SpeechRecognizer`) and Windows SAPI speech input, supporting automatic device language detection plus 85+ selectable languages worldwide.
 
-### 2. YouTube Player Controls, PiP Mini-Player & Multi-Device Ergonomics
+### 2. YouTube Player Controls, Background Media Notification & Multi-Device Ergonomics
+* **Real Channel Display Names & Bot-ID Filtering**:
+  * Updated YouTube metadata parsing to always display the channel's real human-readable name instead of `@handle` usernames or raw `/channel/UC...` bot-like channel IDs across Home, Related Videos, Search, and Player views.
+* **Deduplicated & Descending Quality Selector**:
+  * Normalized and deduplicated YouTube video quality streams (preventing duplicate resolutions such as repeated `360p` entries) and strictly sorted available qualities from highest resolution at the top (`2160p`/`1080p`) to lowest at the bottom.
+* **Distraction-Free Fullscreen Controls (5-Second Auto-Hide)**:
+  * Hid the persistent bottom progress seekbar during fullscreen playback so the frame remains unobstructed; tapping reveals the standard YouTube-style overlay with seekbar and action controls, automatically hiding again after 5 seconds.
+* **Native Android Background Media Notification**:
+  * Added a music-style native Android media playback notification (`MediaStyle` + `MediaSessionCompat` foreground service with Play/Pause and Close controls, safeguarded by R8/ProGuard keep rules) whenever a YouTube video continues playing in the background.
 * **Clean Player HUD & Adaptive Settings Panel**:
   * Removed redundant clutter badges from the player surface and added a dedicated **Settings** icon that opens a **right-side panel in Fullscreen** and a **bottom sheet in Vertical/Portrait mode**, offering quick control over **Video Quality**, **Playback Speed (`0.25x`–`2.0x`)**, and native **YouTube Closed Captions (CC)**.
 * **Curved-Screen Safe Fullscreen Seekbar & Channel Avatars**:
@@ -40,6 +48,11 @@
   * Converted all scrollable screens to `SafeArea(bottom: false)` with proper bottom `contentPadding` so lists scroll cleanly behind transparent navigation bars without clipping or IME keyboard double-padding.
 * **Pixel-Snapped Flush Mobile Bottom Navigation Bar**:
   * Resolved a sub-pixel gap beneath the mobile bottom navigation bar where long scrolling pages could peek through as a thin line on fractional-DPR Android screens by docking the opaque `chromeRail` bar flush to physical pixel boundaries.
+
+### 5. Movie & TV Series Multi-Audio & Dubbing Discovery
+* **Embedded HLS Multi-Audio Preservation & Cross-Provider Dubbing Search**:
+  * Preserved master HLS `#EXT-X-MEDIA:TYPE=AUDIO` renditions when selecting video resolutions and added a background multi-provider dubbing discovery engine for Movies and TV Series.
+  * Playback always starts with the **Original** audio track and presents all detected stream audio tracks and alternate dubbed audio sources inside **Settings → Audio & Volume** (with instant switching or timestamp-preserving stream switching), fully localized in **Indonesian, English, and Hindi**.
 
 ---
 

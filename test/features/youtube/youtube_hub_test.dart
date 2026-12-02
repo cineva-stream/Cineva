@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cineva/core/localization/app_language.dart';
 import 'package:cineva/core/localization/app_language_provider.dart';
 import 'package:cineva/features/youtube/data/services/youtube_innertube_service.dart';
+import 'package:cineva/features/youtube/data/services/youtube_media_notification_service.dart';
 import 'package:cineva/features/youtube/data/services/youtube_voice_search_service.dart';
 import 'package:cineva/features/youtube/domain/entities/youtube_models.dart';
 import 'package:cineva/features/youtube/presentation/providers/youtube_providers.dart';
@@ -816,6 +817,210 @@ void main() {
         await tester.tap(find.byKey(const Key('yt_open_search_btn')));
         await tester.pump();
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'Sanitizes raw /channel/UC... URLs so channel names never display bot-like @channelUC handles',
+      () {
+        final searchJson = {
+          'contents': {
+            'twoColumnSearchResultsRenderer': {
+              'primaryContents': {
+                'sectionListRenderer': {
+                  'contents': [
+                    {
+                      'itemSectionRenderer': {
+                        'contents': [
+                          {
+                            'videoRenderer': {
+                              'videoId': 'botFix12345',
+                              'title': {
+                                'runs': [
+                                  {'text': 'Review Smartphone Terbaru 2026'},
+                                ],
+                              },
+                              'ownerText': {
+                                'runs': [
+                                  {
+                                    'text': 'GadgetIn',
+                                    'navigationEndpoint': {
+                                      'browseEndpoint': {
+                                        'browseId': 'UC1234567890abcdefghijkl',
+                                        'canonicalBaseUrl':
+                                            '/channel/UC1234567890abcdefghijkl',
+                                      },
+                                    },
+                                  },
+                                ],
+                              },
+                              'lengthText': {'simpleText': '12:30'},
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        };
+
+        final items = YouTubeInnerTubeService.parseSearchResponse(searchJson);
+        expect(items.length, 1);
+        expect(items.first.channelName, 'GadgetIn');
+        expect(items.first.displayChannelName, 'GadgetIn');
+        expect(items.first.channelHandle, isEmpty);
+        expect(items.first.displayHandle, '@gadgetin');
+        expect(
+          YouTubeVideoItem.isRawChannelId('@channelUC1234567890abcdefghijkl'),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'Deduplicates video qualities (e.g. multiple 360p/1080p60) and sorts strictly Highest to Lowest',
+      () {
+        const detail = YouTubeVideoDetail(
+          video: sampleVideo1,
+          description: 'Test',
+          muxedStreamUrl: 'https://googlevideo.com/muxed_360p',
+          qualityVideoUrls: {
+            '360p': 'https://googlevideo.com/muxed_360p',
+            '240p': 'https://googlevideo.com/240p',
+            '1080p60': 'https://googlevideo.com/1080p60',
+            '720p': 'https://googlevideo.com/720p',
+            '360p60': 'https://googlevideo.com/adaptive_360p60',
+            '144p': 'https://googlevideo.com/144p',
+            '480p': 'https://googlevideo.com/480p',
+            '1080p': 'https://googlevideo.com/1080p',
+          },
+        );
+
+        expect(
+          detail.availableQualities,
+          equals(['1080p', '720p', '480p', '360p', '240p', '144p']),
+        );
+        expect(
+          detail.streamUrlForQuality('360p'),
+          'https://googlevideo.com/muxed_360p',
+        );
+        expect(
+          detail.streamUrlForQuality('1080p'),
+          'https://googlevideo.com/1080p',
+        );
+      },
+    );
+
+    testWidgets(
+      'Fullscreen hides persistent bottom progress bar when controls auto-hide after 5 seconds',
+      (tester) async {
+        tester.view.physicalSize = const Size(844, 390);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        expect(
+          YouTubePlayerScreenState.controlsAutoHideDelay,
+          const Duration(seconds: 5),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appLanguageProvider.overrideWith(
+                (ref) => AppLanguageNotifier(AppLanguage.id),
+              ),
+              youtubeVideoDetailProvider(sampleVideo1).overrideWith(
+                (ref) => Future.value(
+                  const YouTubeVideoDetail(
+                    video: sampleVideo1,
+                    description: 'Test',
+                    qualityVideoUrls: {
+                      '1080p': 'https://example.com/1080.mp4',
+                      '360p': 'https://example.com/360.mp4',
+                    },
+                  ),
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              home: YouTubePlayerScreen(
+                videoId: 'vid_1',
+                initialVideo: sampleVideo1,
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        // Player displays real Channel Name (not @handle)
+        expect(find.text('Conner Rickabaugh'), findsOneWidget);
+        expect(find.text('@connerrickabaugh'), findsNothing);
+
+        // Enter Fullscreen mode
+        await tester.tap(find.byKey(const Key('yt_player_fullscreen_btn')));
+        await tester.pump();
+
+        // Controls (including seek slider) are visible right after tapping
+        expect(find.byKey(const Key('yt_player_seek_slider')), findsOneWidget);
+
+        // Wait 5 seconds -> controls auto-hide AND persistent slim progress bar is NOT shown in fullscreen!
+        await tester.pump(const Duration(seconds: 5));
+        expect(find.byKey(const Key('yt_player_seek_slider')), findsNothing);
+        expect(
+          find.byKey(const Key('yt_player_slim_progress_bar')),
+          findsNothing,
+        );
+      },
+    );
+
+    test(
+      'YouTubeMediaNotificationService updates background payload, dispatches actions, and dismisses cleanly',
+      () async {
+        final svc = YouTubeMediaNotificationService.instance;
+        final received = <YouTubeMediaNotificationAction>[];
+        svc.setActionHandler(received.add);
+
+        await svc.showOrUpdate(
+          title: 'Cineva Live Music Session',
+          channelName: 'GadgetIn',
+          thumbnailUrl: 'https://i.ytimg.com/vi/abc12345678/hq720.jpg',
+          isPlaying: true,
+          position: const Duration(seconds: 42),
+          duration: const Duration(minutes: 5),
+        );
+
+        expect(svc.isShowingForTest, isTrue);
+        expect(svc.lastPayloadForTest?['title'], 'Cineva Live Music Session');
+        expect(svc.lastPayloadForTest?['channelName'], 'GadgetIn');
+        expect(svc.lastPayloadForTest?['isPlaying'], isTrue);
+        expect(svc.lastPayloadForTest?['positionMs'], 42000);
+
+        svc.simulateNativeActionForTest('togglePlayPause');
+        svc.simulateNativeActionForTest('rewind10');
+        svc.simulateNativeActionForTest('forward10');
+        svc.simulateNativeActionForTest('stop');
+
+        expect(
+          received,
+          equals([
+            YouTubeMediaNotificationAction.togglePlayPause,
+            YouTubeMediaNotificationAction.rewind10,
+            YouTubeMediaNotificationAction.forward10,
+            YouTubeMediaNotificationAction.stop,
+          ]),
+        );
+
+        await svc.dismiss();
+        expect(svc.isShowingForTest, isFalse);
+        svc.setActionHandler(null);
       },
     );
   });

@@ -8,6 +8,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../home/presentation/providers/home_providers.dart';
 import '../../data/services/youtube_innertube_service.dart';
+import '../../data/services/youtube_media_notification_service.dart';
 import '../../domain/entities/youtube_models.dart';
 
 /// Singleton service provider for YouTube InnerTube API requests.
@@ -517,6 +518,32 @@ class YouTubePipNotifier extends StateNotifier<YouTubePipSession?> {
     state = current.copyWith(isPlaying: !current.isPlaying);
   }
 
+  /// Explicitly plays or pauses the active PiP mini-player.
+  void setPlaying(bool play) {
+    final current = state;
+    if (current == null) return;
+    if (play) {
+      current.player?.play();
+    } else {
+      current.player?.pause();
+    }
+    state = current.copyWith(isPlaying: play);
+  }
+
+  /// Seeks relative to the active PiP playback position (e.g. +/-10s from notification).
+  void seekBy(Duration delta) {
+    final current = state;
+    if (current == null) return;
+    final rawTarget = current.position + delta;
+    final clamped = rawTarget.isNegative
+        ? Duration.zero
+        : (current.duration > Duration.zero && rawTarget > current.duration
+              ? current.duration
+              : rawTarget);
+    current.player?.seek(clamped);
+    state = current.copyWith(position: clamped);
+  }
+
   /// If [videoId] matches the active PiP session, detaches and returns the live
   /// session so `YouTubePlayerScreen` can resume it seamlessly without reloading.
   /// If [videoId] is a different video, closes and disposes the old PiP session.
@@ -538,6 +565,7 @@ class YouTubePipNotifier extends StateNotifier<YouTubePipSession?> {
     final oldPlayer = state?.player;
     state = null;
     oldPlayer?.dispose();
+    YouTubeMediaNotificationService.instance.dismiss();
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/constants/app_env.dart';
 
 import '../../../../core/network/dio_client.dart';
+import '../models/audio_dubbing_models.dart';
 import '../models/provider_stream_models.dart';
 import 'subtitle_service.dart';
 import '../../../download/data/services/hls_url_resolver.dart';
@@ -13,12 +14,14 @@ class VixSrcStreamResult {
   final Map<String, String> qualityUrls;
   final List<String> availableQualities;
   final List<SubtitleInfo> subtitles;
+  final List<HlsAudioRendition> audioRenditions;
 
   const VixSrcStreamResult({
     required this.playlistUrl,
     this.qualityUrls = const {},
     this.availableQualities = const ['Auto', '1080p', '720p', '480p'],
     this.subtitles = const [],
+    this.audioRenditions = const [],
   });
 }
 
@@ -55,6 +58,12 @@ class VixSrcStreamService {
         );
       }
 
+      final audioLangs = res.audioRenditions
+          .map((r) => r.normalizedLanguage)
+          .where((code) => code != 'unknown')
+          .toSet()
+          .toList();
+
       final videoLinks = <RegularVideoLinks>[
         RegularVideoLinks(
           url: res.playlistUrl,
@@ -62,6 +71,8 @@ class VixSrcStreamService {
           server: 'VixSrc Direct (FHD)',
           isM3U8: true,
           headers: headers,
+          audioLanguages: audioLangs,
+          hlsAudioRenditions: res.audioRenditions,
         ),
       ];
 
@@ -243,9 +254,14 @@ class VixSrcStreamService {
         '[VixSrcStreamService] Master Playlist verified: $masterPlaylistUrl',
       );
 
-      // 4. Parse quality renditions & stream subtitle tracks from master playlist
+      // 4. Parse quality renditions, audio renditions & stream subtitle tracks from master playlist
       final qualityMap = <String, String>{'Auto': masterPlaylistUrl};
       final streamSubtitles = <SubtitleInfo>[];
+      final audioRenditions = AudioLanguageHelper.parseHlsAudioRenditions(
+        playlistContent,
+        masterPlaylistUrl: masterPlaylistUrl,
+        resolveUrl: HlsUrlResolver.resolve,
+      );
 
       try {
         final lines = playlistContent.split('\n');
@@ -346,6 +362,7 @@ class VixSrcStreamService {
             ? qualities
             : ['Auto', '1080p', '720p', '480p'],
         subtitles: streamSubtitles,
+        audioRenditions: audioRenditions,
       );
     } catch (e, st) {
       debugPrint('[VixSrcStreamService] Error resolving stream: $e\n$st');

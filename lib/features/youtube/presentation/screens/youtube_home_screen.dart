@@ -1654,13 +1654,13 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                         radius: 17,
                       ),
                       const SizedBox(width: 10),
-                      // @handle + viewCount + publishedTime
+                      // Channel Name + viewCount + publishedTime
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              video.displayHandle,
+                              video.displayChannelName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(

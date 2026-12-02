@@ -1,4 +1,5 @@
 import '../services/subtitle_service.dart';
+import 'audio_dubbing_models.dart';
 
 enum VideoProviderType { directVixSrc, scraperApi }
 
@@ -10,6 +11,11 @@ class RegularVideoLinks {
   bool? isDash;
   Map<String, String>? headers;
   String? sizeToken;
+  String? language;
+  List<String> audioLanguages;
+  bool isDub;
+  String? label;
+  List<HlsAudioRendition> hlsAudioRenditions;
 
   RegularVideoLinks({
     this.url,
@@ -19,6 +25,11 @@ class RegularVideoLinks {
     this.isDash,
     this.headers,
     this.sizeToken,
+    this.language,
+    this.audioLanguages = const [],
+    this.isDub = false,
+    this.label,
+    this.hlsAudioRenditions = const [],
   });
 
   factory RegularVideoLinks.fromJson(Map<String, dynamic> json) {
@@ -32,16 +43,66 @@ class RegularVideoLinks {
       };
     }
 
+    final rawLang =
+        json['language']?.toString() ??
+        json['lang']?.toString() ??
+        json['audioLanguage']?.toString() ??
+        json['audio']?.toString();
+    final rawLabel =
+        json['label']?.toString() ??
+        json['title']?.toString() ??
+        json['name']?.toString();
+    final serverStr = json['server']?.toString();
+    final qualityStr = json['quality']?.toString() ?? 'Auto';
+
+    final detectedLangs = <String>[];
+    final rawAudioList = json['audioLanguages'] ?? json['languages'];
+    if (rawAudioList is List) {
+      for (final item in rawAudioList) {
+        final code = AudioLanguageHelper.normalizeLanguageCode(
+          item?.toString(),
+        );
+        if (code != 'unknown' && !detectedLangs.contains(code)) {
+          detectedLangs.add(code);
+        }
+      }
+    }
+
+    final combinedMeta = [
+      ?rawLang,
+      ?rawLabel,
+      ?serverStr,
+      qualityStr,
+    ].join(' ');
+
+    for (final code in AudioLanguageHelper.detectLanguagesFromText(
+      combinedMeta,
+    )) {
+      if (!detectedLangs.contains(code)) {
+        detectedLangs.add(code);
+      }
+    }
+
+    final explicitDub =
+        json['isDub'] == true ||
+        json['dub'] == true ||
+        json['dubbed'] == true ||
+        AudioLanguageHelper.isExplicitDubText(combinedMeta);
+
     return RegularVideoLinks(
       url: json['url']?.toString(),
-      quality: json['quality']?.toString() ?? 'Auto',
-      server: json['server']?.toString(),
+      quality: qualityStr,
+      server: serverStr,
       isM3U8:
           json['isM3U8'] == true ||
           (json['url']?.toString().contains('.m3u8') ?? false),
       isDash: json['isDASH'] == true,
       headers: parsedHeaders,
       sizeToken: json['sizeToken']?.toString(),
+      language: rawLang,
+      audioLanguages: detectedLangs,
+      isDub: explicitDub,
+      label: rawLabel,
     );
   }
 }

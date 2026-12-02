@@ -15,6 +15,7 @@ import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/platform/device_form_factor.dart';
 import '../../../../core/platform/edge_to_edge.dart';
+import '../../data/services/youtube_media_notification_service.dart';
 import '../../domain/entities/youtube_models.dart';
 import '../providers/youtube_providers.dart';
 
@@ -46,12 +47,14 @@ class YouTubePlayerScreen extends ConsumerStatefulWidget {
       YouTubePlayerScreenState();
 }
 
-class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
+class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
+    with WidgetsBindingObserver {
   late YouTubeVideoItem _activeVideo;
   bool _isDescriptionExpanded = false;
   bool _isLiked = false;
   bool _isDisliked = false;
   bool _isFullscreen = false;
+  bool _isAppInBackground = false;
   String _selectedQuality = 'Auto';
   double _playbackSpeed = 1.0;
   YouTubeCaptionTrack? _selectedCaptionTrack;
@@ -118,8 +121,10 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(youtubeEdgeToEdgeOverlayStyle);
+    YouTubeMediaNotificationService.instance.dismiss();
     _activeVideo =
         widget.initialVideo ??
         YouTubeVideoItem(
@@ -179,13 +184,81 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
     _attachPlayerListeners(_player);
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _isAppInBackground = true;
+      if (_isPlaying) {
+        YouTubeMediaNotificationService.instance.setActionHandler(
+          _handleMediaNotificationAction,
+        );
+        _syncBackgroundMediaNotification();
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      _isAppInBackground = false;
+      YouTubeMediaNotificationService.instance.dismiss();
+    }
+  }
+
+  void _syncBackgroundMediaNotification() {
+    if (!_isAppInBackground) return;
+    YouTubeMediaNotificationService.instance.showOrUpdate(
+      title: _activeVideo.title.isNotEmpty ? _activeVideo.title : 'YouTube',
+      channelName: _activeVideo.displayChannelName,
+      thumbnailUrl: _activeVideo.highResThumbnailUrl,
+      isPlaying: _isPlaying,
+      position: _position,
+      duration: _duration,
+    );
+  }
+
+  void _handleMediaNotificationAction(YouTubeMediaNotificationAction action) {
+    if (!mounted) return;
+    switch (action) {
+      case YouTubeMediaNotificationAction.play:
+        _player?.play();
+        setState(() => _isPlaying = true);
+        _syncBackgroundMediaNotification();
+        break;
+      case YouTubeMediaNotificationAction.pause:
+        _player?.pause();
+        setState(() => _isPlaying = false);
+        _syncBackgroundMediaNotification();
+        break;
+      case YouTubeMediaNotificationAction.togglePlayPause:
+        _player?.playOrPause();
+        setState(() => _isPlaying = !_isPlaying);
+        _syncBackgroundMediaNotification();
+        break;
+      case YouTubeMediaNotificationAction.rewind10:
+        _seekToPosition(_position - const Duration(seconds: 10));
+        _syncBackgroundMediaNotification();
+        break;
+      case YouTubeMediaNotificationAction.forward10:
+        _seekToPosition(_position + const Duration(seconds: 10));
+        _syncBackgroundMediaNotification();
+        break;
+      case YouTubeMediaNotificationAction.stop:
+        _player?.pause();
+        setState(() => _isPlaying = false);
+        YouTubeMediaNotificationService.instance.dismiss();
+        break;
+    }
+  }
+
   void _attachPlayerListeners(Player? p) {
     if (p == null) return;
     _playingSub?.cancel();
     _posSub?.cancel();
     _durSub?.cancel();
     _playingSub = p.stream.playing.listen((playing) {
-      if (mounted) setState(() => _isPlaying = playing);
+      if (mounted) {
+        setState(() => _isPlaying = playing);
+        if (_isAppInBackground) {
+          _syncBackgroundMediaNotification();
+        }
+      }
     });
     _posSub = p.stream.position.listen((pos) {
       if (mounted) setState(() => _position = pos);
@@ -208,11 +281,14 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _hideControlsTimer?.cancel();
     _playingSub?.cancel();
     _posSub?.cancel();
     _durSub?.cancel();
     if (!_transferredToPip) {
+      YouTubeMediaNotificationService.instance.setActionHandler(null);
+      YouTubeMediaNotificationService.instance.dismiss();
       _player?.dispose();
     }
     enforceYouTubeScreenOrientation(isFullscreenPlayer: false);
@@ -292,9 +368,11 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
     String? targetUrl;
     String? separateAudioUrl;
 
-    if (forceQuality != null &&
-        detail.qualityVideoUrls.containsKey(forceQuality)) {
-      targetUrl = detail.qualityVideoUrls[forceQuality];
+    final resolvedForcedUrl = forceQuality != null
+        ? detail.streamUrlForQuality(forceQuality)
+        : null;
+    if (resolvedForcedUrl != null && resolvedForcedUrl.isNotEmpty) {
+      targetUrl = resolvedForcedUrl;
       if (targetUrl != detail.muxedStreamUrl) {
         separateAudioUrl = detail.audioStreamUrl;
       }
@@ -319,16 +397,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
         final p = Player();
         _player = p;
         _videoController = VideoController(p);
-
-        _playingSub = p.stream.playing.listen((playing) {
-          if (mounted) setState(() => _isPlaying = playing);
-        });
-        _posSub = p.stream.position.listen((pos) {
-          if (mounted) setState(() => _position = pos);
-        });
-        _durSub = p.stream.duration.listen((dur) {
-          if (mounted) setState(() => _duration = dur);
-        });
+        _attachPlayerListeners(p);
       }
 
       if (separateAudioUrl != null && separateAudioUrl.isNotEmpty) {
@@ -456,9 +525,11 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
     _scheduleHideControls();
   }
 
+  static const Duration controlsAutoHideDelay = Duration(seconds: 5);
+
   void _scheduleHideControls() {
     _hideControlsTimer?.cancel();
-    _hideControlsTimer = Timer(const Duration(seconds: 4), () {
+    _hideControlsTimer = Timer(controlsAutoHideDelay, () {
       if (mounted && _isPlaying) {
         setState(() => _showControls = false);
       }
@@ -472,6 +543,9 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
 
   Future<void> _toggleFullscreen() async {
     setState(() => _isFullscreen = !_isFullscreen);
+    if (_showControls) {
+      _scheduleHideControls();
+    }
     await enforceYouTubeScreenOrientation(
       isFullscreenPlayer: _isFullscreen,
       isTv: ref.read(isTvProvider),
@@ -1171,7 +1245,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
                         runSpacing: 4,
                         children: [
                           Text(
-                            video.displayHandle,
+                            video.displayChannelName,
                             style: GoogleFonts.plusJakartaSans(
                               color: const Color(0xFFAAAAAA),
                               fontSize: 12.5,
@@ -1562,7 +1636,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              video.channelName,
+                              video.displayChannelName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
@@ -1571,17 +1645,16 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            Text(
-                              detail.subscriberCountText.isNotEmpty
-                                  ? detail.subscriberCountText
-                                  : video.displayHandle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                color: const Color(0xFFAAAAAA),
-                                fontSize: 12,
+                            if (detail.subscriberCountText.isNotEmpty)
+                              Text(
+                                detail.subscriberCountText,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: const Color(0xFFAAAAAA),
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -2105,13 +2178,15 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen> {
                 ),
               ),
 
-            // Slim Bottom Red Progress Indicator when controls are hidden in portrait/normal mode
-            if (!_showControls)
+            // Slim Bottom Red Progress Indicator ONLY in portrait/normal mode when controls are hidden
+            // (hidden in fullscreen so playback stays completely distraction-free)
+            if (!_showControls && !_isFullscreen)
               Positioned(
-                left: _isFullscreen ? fullscreenHorizontalInset : 0,
-                right: _isFullscreen ? fullscreenHorizontalInset : 0,
-                bottom: _isFullscreen ? (fullscreenBottomInset * 0.5) : 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
                 child: LinearProgressIndicator(
+                  key: const Key('yt_player_slim_progress_bar'),
                   value: progress,
                   minHeight: 3,
                   backgroundColor: Colors.white24,

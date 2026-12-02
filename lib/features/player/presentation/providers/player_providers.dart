@@ -7,6 +7,7 @@ import '../../data/services/subtitle_service.dart';
 import '../../data/services/subtitle_translator_service.dart';
 import '../../data/services/network_quality_service.dart';
 import '../../data/services/provider_loader_service.dart';
+import '../../data/services/audio_dubbing_discovery_service.dart';
 import '../../data/services/smart_stream_service.dart';
 import '../../data/models/subtitle_cue.dart';
 import '../../data/models/subtitle_style_settings.dart';
@@ -49,6 +50,13 @@ final networkQualityServiceProvider = Provider<NetworkQualityService>((ref) {
 final providerLoaderServiceProvider = Provider<ProviderLoaderService>((ref) {
   return ProviderLoaderService();
 });
+
+/// Singleton audio dubbing & multi-audio discovery service provider.
+final audioDubbingDiscoveryServiceProvider =
+    Provider<AudioDubbingDiscoveryService>((ref) {
+      final loader = ref.watch(providerLoaderServiceProvider);
+      return AudioDubbingDiscoveryService(providerLoader: loader);
+    });
 
 /// Fetches available streaming servers (Direct HLS providers + Fallback Web servers).
 final streamServersProvider = FutureProvider<List<SmartStreamServer>>((ref) async {

@@ -666,6 +666,65 @@ class AppStrings {
     'कोई सबटाइटल नहीं मिला',
   );
   String get playerAudioTrack => tr('Trek Audio', 'Audio Track', 'ऑडियो ट्रैक');
+  String get playerAudioAndVolume =>
+      tr('Audio & Volume', 'Audio & Volume', 'ऑडियो और वॉल्यूम');
+  String get playerVolume => tr('Volume', 'Volume', 'वॉल्यूम');
+  String get playerAudioDefaultTrack =>
+      tr('Audio Default', 'Default Audio', 'डिफ़ॉल्ट ऑडियो');
+  String get playerAudioActiveLabel => tr('AKTIF', 'ACTIVE', 'सक्रिय');
+  String get playerAudioOriginalLabel => tr('Original', 'Original', 'मूल');
+  String get playerAudioDubbingLabel => tr('Dubbing', 'Dubbing', 'डबिंग');
+  String get playerAudioDualLabel =>
+      tr('Dual Audio', 'Dual Audio', 'डुअल ऑडियो');
+  String get playerAudioMultiLabel =>
+      tr('Multi Audio', 'Multi Audio', 'मल्टी ऑडियो');
+  String get playerAudioEmbeddedSection => tr(
+    'Bahasa Audio Stream Ini',
+    'Stream Audio Tracks',
+    'इस स्ट्रीम के ऑडियो ट्रैक',
+  );
+  String get playerAudioDubbingSourcesSection => tr(
+    'Dubbing dari Server Lain',
+    'Dubbing from Other Servers',
+    'अन्य सर्वर से डबिंग',
+  );
+  String get playerAudioScanningDubbing => tr(
+    'Mencari audio dubbing...',
+    'Searching dubbed audio...',
+    'डबिंग ऑडियो खोजा जा रहा है...',
+  );
+  String get playerAudioRescanDubbing =>
+      tr('Cari Ulang', 'Rescan', 'फिर से खोजें');
+  String get playerAudioOnlyOriginal => tr(
+    'Hanya audio original yang tersedia saat ini.',
+    'Only original audio is currently available.',
+    'फ़िलहाल केवल मूल ऑडियो उपलब्ध है।',
+  );
+  String playerAudioSwitchedToast(String label) => tr(
+    'Audio beralih ke: $label',
+    'Audio switched to: $label',
+    'ऑडियो बदला गया: $label',
+  );
+  String playerAudioSwitchingDubStream(String label) => tr(
+    'Memuat audio dubbing: $label...',
+    'Loading dubbed audio: $label...',
+    'डबिंग ऑडियो लोड हो रहा है: $label...',
+  );
+  String get playerAudioSwitchFailed => tr(
+    'Gagal memuat audio dubbing, mempertahankan stream saat ini',
+    'Failed to load dubbed audio, keeping current stream',
+    'डबिंग ऑडियो लोड करने में विफल, वर्तमान स्ट्रीम जारी है',
+  );
+  String playerAudioDubbingFoundCount(int count) => tr(
+    '$count dubbing tersedia',
+    '$count dubbing available',
+    '$count डबिंग उपलब्ध',
+  );
+  String playerAudioLanguagesCount(int count) => tr(
+    '$count bahasa audio',
+    '$count audio languages',
+    '$count ऑडियो भाषाएँ',
+  );
   String get downloadModalConnecting => tr(
     'Menghubungkan stream & menghitung ukuran...',
     'Connecting stream & calculating sizes...',

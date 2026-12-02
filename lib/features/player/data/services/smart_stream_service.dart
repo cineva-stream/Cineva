@@ -250,6 +250,36 @@ class SmartStreamService {
     return (tmdbId: resolvedTmdb, imdbId: resolvedImdb);
   }
 
+  static final Map<String, String> _originalLanguageCache = {};
+
+  /// Fetches the ISO-639-1 `original_language` from TMDB for a movie or TV series
+  /// so the player can accurately distinguish Original vs Dubbing audio tracks.
+  static Future<String?> fetchOriginalLanguage({
+    required int tmdbId,
+    required bool isTv,
+  }) async {
+    if (tmdbId <= 0) return null;
+    final cacheKey = '${isTv ? 'tv' : 'movie'}:$tmdbId';
+    final cached = _originalLanguageCache[cacheKey];
+    if (cached != null && cached.isNotEmpty) return cached;
+
+    try {
+      final apiKey = AppEnv.tmdbApiKey;
+      final type = isTv ? 'tv' : 'movie';
+      final url =
+          'https://api.themoviedb.org/3/$type/$tmdbId?api_key=$apiKey';
+      final res = await _httpGetJson(url);
+      final lang = res?['original_language']?.toString().trim().toLowerCase();
+      if (lang != null && lang.isNotEmpty) {
+        _originalLanguageCache[cacheKey] = lang;
+        return lang;
+      }
+    } catch (e) {
+      debugPrint('[SmartStreamService] TMDB original_language error: $e');
+    }
+    return null;
+  }
+
   /// List of domains and query params associated with ad networks, tracking, and preroll videos.
   static const List<String> adDomainKeywords = [
     'cdnh4ads',

@@ -1,5 +1,6 @@
 # Flutter Wrapper & Main Activity
 -keep class com.cinevagroup.cinevastream.MainActivity { *; }
+-keep class com.cinevagroup.cinevastream.MainActivity$* { *; }
 -keep class io.flutter.app.** { *; }
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.util.** { *; }
@@ -103,4 +104,14 @@
 -keep class com.kurenai.volume_controller.** { *; }
 -keep class dev.fluttercommunity.plus.wakelock.** { *; }
 -keep class androidx.core.content.FileProvider { *; }
+
+# YouTube Background Media Playback Service & Android MediaStyle / MediaSessionCompat
+-keep class com.cinevagroup.cinevastream.YouTubeMediaPlaybackService { *; }
+-keep class com.cinevagroup.cinevastream.YouTubeMediaPlaybackService$* { *; }
+-keep class androidx.media.** { *; }
+-keep class android.support.v4.media.** { *; }
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media.**
+-dontwarn android.support.v4.media.**
+-dontwarn androidx.media3.**
 

@@ -7,8 +7,9 @@
     <!-- Keep screen on during playback -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- Foreground service for background streaming -->
+    <!-- Foreground service for background streaming & YouTube media playback notification -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <!-- Storage permissions for downloading videos and subtitles on legacy Android -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -147,6 +148,12 @@
                 <action android:name="com.cinevagroup.cinevastream.ACTION_CHECK_UPDATE" />
             </intent-filter>
         </receiver>
+
+        <!-- Foreground media playback service for YouTube background music-style notification -->
+        <service
+            android:name=".YouTubeMediaPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

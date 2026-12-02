@@ -793,7 +793,7 @@ class YouTubeInnerTubeService {
     String? muxedUrl;
     String? audioUrl;
     final hlsUrl = (sd['hlsManifestUrl'] as String?)?.trim();
-    final qualityVideoUrls = <String, String>{};
+    final bestByHeight = <int, ({String url, int bitrate, bool isMuxed})>{};
 
     final formats = sd['formats'];
     if (formats is List) {
@@ -801,9 +801,23 @@ class YouTubeInnerTubeService {
         final fmt = _asMap(rawFmt);
         final url = (fmt['url'] as String?)?.trim();
         if (url == null || url.isEmpty) continue;
-        final qLabel = (fmt['qualityLabel'] ?? '360p').toString();
+        final rawLabel = (fmt['qualityLabel'] ?? '360p').toString();
+        final height =
+            (fmt['height'] as num?)?.toInt() ??
+            YouTubeVideoDetail.extractResolutionHeight(rawLabel);
+        final normalizedHeight = height > 0 ? height : 360;
+        final bitrate = (fmt['bitrate'] as num?)?.toInt() ?? 0;
         muxedUrl ??= url;
-        qualityVideoUrls.putIfAbsent(qLabel, () => url);
+        final existing = bestByHeight[normalizedHeight];
+        if (existing == null ||
+            (!existing.isMuxed) ||
+            bitrate > existing.bitrate) {
+          bestByHeight[normalizedHeight] = (
+            url: url,
+            bitrate: bitrate,
+            isMuxed: true,
+          );
+        }
       }
     }
 
@@ -817,9 +831,22 @@ class YouTubeInnerTubeService {
         final itag = fmt['itag'];
 
         if (mime.startsWith('video/mp4')) {
-          final qLabel = (fmt['qualityLabel'] ?? '').toString().trim();
-          if (qLabel.isNotEmpty) {
-            qualityVideoUrls.putIfAbsent(qLabel, () => url);
+          final rawLabel = (fmt['qualityLabel'] ?? '').toString().trim();
+          final height =
+              (fmt['height'] as num?)?.toInt() ??
+              YouTubeVideoDetail.extractResolutionHeight(rawLabel);
+          if (height > 0) {
+            final bitrate = (fmt['bitrate'] as num?)?.toInt() ?? 0;
+            final existing = bestByHeight[height];
+            // Keep muxed 360p (direct A/V) when already present; otherwise pick highest bitrate MP4.
+            if (existing == null ||
+                (!existing.isMuxed && bitrate > existing.bitrate)) {
+              bestByHeight[height] = (
+                url: url,
+                bitrate: bitrate,
+                isMuxed: false,
+              );
+            }
           }
         } else if (mime.startsWith('audio/mp4') || itag == 140) {
           audioUrl ??= url;
@@ -828,6 +855,13 @@ class YouTubeInnerTubeService {
         }
       }
     }
+
+    // Build canonical quality map strictly sorted Highest -> Lowest with zero duplicates
+    final sortedHeights = bestByHeight.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+    final qualityVideoUrls = <String, String>{
+      for (final h in sortedHeights) '${h}p': bestByHeight[h]!.url,
+    };
 
     return _ExtractedStreams(
       muxedUrl: muxedUrl,
@@ -1135,11 +1169,14 @@ class YouTubeInnerTubeService {
         _asMap(firstRun['navigationEndpoint'])['browseEndpoint'],
       );
       channelId = (browseEp['browseId'] ?? '').toString();
-      final canonical = (browseEp['canonicalBaseUrl'] ?? '').toString();
+      final canonical = (browseEp['canonicalBaseUrl'] ?? '').toString().trim();
       if (canonical.startsWith('/@')) {
         channelHandle = canonical.substring(1);
-      } else if (canonical.isNotEmpty) {
-        channelHandle = canonical.replaceAll('/', '');
+      } else if (canonical.startsWith('/c/') || canonical.startsWith('/user/')) {
+        final slug = canonical.split('/').where((p) => p.isNotEmpty).last;
+        if (slug.isNotEmpty && !YouTubeVideoItem.isRawChannelId(slug)) {
+          channelHandle = '@$slug';
+        }
       }
     }
 

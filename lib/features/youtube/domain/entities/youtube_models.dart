@@ -32,14 +32,38 @@ class YouTubeVideoItem {
           ? thumbnailUrl
           : 'https://i.ytimg.com/vi/$videoId/hq720.jpg';
 
-  /// Formatted handle (ensuring leading `@` when non-empty).
+  /// Returns true when [value] looks like a raw YouTube channel ID (`UC...` or `channelUC...`)
+  /// rather than a human-readable channel name or `@handle`.
+  static bool isRawChannelId(String value) {
+    final cleaned = value.trim().replaceFirst(RegExp(r'^@'), '');
+    if (cleaned.isEmpty) return false;
+    return RegExp(
+      r'^(?:channel/?)?UC[A-Za-z0-9_-]{18,}$',
+      caseSensitive: false,
+    ).hasMatch(cleaned);
+  }
+
+  /// Human-readable channel display name (never a raw `UC...` or `@channelUC...` ID).
+  String get displayChannelName {
+    final cleanName = channelName.trim();
+    if (cleanName.isNotEmpty && !isRawChannelId(cleanName)) {
+      return cleanName;
+    }
+    final cleanHandle = channelHandle.trim().replaceFirst(RegExp(r'^@'), '');
+    if (cleanHandle.isNotEmpty && !isRawChannelId(cleanHandle)) {
+      return cleanHandle;
+    }
+    return 'YouTube';
+  }
+
+  /// Formatted handle (ensuring leading `@` when non-empty and never exposing raw `channelUC...` IDs).
   String get displayHandle {
     final clean = channelHandle.trim();
-    if (clean.isEmpty) {
-      final fallback = channelName.trim().replaceAll(' ', '').toLowerCase();
-      return fallback.isNotEmpty ? '@$fallback' : '@youtube';
+    if (clean.isNotEmpty && !isRawChannelId(clean)) {
+      return clean.startsWith('@') ? clean : '@$clean';
     }
-    return clean.startsWith('@') ? clean : '@$clean';
+    final fallback = displayChannelName.replaceAll(' ', '').toLowerCase();
+    return fallback.isNotEmpty ? '@$fallback' : '@youtube';
   }
 
   Map<String, dynamic> toJson() => {
@@ -190,13 +214,70 @@ class YouTubeVideoDetail {
     return null;
   }
 
-  /// Available quality labels for the resolution selector.
+  /// Extracts numeric vertical resolution height (e.g. `1080` from `'1080p60'` or `'1080p HDR'`).
+  static int extractResolutionHeight(String label) {
+    final match = RegExp(r'(\d{3,4})p', caseSensitive: false).firstMatch(label);
+    if (match != null) {
+      return int.tryParse(match.group(1)!) ?? 0;
+    }
+    return 0;
+  }
+
+  /// Normalizes YouTube quality variants (e.g. `'1080p60'`, `'1080p HDR'`, `'360p'`)
+  /// into a single canonical label (`'1080p'`, `'360p'`) so duplicate resolutions are eliminated.
+  static String normalizeQualityLabel(String raw) {
+    final trimmed = raw.trim();
+    final height = extractResolutionHeight(trimmed);
+    if (height > 0) {
+      return '${height}p';
+    }
+    return trimmed;
+  }
+
+  /// Deduplicated quality labels sorted strictly from highest resolution to lowest
+  /// (e.g. `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p`, `240p`, `144p`).
   List<String> get availableQualities {
-    final keys = qualityVideoUrls.keys.toList();
-    if (keys.isEmpty && muxedStreamUrl != null) {
+    final byHeight = <int, String>{};
+    final otherLabels = <String>[];
+
+    for (final rawKey in qualityVideoUrls.keys) {
+      final canonical = normalizeQualityLabel(rawKey);
+      if (canonical.isEmpty || canonical.toLowerCase() == 'auto') continue;
+      final height = extractResolutionHeight(canonical);
+      if (height > 0) {
+        byHeight.putIfAbsent(height, () => canonical);
+      } else if (!otherLabels.contains(canonical)) {
+        otherLabels.add(canonical);
+      }
+    }
+
+    if (byHeight.isEmpty && otherLabels.isEmpty && muxedStreamUrl != null) {
       return const ['360p'];
     }
-    return keys;
+
+    final sortedHeights = byHeight.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+    return [
+      for (final h in sortedHeights) byHeight[h]!,
+      ...otherLabels,
+    ];
+  }
+
+  /// Resolves the best matching stream URL for a canonical or raw [quality] label.
+  String? streamUrlForQuality(String quality) {
+    if (qualityVideoUrls.containsKey(quality)) {
+      return qualityVideoUrls[quality];
+    }
+    final normalized = normalizeQualityLabel(quality);
+    if (qualityVideoUrls.containsKey(normalized)) {
+      return qualityVideoUrls[normalized];
+    }
+    for (final entry in qualityVideoUrls.entries) {
+      if (normalizeQualityLabel(entry.key) == normalized) {
+        return entry.value;
+      }
+    }
+    return null;
   }
 }
 

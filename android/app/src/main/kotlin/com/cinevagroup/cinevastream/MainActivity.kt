@@ -29,12 +29,14 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "com.cinevagroup.cinevastream/muxer"
     private val VOICE_SEARCH_CHANNEL = "com.cinevagroup.cinevastream/voice_search"
+    private val YT_MEDIA_NOTIFICATION_CHANNEL = "com.cinevagroup.cinevastream/youtube_media_notification"
     private val TAG = "CinevaMuxer"
     private val REQ_VOICE_SEARCH = 2045
     private val REQ_RECORD_AUDIO_PERMISSION = 2046
     private var isPlayerActiveForPip: Boolean = false
     private var pipMethodChannel: MethodChannel? = null
     private var voiceSearchMethodChannel: MethodChannel? = null
+    private var ytMediaNotificationChannel: MethodChannel? = null
     private var pendingVoiceSearchResult: MethodChannel.Result? = null
     private var pendingVoiceLocale: String? = null
     private var pendingVoicePrompt: String? = null
@@ -683,6 +685,45 @@ class MainActivity : FlutterActivity() {
                         pendingVoiceSearchResult?.success(null)
                     } catch (_: Throwable) {}
                     pendingVoiceSearchResult = null
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        ytMediaNotificationChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            YT_MEDIA_NOTIFICATION_CHANNEL
+        )
+        YouTubeMediaPlaybackService.actionListener = { action ->
+            runOnUiThread {
+                try {
+                    ytMediaNotificationChannel?.invokeMethod("onMediaAction", action)
+                } catch (_: Throwable) {}
+            }
+        }
+        ytMediaNotificationChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "showOrUpdate" -> {
+                    val title = call.argument<String>("title") ?: "YouTube"
+                    val channelName = call.argument<String>("channelName") ?: "YouTube"
+                    val thumbnailUrl = call.argument<String>("thumbnailUrl")
+                    val isPlaying = call.argument<Boolean>("isPlaying") ?: true
+                    val positionMs = (call.argument<Number>("positionMs") ?: 0L).toLong()
+                    val durationMs = (call.argument<Number>("durationMs") ?: 0L).toLong()
+                    YouTubeMediaPlaybackService.startOrUpdate(
+                        context = applicationContext,
+                        title = title,
+                        channelName = channelName,
+                        thumbnailUrl = thumbnailUrl,
+                        isPlaying = isPlaying,
+                        positionMs = positionMs,
+                        durationMs = durationMs,
+                    )
+                    result.success(true)
+                }
+                "dismiss" -> {
+                    YouTubeMediaPlaybackService.dismiss(applicationContext)
                     result.success(true)
                 }
                 else -> result.notImplemented()

@@ -25,6 +25,7 @@ import '../../data/services/subtitle_translator_service.dart';
 import '../../data/services/vixsrc_stream_service.dart';
 import '../../data/services/smart_stream_service.dart';
 import '../../data/services/provider_loader_service.dart';
+import '../../data/models/audio_dubbing_models.dart';
 import '../../data/models/provider_stream_models.dart';
 import '../../../settings/data/settings_service.dart';
 import '../../../settings/data/subtitle_languages.dart';
@@ -172,6 +173,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   int? _currentTmdbId;
   String? _currentImdbId;
   bool _isWebPlaying = false;
+
+  // ── Audio & Dubbing Discovery State ──
+  String? _originalLanguage;
+  VideoProvider? _activeVideoProvider;
+  String? _activeStreamUrl;
+  Map<String, String>? _activeStreamHeaders;
+  List<RegularVideoLinks> _activeProviderLinks = const [];
+  List<HlsAudioRendition> _activeHlsAudioRenditions = const [];
+  List<DiscoveredAudioOption> _embeddedAudioOptions = const [];
+  List<DiscoveredAudioOption> _alternateDubbingOptions = const [];
+  String? _activeDubbingOptionId;
+  bool _isScanningDubbing = false;
+  bool _hasScannedDubbing = false;
+  bool _isSwitchingAudioStream = false;
+  int _dubbingScanGeneration = 0;
 
   // ── Playback State ──
   bool _isLoading = true;
@@ -1285,6 +1301,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   @override
   void dispose() {
+    _dubbingScanGeneration++;
     _setNativeAutoPip(false);
     if (!_isExiting) {
       _saveWatchHistory(force: true);
@@ -1709,6 +1726,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         );
         _player.setVideoTrack(VideoTrack.auto());
       }
+      if (mounted) {
+        setState(() {});
+      }
     });
     _tracksSub = _player.stream.tracks.listen((tracks) {
       if (tracks.video.isNotEmpty) {
@@ -1726,6 +1746,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         } else if (_player.state.track.video == VideoTrack.no()) {
           _player.setVideoTrack(VideoTrack.auto());
         }
+      }
+      if (tracks.audio.isNotEmpty) {
+        _refreshEmbeddedAudioOptions();
       }
     });
   }
@@ -2321,6 +2344,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       await _player.setSubtitleTrack(SubtitleTrack.no());
       await _player.setVolume(_volume);
       await _player.play();
+      _refreshEmbeddedAudioOptions();
 
       // Load offline subtitle if available
       var subPath = _currentLocalSubtitlePath ?? widget.localSubtitlePath;
@@ -2429,11 +2453,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   /// Online video streaming handler with Smart Stream multi-server engine.
   Future<void> _initOnlineStreaming() async {
+    _dubbingScanGeneration++;
     setState(() {
       _isLoading = true;
       _streamNotFound = false;
       _loadingStep = _PlayerLoadingStep.connecting;
       _customLoadingStatus = null;
+      _activeHlsAudioRenditions = const [];
+      _embeddedAudioOptions = const [];
+      _alternateDubbingOptions = const [];
+      _activeDubbingOptionId = null;
+      _isScanningDubbing = false;
+      _hasScannedDubbing = false;
     });
 
     _currentTmdbId ??= widget.tmdbId;
@@ -2455,6 +2486,20 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       }
     } catch (e) {
       debugPrint('[PlayerScreen] resolveIds exception: $e');
+    }
+
+    if (_currentTmdbId != null && _currentTmdbId! > 0) {
+      unawaited(
+        SmartStreamService.fetchOriginalLanguage(
+          tmdbId: _currentTmdbId!,
+          isTv: isTv,
+        ).then((origLang) {
+          if (mounted && origLang != null && origLang.isNotEmpty) {
+            _originalLanguage = origLang;
+            _refreshEmbeddedAudioOptions();
+          }
+        }),
+      );
     }
 
     if (_currentTmdbId == null || _currentTmdbId == 0) {
@@ -2548,9 +2593,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ? _currentQuality
             : defaultQuality;
 
-        // Select preferred quality link if available (1080p, 720p, etc.)
+        // Prefer Master HLS playlist (Auto / carries #EXT-X-MEDIA:TYPE=AUDIO) so libmpv
+        // preserves all alternate audio tracks; target resolution is then applied via
+        // `_selectQualityTrack(targetQuality)` without stripping audio renditions.
         RegularVideoLinks bestLink = links.first;
-        if (targetQuality != 'Auto' && links.length > 1) {
+        final masterHlsLink = links.where((l) {
+          final url = l.url ?? '';
+          final q = (l.quality ?? '').toLowerCase();
+          final isHls = l.isM3U8 == true || url.toLowerCase().contains('.m3u8');
+          return url.isNotEmpty &&
+              isHls &&
+              (q == 'auto' || l.hlsAudioRenditions.isNotEmpty);
+        }).firstOrNull;
+
+        if (masterHlsLink != null) {
+          bestLink = masterHlsLink;
+        } else if (targetQuality != 'Auto' && links.length > 1) {
           final targetH =
               int.tryParse(targetQuality.replaceAll(RegExp(r'[^0-9]'), '')) ??
               1080;
@@ -2569,6 +2627,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             (selection.provider.type == VideoProviderType.directVixSrc
                 ? VixSrcStreamService.headers
                 : null);
+
+        _activeVideoProvider = selection.provider;
+        _activeStreamUrl = streamUrl;
+        _activeStreamHeaders = streamHeaders;
+        _activeProviderLinks = links;
+        _activeHlsAudioRenditions = bestLink.hlsAudioRenditions;
 
         debugPrint(
           '[PlayerScreen] Playing native Master stream from ${selection.provider.displayName}: $streamUrl',
@@ -2622,8 +2686,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           }
         }
 
-        // Subtitles loaded asynchronously in background so video playback begins immediately!
+        _refreshEmbeddedAudioOptions();
+
+        // Subtitles and dubbed audio discovery run asynchronously in background
+        // so video playback begins immediately on original audio!
         unawaited(_loadSubtitles());
+        unawaited(_discoverAudioDubbing());
         return;
       }
 
@@ -2645,6 +2713,314 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
     // Load web streaming server (when user explicitly selected a web fallback server)
     await _loadWebServer(_currentServer);
+  }
+
+  // ── Audio & Dubbing Discovery & Selection ──
+
+  void _refreshEmbeddedAudioOptions() {
+    if (!mounted) return;
+    final discovery = ref.read(audioDubbingDiscoveryServiceProvider);
+    final appLang = ref.read(appLanguageProvider).code;
+    final options = discovery.buildEmbeddedAudioOptions(
+      rawMediaKitTracks: _player.state.tracks.audio,
+      activeHlsRenditions: _activeHlsAudioRenditions,
+      originalLanguage: _originalLanguage,
+      appLanguageCode: appLang,
+    );
+    setState(() {
+      _embeddedAudioOptions = options;
+    });
+  }
+
+  Future<void> _discoverAudioDubbing({bool forceRescan = false}) async {
+    final isOffline =
+        (_currentLocalVideoPath != null &&
+            _currentLocalVideoPath!.isNotEmpty) ||
+        (widget.localVideoPath != null && widget.localVideoPath!.isNotEmpty);
+    if (isOffline || !_useNativePlayer) return;
+    if (_isScanningDubbing && !forceRescan) return;
+
+    final tmdbId = _currentTmdbId ?? widget.tmdbId ?? 0;
+    if (tmdbId <= 0) return;
+
+    final generation = ++_dubbingScanGeneration;
+    if (mounted) {
+      setState(() {
+        _isScanningDubbing = true;
+      });
+    }
+
+    try {
+      final isTv = _currentSeason != null && _currentEpisode != null;
+      _originalLanguage ??= await SmartStreamService.fetchOriginalLanguage(
+        tmdbId: tmdbId,
+        isTv: isTv,
+      );
+      if (!mounted || generation != _dubbingScanGeneration) return;
+
+      final discovery = ref.read(audioDubbingDiscoveryServiceProvider);
+      final appLang = ref.read(appLanguageProvider).code;
+      final result = await discovery.discoverDubbing(
+        tmdbId: tmdbId,
+        season: _currentSeason,
+        episode: _currentEpisode,
+        originalLanguage: _originalLanguage,
+        appLanguageCode: appLang,
+        activeProvider: _activeVideoProvider,
+        activeStreamUrl: _activeStreamUrl,
+        activeStreamHeaders: _activeStreamHeaders,
+        activeProviderLinks: _activeProviderLinks,
+        knownActiveRenditions: _activeHlsAudioRenditions,
+        isCancelled: () => !mounted || generation != _dubbingScanGeneration,
+      );
+
+      if (!mounted || generation != _dubbingScanGeneration) return;
+
+      _activeHlsAudioRenditions = result.activeStreamHlsRenditions;
+      final embedded = discovery.buildEmbeddedAudioOptions(
+        rawMediaKitTracks: _player.state.tracks.audio,
+        activeHlsRenditions: _activeHlsAudioRenditions,
+        originalLanguage: _originalLanguage,
+        appLanguageCode: appLang,
+      );
+
+      setState(() {
+        _embeddedAudioOptions = embedded;
+        _alternateDubbingOptions = result.alternateDubbingSources;
+        _isScanningDubbing = false;
+        _hasScannedDubbing = true;
+      });
+    } catch (e) {
+      debugPrint('[PlayerScreen] Dubbing discovery error: $e');
+      if (mounted && generation == _dubbingScanGeneration) {
+        setState(() {
+          _isScanningDubbing = false;
+          _hasScannedDubbing = true;
+        });
+      }
+    }
+  }
+
+  bool _isAudioOptionActive(DiscoveredAudioOption option) {
+    if (option.sourceType == AudioTrackSourceType.dubbedProviderStream) {
+      return _activeDubbingOptionId == option.id;
+    }
+    if (option.embeddedTrack != null) {
+      final activeTrack = _player.state.track.audio;
+      if (activeTrack.id == option.embeddedTrack!.id) {
+        return true;
+      }
+      // When libmpv is on 'auto', the first real track is typically active
+      if (activeTrack.id == 'auto' &&
+          _embeddedAudioOptions.isNotEmpty &&
+          _embeddedAudioOptions.first.id == option.id) {
+        return true;
+      }
+      return false;
+    }
+    return _activeDubbingOptionId == option.id;
+  }
+
+  String _activeAudioSummary(AppStrings s) {
+    final totalOptions =
+        _embeddedAudioOptions.length + _alternateDubbingOptions.length;
+    if (totalOptions <= 1) return '';
+
+    DiscoveredAudioOption? active;
+    for (final opt in [
+      ..._embeddedAudioOptions,
+      ..._alternateDubbingOptions,
+    ]) {
+      if (_isAudioOptionActive(opt)) {
+        active = opt;
+        break;
+      }
+    }
+
+    if (active != null) {
+      return active.localizedLabel(s);
+    }
+    return s.playerAudioLanguagesCount(totalOptions);
+  }
+
+  Future<void> _selectAudioOption(DiscoveredAudioOption option) async {
+    final s = ref.read(appStringsProvider);
+    final label = option.localizedLabel(s);
+
+    // 1. Instant switch for embedded track on the active stream
+    if (option.sourceType == AudioTrackSourceType.embedded &&
+        option.embeddedTrack != null) {
+      try {
+        await _player.setAudioTrack(option.embeddedTrack!);
+        if (mounted) {
+          setState(() {
+            _activeDubbingOptionId = null;
+          });
+          _showToastSubtitle(s.playerAudioSwitchedToast(label));
+        }
+      } catch (e) {
+        debugPrint('[PlayerScreen] setAudioTrack error: $e');
+      }
+      return;
+    }
+
+    // 2. External HLS audio rendition on the active master stream
+    if (option.sourceType == AudioTrackSourceType.hlsRendition &&
+        option.hlsRendition?.uri != null &&
+        option.hlsRendition!.uri!.isNotEmpty) {
+      try {
+        // First check if libmpv already exposed a matching embedded track
+        final realTracks = AudioLanguageHelper.filterRealAudioTracks(
+          _player.state.tracks.audio,
+        );
+        final matchTrack = realTracks.where((t) {
+          final norm = AudioLanguageHelper.normalizeLanguageCode(
+            t.language ?? t.title,
+          );
+          return option.languageCode != 'unknown' &&
+              norm == option.languageCode;
+        }).firstOrNull;
+
+        if (matchTrack != null) {
+          await _player.setAudioTrack(matchTrack);
+        } else {
+          final mpv = (_player.platform as dynamic);
+          await mpv?.command([
+            'audio-add',
+            option.hlsRendition!.uri!,
+            'select',
+            option.rawLabel,
+          ]);
+        }
+
+        if (mounted) {
+          setState(() {
+            _activeDubbingOptionId = option.id;
+          });
+          _refreshEmbeddedAudioOptions();
+          _showToastSubtitle(s.playerAudioSwitchedToast(label));
+        }
+      } catch (e) {
+        debugPrint('[PlayerScreen] Failed to attach HLS audio rendition: $e');
+        if (mounted) {
+          _showToastSubtitle(s.playerAudioSwitchFailed);
+        }
+      }
+      return;
+    }
+
+    // 3. Seamless switch to an alternate dubbed provider stream while preserving playback timestamp
+    if (option.sourceType == AudioTrackSourceType.dubbedProviderStream &&
+        option.streamLink?.url != null &&
+        option.streamLink!.url!.isNotEmpty) {
+      if (_isSwitchingAudioStream) return;
+
+      final savedPos = _position;
+      final wasPlaying = _isPlaying;
+      final prevUrl = _activeStreamUrl;
+      final prevHeaders = _activeStreamHeaders;
+      final prevProvider = _activeVideoProvider;
+      final prevServer = _currentServer;
+      final prevDubbingId = _activeDubbingOptionId;
+
+      setState(() {
+        _isSwitchingAudioStream = true;
+      });
+      _showToastSubtitle(s.playerAudioSwitchingDubStream(label));
+
+      try {
+        final targetUrl = option.streamLink!.url!;
+        final targetHeaders =
+            option.streamLink!.headers ??
+            (option.provider?.type == VideoProviderType.directVixSrc
+                ? VixSrcStreamService.headers
+                : null);
+
+        await _setupMpvFastBufferOptions();
+        final media = Media(targetUrl, httpHeaders: targetHeaders);
+        await _player.open(media, play: wasPlaying);
+        unawaited(_syncPreviewMedia(media));
+        await _player.setSubtitleTrack(SubtitleTrack.no());
+        await _player.setVolume(_volume);
+        await _player.setRate(_playbackSpeed);
+
+        if (savedPos > const Duration(seconds: 1)) {
+          await Future.delayed(const Duration(milliseconds: 250));
+          await _player.seek(savedPos);
+        }
+        if (wasPlaying) {
+          await _player.play();
+        }
+
+        if (!mounted) return;
+        _activeStreamUrl = targetUrl;
+        _activeStreamHeaders = targetHeaders;
+        if (option.provider != null) {
+          _activeVideoProvider = option.provider;
+          _currentServer = SmartStreamServer.fromVideoProvider(
+            option.provider!,
+          );
+        }
+        _activeHlsAudioRenditions = option.streamLink!.hlsAudioRenditions;
+
+        // If the newly opened dubbed stream has multiple embedded tracks and one matches
+        // the selected dubbing language, select that track automatically.
+        if (option.languageCode != 'unknown' &&
+            option.languageCode != 'multi') {
+          await Future.delayed(const Duration(milliseconds: 300));
+          if (mounted) {
+            final realTracks = AudioLanguageHelper.filterRealAudioTracks(
+              _player.state.tracks.audio,
+            );
+            final targetTrack = realTracks.where((t) {
+              final norm = AudioLanguageHelper.normalizeLanguageCode(
+                t.language ?? t.title,
+              );
+              return norm == option.languageCode;
+            }).firstOrNull;
+            if (targetTrack != null) {
+              await _player.setAudioTrack(targetTrack);
+            }
+          }
+        }
+
+        if (mounted) {
+          setState(() {
+            _activeDubbingOptionId = option.id;
+            _isSwitchingAudioStream = false;
+          });
+          _refreshEmbeddedAudioOptions();
+          _showToastSubtitle(s.playerAudioSwitchedToast(label));
+        }
+      } catch (e) {
+        debugPrint('[PlayerScreen] Failed to switch to dubbed stream: $e');
+        // Roll back safely to the previous stream if dubbed stream fails
+        if (prevUrl != null && prevUrl.isNotEmpty) {
+          try {
+            final media = Media(prevUrl, httpHeaders: prevHeaders);
+            await _player.open(media, play: wasPlaying);
+            await _player.setSubtitleTrack(SubtitleTrack.no());
+            await _player.setVolume(_volume);
+            await _player.setRate(_playbackSpeed);
+            if (savedPos > const Duration(seconds: 1)) {
+              await Future.delayed(const Duration(milliseconds: 250));
+              await _player.seek(savedPos);
+            }
+          } catch (_) {}
+        }
+        if (mounted) {
+          setState(() {
+            _activeStreamUrl = prevUrl;
+            _activeStreamHeaders = prevHeaders;
+            _activeVideoProvider = prevProvider;
+            _currentServer = prevServer;
+            _activeDubbingOptionId = prevDubbingId;
+            _isSwitchingAudioStream = false;
+          });
+          _showToastSubtitle(s.playerAudioSwitchFailed);
+        }
+      }
+    }
   }
 
   Future<void> _loadWebServer(SmartStreamServer server) async {
@@ -5933,7 +6309,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         icon = Icons.high_quality_rounded;
         break;
       case _SidePanelPage.audio:
-        title = 'Audio & Volume';
+        title = s.playerAudioAndVolume;
         icon = Icons.volume_up_rounded;
         break;
       case _SidePanelPage.subtitleTrack:
@@ -6423,17 +6799,26 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         ),
 
         // 2. Audio & Volume
-        _buildSidePanelMenuItem(
-          icon: _volume == 0
-              ? Icons.volume_off_rounded
-              : (_volume > 100.0
-                    ? Icons.volume_up_rounded
-                    : Icons.volume_down_rounded),
-          title: 'Audio & Volume',
-          subtitle: _volume == 0
-              ? s.tr('Bisu (Muted)', 'Muted', 'म्यूट')
-              : '${_volume.toInt()}%${_volume > 100.0 ? s.tr(' • Boost Aktif', ' • Boost Active', ' • बूस्ट सक्रिय') : ''}',
-          onTap: () => _navigateToSidePanelPage(_SidePanelPage.audio),
+        Builder(
+          builder: (_) {
+            final volText = _volume == 0
+                ? s.tr('Bisu (Muted)', 'Muted', 'म्यूट')
+                : '${_volume.toInt()}%${_volume > 100.0 ? s.tr(' • Boost Aktif', ' • Boost Active', ' • बूस्ट सक्रिय') : ''}';
+            final audioSummary = _activeAudioSummary(s);
+            final combinedSub = audioSummary.isNotEmpty
+                ? '$volText • $audioSummary'
+                : volText;
+            return _buildSidePanelMenuItem(
+              icon: _volume == 0
+                  ? Icons.volume_off_rounded
+                  : (_volume > 100.0
+                        ? Icons.volume_up_rounded
+                        : Icons.volume_down_rounded),
+              title: s.playerAudioAndVolume,
+              subtitle: combinedSub,
+              onTap: () => _navigateToSidePanelPage(_SidePanelPage.audio),
+            );
+          },
         ),
 
         // 3. Subtitle Track
@@ -6661,7 +7046,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   Widget _buildSidePanelAudio(AppStrings s, {Key? key}) {
-    final audioTracks = _player.state.tracks.audio;
+    final isOffline =
+        (_currentLocalVideoPath != null &&
+            _currentLocalVideoPath!.isNotEmpty) ||
+        (widget.localVideoPath != null && widget.localVideoPath!.isNotEmpty);
+    final embeddedOptions = _embeddedAudioOptions;
+    final alternateDubs = _alternateDubbingOptions;
+    final hasAnyAudioOptions =
+        embeddedOptions.isNotEmpty || alternateDubs.isNotEmpty;
+    final hasMultipleAudio =
+        (embeddedOptions.length + alternateDubs.length) > 1;
 
     return ListView(
       key: key,
@@ -6697,14 +7091,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       const SizedBox(width: 8),
                       Text(
                         _volume > 100.0
-                            ? 'Volume: ${_volume.toInt()}% (Boost)'
-                            : 'Volume: ${_volume.toInt()}%',
+                            ? '${s.playerVolume}: ${_volume.toInt()}% (Boost)'
+                            : '${s.playerVolume}: ${_volume.toInt()}%',
                         style: TextStyle(
                           color: _volume > 100.0
                               ? AppColors.primary
                               : Colors.white,
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -6757,7 +7151,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  _buildSidePanelVolumeChip('Mute', 0.0),
+                  _buildSidePanelVolumeChip(s.playerVolumeMute, 0.0),
                   const SizedBox(width: 6),
                   _buildSidePanelVolumeChip('50%', 50.0),
                   const SizedBox(width: 6),
@@ -6772,101 +7166,216 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           ),
         ),
 
-        // Audio Tracks (if available)
-        if (audioTracks.length > 1) ...[
+        // Audio Tracks & Dubbing Section Header
+        if (_useNativePlayer) ...[
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
             decoration: const BoxDecoration(
               border: Border(
                 bottom: BorderSide(color: Colors.white12, width: 0.8),
               ),
             ),
-            child: Text(
-              s.playerAudioTrack,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-          ...audioTracks.map((track) {
-            final isSelected = _player.state.track.audio == track;
-            final trackTitle =
-                track.title ??
-                track.language ??
-                s.tr('Trek ${track.id}', 'Track ${track.id}', 'ट्रैक ${track.id}');
-            return Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () async {
-                  await _player.setAudioTrack(track);
-                  setState(() {});
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: Colors.white12, width: 0.8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.playerAudioEmbeddedSection,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        isSelected
-                            ? Icons.check_circle_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        size: 18,
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.textMuted,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          trackTitle,
-                          style: TextStyle(
-                            color: isSelected
-                                ? AppColors.primary
-                                : Colors.white,
-                            fontSize: 13,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                ),
+                if (!isOffline)
+                  if (_isScanningDubbing)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(
+                          width: 11,
+                          height: 11,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.6,
+                            color: AppColors.primary,
                           ),
                         ),
-                      ),
-                      if (isSelected)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                        const SizedBox(width: 6),
+                        Text(
+                          s.playerAudioScanningDubbing,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w500,
                           ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            s.isIndonesian ? 'AKTIF' : 'ACTIVE',
-                            style: const TextStyle(
+                        ),
+                      ],
+                    )
+                  else
+                    TvFocusable(
+                      onTap: () => _discoverAudioDubbing(forceRescan: true),
+                      borderRadius: BorderRadius.circular(6),
+                      scaleOnFocus: 1.0,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.refresh_rounded,
+                              size: 13,
                               color: AppColors.primary,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
                             ),
-                          ),
+                            const SizedBox(width: 4),
+                            Text(
+                              s.playerAudioRescanDubbing,
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                    ],
+                      ),
+                    ),
+              ],
+            ),
+          ),
+
+          // Embedded / Instant Audio Tracks on Current Stream
+          ...embeddedOptions.map(
+            (option) => _buildAudioOptionRow(s, option),
+          ),
+
+          // Discovered Dubbed Audio Sources from Other Links / Servers
+          if (alternateDubs.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.white12, width: 0.8),
+                ),
+              ),
+              child: Text(
+                s.playerAudioDubbingSourcesSection,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+            ...alternateDubs.map(
+              (option) => _buildAudioOptionRow(s, option),
+            ),
+          ],
+
+          // Subtle status when only original audio is available
+          if (!hasMultipleAudio &&
+              !_isScanningDubbing &&
+              (_hasScannedDubbing || isOffline || !hasAnyAudioOptions))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Text(
+                s.playerAudioOnlyOriginal,
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 11.5,
+                  height: 1.4,
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildAudioOptionRow(AppStrings s, DiscoveredAudioOption option) {
+    final isSelected = _isAudioOptionActive(option);
+    final label = option.localizedLabel(s);
+    final subtitle = option.localizedSubtitle(s);
+    final isSwitchingThis =
+        _isSwitchingAudioStream &&
+        option.sourceType == AudioTrackSourceType.dubbedProviderStream;
+
+    return TvFocusable(
+      onTap: isSwitchingThis ? null : () => _selectAudioOption(option),
+      borderRadius: BorderRadius.circular(8),
+      scaleOnFocus: 1.0,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: Colors.white12, width: 0.8),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isSelected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 18,
+              color: isSelected ? AppColors.primary : AppColors.textMuted,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: isSelected ? AppColors.primary : Colors.white,
+                      fontSize: 13,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (subtitle != null && subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (isSelected)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  s.playerAudioActiveLabel,
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            );
-          }),
-        ],
-      ],
+          ],
+        ),
+      ),
     );
   }
 
