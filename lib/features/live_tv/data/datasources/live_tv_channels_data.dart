@@ -27,11 +27,10 @@ class LiveTvChannelsData {
       id: 'id_tvri_nasional',
       name: 'TVRI Nasional',
       category: 'Indonesia',
-      streamUrl:
-          'https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8',
+      streamUrl: 'https://dsgtq5sngxkde.cloudfront.net/tvri/512.m3u8',
       fallbackStreamUrls: [
-        'https://dsgtq5sngxkde.cloudfront.net/tvri/index.m3u8',
-        'https://vidio123.mikrofast.web.id/vidio/6441/index.mpd',
+        'https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8',
+        'https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8',
       ],
       logoUrl:
           'https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/indonesia/tvri-id.png',
@@ -71,9 +70,10 @@ class LiveTvChannelsData {
       id: 'id_indosiar',
       name: 'Indosiar HD',
       category: 'Indonesia',
-      streamUrl: 'https://vidio123.mikrofast.web.id/vidio/205/index.mpd',
+      streamUrl: 'https://astatv.karaa.web.id/api/s/1053.m3u8',
       fallbackStreamUrls: [
         'http://013tv.com:8080/F33848/cbd9779b/162138',
+        'https://dsgtq5sngxkde.cloudfront.net/indosiar/index.m3u8',
       ],
       logoUrl:
           'https://thumbor.prod.vidiocdn.com/0plBZ7Gso7gNBJxid9ksA8HMGxc=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/205/54ab19.png',
@@ -120,10 +120,9 @@ class LiveTvChannelsData {
       id: 'id_moji',
       name: 'Moji HD',
       category: 'Indonesia',
-      streamUrl: 'https://dsgtq5sngxkde.cloudfront.net/moji/index.m3u8',
+      streamUrl: 'https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8',
       fallbackStreamUrls: [
-        'https://vidio123.mikrofast.web.id/vidio/206/index.mpd',
-        'https://op-flashcon-digdayahd-1.dens.tv/h/h207/01.m3u8',
+        'https://dsgtq5sngxkde.cloudfront.net/moji/index.m3u8',
       ],
       logoUrl:
           'https://thumbor.prod.vidiocdn.com/g7gTjD2Il1GI4DJULOZ1cv6NSj4=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/206/1823dc.png',
@@ -357,6 +356,9 @@ class LiveTvChannelsData {
       category: 'Indonesia',
       streamUrl:
           'https://ott-balancer.tvri.go.id/live/eds/TVRIWorld/hls/TVRIWorld.m3u8',
+      fallbackStreamUrls: [
+        'https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8',
+      ],
       logoUrl:
           'https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/indonesia/tvri-world-id.png',
       quality: '1080p',
@@ -445,9 +447,11 @@ class LiveTvChannelsData {
       id: 'ch_bein_sports_1',
       name: 'beIN Sports 1 HD',
       category: 'Olahraga',
-      streamUrl: 'https://dsgtq5sngxkde.cloudfront.net/bein1/index.m3u8',
+      streamUrl: 'https://astatv.karaa.web.id/api/s/92.m3u8',
       fallbackStreamUrls: [
+        'https://d9ssxzmclhfo4.cloudfront.net/bein_sports.m3u8',
         'https://bein-xtra-bein.amagi.tv/playlist.m3u8',
+        'https://tvsen6.aynaott.com/beinsports/index.m3u8',
       ],
       logoUrl:
           'https://images.pluto.tv/channels/5d8d164d92e97a5e107638d2/colorLogoPNG.png',
@@ -460,8 +464,10 @@ class LiveTvChannelsData {
       id: 'ch_bein_sports_2',
       name: 'beIN Sports 2 HD',
       category: 'Olahraga',
-      streamUrl: 'https://dsgtq5sngxkde.cloudfront.net/bein2/index.m3u8',
+      streamUrl: 'https://astatv.karaa.web.id/api/s/5399.m3u8',
       fallbackStreamUrls: [
+        'https://tvsen6.aynaott.com/beinsports/index.m3u8',
+        'https://d9ssxzmclhfo4.cloudfront.net/bein_sports.m3u8',
         'https://bein-xtra-bein.amagi.tv/playlist.m3u8',
       ],
       logoUrl:
@@ -475,9 +481,11 @@ class LiveTvChannelsData {
       id: 'ch_bein_sports_3',
       name: 'beIN Sports 3 HD',
       category: 'Olahraga',
-      streamUrl: 'https://dsgtq5sngxkde.cloudfront.net/bein3/index.m3u8',
+      streamUrl: 'https://tvsen6.aynaott.com/beinsports/index.m3u8',
       fallbackStreamUrls: [
-        'https://bein-xtra-bein.amagi.tv/playlist.m3u8',
+        'https://astatv.karaa.web.id/api/s/5428.m3u8',
+        'https://d9ssxzmclhfo4.cloudfront.net/bein_sports.m3u8',
+        'https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8',
       ],
       logoUrl:
           'https://images.pluto.tv/channels/5d8d164d92e97a5e107638d2/colorLogoPNG.png',
@@ -492,6 +500,7 @@ class LiveTvChannelsData {
       category: 'Olahraga',
       streamUrl: 'https://bein-xtra-bein.amagi.tv/playlist.m3u8',
       fallbackStreamUrls: [
+        'https://d9ssxzmclhfo4.cloudfront.net/bein_sports.m3u8',
         'https://bein-xtra-bein.amagi.tv/playlistR720P.m3u8',
         'https://dc1644a9jazgj.cloudfront.net/beIN_Sports_Xtra_Espanol.m3u8',
       ],
@@ -504,14 +513,17 @@ class LiveTvChannelsData {
     ),
     LiveTvChannel(
       id: 'ch_soccer_channel',
-      name: 'Soccer Channel HD',
+      name: 'Soccer Channel',
       category: 'Olahraga',
       streamUrl: 'https://dsgtq5sngxkde.cloudfront.net/soccer/index.m3u8',
+      fallbackStreamUrls: [
+        'https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8',
+      ],
       logoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/23.png',
-      quality: '1080p',
-      country: 'Indonesia / Global',
+      quality: 'SD',
+      country: 'Indonesia',
       description:
-          'Saluran khusus sepak bola 24 jam menayangkan pertandingan Timnas, AFC, kualifikasi Piala Dunia, dan liga internasional.',
+          'Saluran khusus sepak bola resmi MNC / Vision+ 24 jam menayangkan pertandingan Timnas, AFC, kualifikasi Piala Dunia, dan liga internasional.',
     ),
     LiveTvChannel(
       id: 'ch_fifa_plus',
@@ -545,6 +557,10 @@ class LiveTvChannelsData {
       category: 'Olahraga',
       streamUrl:
           'https://ott-balancer.tvri.go.id/live/eds/SportHD/hls/SportHD.m3u8',
+      fallbackStreamUrls: [
+        'https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8',
+        'https://dsgtq5sngxkde.cloudfront.net/tvri/512.m3u8',
+      ],
       logoUrl:
           'https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/indonesia/tvri-sport-id.png',
       quality: '1080p',

@@ -499,8 +499,11 @@ void main() {
         await tester.tap(find.byKey(const Key('yt_open_search_btn')));
         await tester.pump();
 
-        // Tap language pill to open 85+ world languages selector sheet and search for Japanese (ja-JP)
-        await tester.tap(find.byKey(const Key('yt_voice_lang_pill')));
+        // Voice Language filter chip is intentionally removed for a cleaner search UI
+        expect(find.byKey(const Key('yt_voice_lang_pill')), findsNothing);
+
+        // Long-press microphone button still opens the 85+ world languages picker
+        await tester.longPress(find.byKey(const Key('yt_voice_search_top_btn')));
         await tester.pumpAndSettle();
 
         expect(

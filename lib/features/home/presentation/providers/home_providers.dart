@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/constants/content_preference.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../backup/presentation/providers/backup_providers.dart';
 import '../../../history/data/models/watch_history_item.dart';
 import '../../../history/data/repositories/watch_history_repository.dart';
 import '../../../settings/data/settings_service.dart';
@@ -36,7 +37,9 @@ final movieRepositoryProvider = Provider<MovieRepository>((ref) {
 // ── Content Preference Provider ──
 
 class ContentPreferenceNotifier extends StateNotifier<ContentPreference> {
-  ContentPreferenceNotifier([ContentPreference? initial])
+  final Ref? _ref;
+
+  ContentPreferenceNotifier([ContentPreference? initial, this._ref])
     : super(initial ?? _safeLoadInitial());
 
   static ContentPreference _safeLoadInitial() {
@@ -47,17 +50,28 @@ class ContentPreferenceNotifier extends StateNotifier<ContentPreference> {
     }
   }
 
+  /// Reloads the active preference from local Hive storage (e.g. after cloud/file restore).
+  void refreshFromStorage() {
+    final stored = _safeLoadInitial();
+    if (state != stored) {
+      state = stored;
+    }
+  }
+
   Future<void> setPreference(ContentPreference pref) async {
     state = pref;
     try {
       await SettingsService.setContentPreference(pref.code);
+    } catch (_) {}
+    try {
+      _ref?.read(googleSyncProvider.notifier).scheduleAutoSync();
     } catch (_) {}
   }
 }
 
 final contentPreferenceProvider =
     StateNotifierProvider<ContentPreferenceNotifier, ContentPreference>((ref) {
-      return ContentPreferenceNotifier();
+      return ContentPreferenceNotifier(null, ref);
     });
 
 // ── Data Providers (Reactively filter by user content preference) ──

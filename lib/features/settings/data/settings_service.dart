@@ -14,8 +14,61 @@ class SettingsService {
   static const String keyWifiOnlySeeding = 'wifi_only_seeding';
   static const String keyAutoStopSeeding = 'auto_stop_seeding';
   static const String keyContentPreference = 'content_preference';
+  static const String keyLastCloudSyncedAt = 'last_cloud_synced_at_ms';
+  static const String keyLocalPreferencesUpdatedAt =
+      'local_preferences_updated_at_ms';
 
   static Box get _box => Hive.box(AppConstants.settingsBox);
+
+  /// Records when local user preferences were last explicitly modified on this device.
+  static Future<void> markLocalPreferencesUpdated([DateTime? timestamp]) async {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return;
+      final ms = (timestamp ?? DateTime.now()).millisecondsSinceEpoch;
+      await _box.put(keyLocalPreferencesUpdatedAt, ms);
+    } catch (_) {}
+  }
+
+  /// Returns the timestamp when local user preferences were last modified, or `null`.
+  static DateTime? getLocalPreferencesUpdatedAt() {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return null;
+      final raw = _box.get(keyLocalPreferencesUpdatedAt);
+      if (raw is int && raw > 0) {
+        return DateTime.fromMillisecondsSinceEpoch(raw);
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists the last successful Google Cloud Sync timestamp across app restarts
+  /// so cold launches never mistake an old cloud snapshot for a newer remote update.
+  static Future<void> setLastCloudSyncedAt(DateTime? timestamp) async {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return;
+      if (timestamp == null) {
+        await _box.delete(keyLastCloudSyncedAt);
+      } else {
+        await _box.put(keyLastCloudSyncedAt, timestamp.millisecondsSinceEpoch);
+      }
+    } catch (_) {}
+  }
+
+  /// Loads the persisted last successful Google Cloud Sync timestamp, if any.
+  static DateTime? getLastCloudSyncedAt() {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return null;
+      final raw = _box.get(keyLastCloudSyncedAt);
+      if (raw is int && raw > 0) {
+        return DateTime.fromMillisecondsSinceEpoch(raw);
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// App interface language: 'id' (Bahasa Indonesia) or 'en' (English).
   /// Defaults to 'id'.
@@ -30,16 +83,23 @@ class SettingsService {
 
   static Future<void> setAppLanguage(String lang) async {
     await _box.put(keyAppLanguage, lang);
+    await markLocalPreferencesUpdated();
   }
 
   /// Content preference: 'all', 'indonesia', 'anime', 'hollywood', 'korea', 'japan', 'bollywood'.
   /// Defaults to 'all'.
   static String getContentPreference() {
-    return _box.get(keyContentPreference, defaultValue: 'all') as String;
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return 'all';
+      return _box.get(keyContentPreference, defaultValue: 'all') as String;
+    } catch (_) {
+      return 'all';
+    }
   }
 
   static Future<void> setContentPreference(String preference) async {
     await _box.put(keyContentPreference, preference);
+    await markLocalPreferencesUpdated();
   }
 
   /// Default subtitle language: 'id' (Indonesia), 'en' (English), 'off' (Matikan).
@@ -50,6 +110,7 @@ class SettingsService {
 
   static Future<void> setDefaultSubtitleLang(String lang) async {
     await _box.put(keyDefaultSubtitleLang, lang);
+    await markLocalPreferencesUpdated();
   }
 
   /// Whether to automatically translate English or available subtitles to Indonesian
@@ -61,6 +122,7 @@ class SettingsService {
 
   static Future<void> setAutoTranslate(bool enabled) async {
     await _box.put(keyAutoTranslate, enabled);
+    await markLocalPreferencesUpdated();
   }
 
   /// Default streaming quality: 'Auto', '1080p', '720p', '480p'.
@@ -71,6 +133,7 @@ class SettingsService {
 
   static Future<void> setDefaultQuality(String quality) async {
     await _box.put(keyDefaultQuality, quality);
+    await markLocalPreferencesUpdated();
   }
 
   /// Subtitle font size label: 'Kecil' (16), 'Sedang' (20), 'Besar' (24).
@@ -332,6 +395,10 @@ class SettingsService {
   /// Imports portable user preferences from a synchronized device.
   static Future<void> importPreferences(Map<String, dynamic> prefs) async {
     for (final entry in prefs.entries) {
+      if (entry.key == keyLastCloudSyncedAt ||
+          entry.key == keyLocalPreferencesUpdatedAt) {
+        continue;
+      }
       if (entry.value != null) {
         await _box.put(entry.key, entry.value);
       }

@@ -8,8 +8,21 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../profile/presentation/providers/profile_provider.dart';
+import '../../settings/data/settings_service.dart';
 import '../domain/models/cineva_backup_payload.dart';
 import 'backup_restore_service.dart';
+
+/// Direction decided when comparing remote cloud backup metadata against local device state.
+enum CloudSyncDirection {
+  /// No action needed; local state is already up to date with the remote snapshot.
+  none,
+
+  /// Remote backup is genuinely newer than both the last sync and any local edits.
+  pullFromCloud,
+
+  /// Local preferences were modified more recently than the remote cloud snapshot.
+  pushToCloud,
+}
 
 /// State of Google Cloud Sync.
 class GoogleSyncState {
@@ -75,17 +88,60 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
     _initAuthState();
   }
 
+  /// Pure conflict-resolution helper that prevents stale cloud snapshots from
+  /// ever overwriting newer local preference changes on cold app launch.
+  static CloudSyncDirection resolveSyncDirection({
+    required DateTime? remoteExportedAt,
+    required DateTime? lastCloudSyncedAt,
+    required DateTime? localPreferencesUpdatedAt,
+    Duration clockSkewTolerance = const Duration(seconds: 3),
+  }) {
+    if (remoteExportedAt == null) {
+      return localPreferencesUpdatedAt != null
+          ? CloudSyncDirection.pushToCloud
+          : CloudSyncDirection.none;
+    }
+
+    // If the user modified local preferences AFTER the remote cloud snapshot
+    // (e.g. switched Content Preference to All (Global) and closed the app
+    // before the debounce synced, or while offline), push local -> cloud
+    // instead of letting the stale cloud snapshot revert the user's choice.
+    if (localPreferencesUpdatedAt != null &&
+        localPreferencesUpdatedAt.isAfter(
+          remoteExportedAt.add(clockSkewTolerance),
+        )) {
+      return CloudSyncDirection.pushToCloud;
+    }
+
+    // Determine the newest known local watermark across persisted syncs and local edits.
+    DateTime? localWatermark = lastCloudSyncedAt;
+    if (localPreferencesUpdatedAt != null &&
+        (localWatermark == null ||
+            localPreferencesUpdatedAt.isAfter(localWatermark))) {
+      localWatermark = localPreferencesUpdatedAt;
+    }
+
+    if (localWatermark == null ||
+        remoteExportedAt.isAfter(localWatermark.add(clockSkewTolerance))) {
+      return CloudSyncDirection.pullFromCloud;
+    }
+
+    return CloudSyncDirection.none;
+  }
+
   void _initAuthState() {
     if (!state.isSupported) return;
 
     try {
       final currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser != null) {
+        final persistedLastSync = SettingsService.getLastCloudSyncedAt();
         state = state.copyWith(
           isSignedIn: true,
           email: currentUser.email,
           displayName: currentUser.displayName,
           photoUrl: currentUser.photoURL,
+          lastSyncedAt: persistedLastSync,
         );
         _startCloudListener(currentUser.uid);
       }
@@ -94,7 +150,8 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
     }
   }
 
-  /// Listens to remote cloud updates in realtime and auto-pulls newer data.
+  /// Listens to remote cloud updates in realtime and auto-pulls newer data
+  /// (or pushes newer local preference edits instead of overwriting them).
   void _startCloudListener(String uid) {
     _cloudListenerSub?.cancel();
     if (!state.isSupported) return;
@@ -103,23 +160,36 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
       final cloudRef =
           FirebaseDatabase.instance.ref('users/$uid/backup/exportedAt');
       _cloudListenerSub = cloudRef.onValue.listen((event) async {
+        if (_isSyncing) return;
         final val = event.snapshot.value;
-        if (val != null) {
-          DateTime? remoteTime;
-          if (val is String) {
-            remoteTime = DateTime.tryParse(val);
-          } else if (val is int) {
-            remoteTime = DateTime.fromMillisecondsSinceEpoch(val);
-          }
-          if (remoteTime != null) {
-            final localLast = state.lastSyncedAt;
-            if (localLast == null ||
-                remoteTime.isAfter(localLast.add(const Duration(seconds: 3)))) {
-              debugPrint(
-                  '[GoogleSyncService] Remote update detected ($remoteTime > $localLast). Auto-pulling cloud data...');
-              await syncFromCloud(_ref, true);
-            }
-          }
+        DateTime? remoteTime;
+        if (val is String) {
+          remoteTime = DateTime.tryParse(val);
+        } else if (val is int) {
+          remoteTime = DateTime.fromMillisecondsSinceEpoch(val);
+        }
+
+        final persistedLastSync =
+            state.lastSyncedAt ?? SettingsService.getLastCloudSyncedAt();
+        final localPrefsUpdatedAt =
+            SettingsService.getLocalPreferencesUpdatedAt();
+
+        final direction = resolveSyncDirection(
+          remoteExportedAt: remoteTime,
+          lastCloudSyncedAt: persistedLastSync,
+          localPreferencesUpdatedAt: localPrefsUpdatedAt,
+        );
+
+        if (direction == CloudSyncDirection.pullFromCloud) {
+          debugPrint(
+            '[GoogleSyncService] Remote update detected ($remoteTime > $persistedLastSync). Auto-pulling cloud data...',
+          );
+          await syncFromCloud(_ref, true);
+        } else if (direction == CloudSyncDirection.pushToCloud) {
+          debugPrint(
+            '[GoogleSyncService] Local preferences ($localPrefsUpdatedAt) are newer than cloud ($remoteTime). Auto-pushing local state...',
+          );
+          await syncToCloud(_ref, true);
         }
       }, onError: (e) {
         debugPrint('[GoogleSyncService] Cloud listener error: $e');
@@ -274,6 +344,7 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
           }
         }
 
+        await SettingsService.setLastCloudSyncedAt(payload.exportedAt);
         state = state.copyWith(
           isLoading: false,
           lastSyncedAt: payload.exportedAt,
@@ -325,7 +396,8 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
       final rtdb = FirebaseDatabase.instance.ref('users/${user.uid}/backup');
       await rtdb.set(payload.toJson());
 
-      final now = DateTime.now();
+      final now = payload.exportedAt;
+      await SettingsService.setLastCloudSyncedAt(now);
       state = state.copyWith(
         isLoading: false,
         lastSyncedAt: now,
@@ -372,6 +444,7 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
         final rawMap = (snapshot.value as Map).cast<String, dynamic>();
         final payload = CinevaBackupPayload.fromJson(rawMap);
         await BackupRestoreService.applyPayload(effectiveRef, payload);
+        await SettingsService.setLastCloudSyncedAt(payload.exportedAt);
         state = state.copyWith(
           isLoading: false,
           lastSyncedAt: payload.exportedAt,
@@ -415,6 +488,7 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
       debugPrint('[GoogleSyncService] Sign out error: $e');
     }
 
+    await SettingsService.setLastCloudSyncedAt(null);
     state = state.copyWith(
       isSignedIn: false,
       email: null,

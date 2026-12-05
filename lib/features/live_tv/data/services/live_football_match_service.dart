@@ -102,6 +102,11 @@ class LiveFootballMatchService {
 
   static const List<String> _scoreboardUrls = [
     'https://site.api.espn.com/apis/site/v2/sports/soccer/idn.1/scoreboard',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/aff.championship/scoreboard',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.afc/scoreboard',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/afc.champions/scoreboard',
+    'https://site.api.espn.com/apis/site/v2/sports/soccer/afc.cup/scoreboard',
     'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard',
     'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard',
     'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/scoreboard',
@@ -109,7 +114,6 @@ class LiveFootballMatchService {
     'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard',
     'https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard',
     'https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard',
-    'https://site.api.espn.com/apis/site/v2/sports/soccer/afc.champions/scoreboard',
     'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard',
   ];
 

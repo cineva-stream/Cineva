@@ -19,6 +19,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/platform/device_form_factor.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../data/datasources/live_tv_channels_data.dart';
+import '../../data/services/live_tv_stream_helper.dart';
 import '../../domain/entities/live_tv_channel.dart';
 import '../providers/live_tv_providers.dart';
 
@@ -50,9 +51,11 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
   int _currentSourceIndex = 0;
   int _playSessionToken = 0;
   bool _hasConfirmedVideoPlayback = false;
+  bool _hasAppliedMaxVideoTrack = false;
   HttpServer? _dashBridgeServer;
   String? _activeDashMpdUrl;
   Map<String, String> _activeDashHeaders = const {};
+  Map<String, String> _activeHlsRelayHeaders = const {};
   String? _cachedMpdUrl;
   String? _cachedMpdBody;
   DateTime? _cachedMpdAt;
@@ -191,22 +194,27 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
       }
     });
 
+    _player?.stream.tracks.listen((tracks) {
+      if (!mounted || _hasAppliedMaxVideoTrack || tracks.video.isEmpty) return;
+      final bestTrack = LiveTvStreamHelper.selectHighestQualityVideoTrack(
+        tracks.video,
+      );
+      if (bestTrack != null && _player?.state.track.video.id != bestTrack.id) {
+        _hasAppliedMaxVideoTrack = true;
+        debugPrint(
+          '[LiveTvPlayer] Auto-selecting highest HD video track: ${bestTrack.id} (${bestTrack.w}x${bestTrack.h})',
+        );
+        _player?.setVideoTrack(bestTrack);
+      }
+    });
+
     _player?.stream.error.listen((error) {
       debugPrint('[LiveTvPlayer] mpv stream warning/event: $error');
-      // Transient non-fatal decoder and networking warnings (e.g. dropped audio frames,
-      // temporary TCP reconnects) must never interrupt or obscure an active broadcast.
+      // Transient non-fatal decoder and networking warnings must never interrupt
+      // an active broadcast, while fatal DNS/TLS/HTTP failures before playback
+      // starts trigger immediate failover to the next backup stream.
       if (mounted && error.isNotEmpty && !_hasConfirmedVideoPlayback) {
-        final isTransient =
-            error.contains('Error decoding audio') ||
-            error.contains('ffurl_read') ||
-            error.contains('tcp:') ||
-            error.contains('tls:') ||
-            error.contains('hls:') ||
-            error.contains('non-existing') ||
-            error.contains('header missing') ||
-            error.contains('decode_slice_header') ||
-            error.contains('Could not set AVOption');
-        if (!isTransient) {
+        if (LiveTvStreamHelper.isFatalPrePlaybackError(error)) {
           if (_tryNextFallbackSource(reason: error)) {
             return;
           }
@@ -271,14 +279,35 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
     if (lower.contains('tvri.go.id')) {
       return {
         'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-        'Referer': 'https://www.tvri.go.id/',
+            'TVRIKLIK/7.0 (Linux;Android 15.0.0;) ExoPlayerLib/2.19.1',
+        'Referer': 'https://klik.tvri.go.id/',
       };
     }
     return {
       'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     };
+  }
+
+  Future<int> _ensureLoopbackBridgeServer() async {
+    if (_dashBridgeServer == null) {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      _dashBridgeServer = server;
+      server.listen(_handleDashBridgeRequest, onError: (_) {});
+    }
+    return _dashBridgeServer!.port;
+  }
+
+  /// Starts or updates the local loopback TLS-safe HLS relay for broadcast hosts
+  /// whose SSL certificate chain fails FFmpeg/libmpv's strict verification
+  /// (e.g. `ott-balancer.tvri.go.id`). Also reorders master variants HD-first.
+  Future<String> _startOrUpdateHlsRelay(
+    String targetUrl,
+    Map<String, String> headers,
+  ) async {
+    _activeHlsRelayHeaders = headers;
+    final port = await _ensureLoopbackBridgeServer();
+    return LiveTvStreamHelper.buildRelayUrl(port, targetUrl);
   }
 
   /// Starts or updates the local loopback DASH-to-HLS fMP4 bridge server.
@@ -298,12 +327,14 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
     _cachedMpdBody = null;
     _cachedMpdAt = null;
 
-    if (_dashBridgeServer == null) {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      _dashBridgeServer = server;
-      server.listen(_handleDashBridgeRequest, onError: (_) {});
+    // Fast pre-flight reachability check so dead MPD domains fail over in < 2s
+    // instead of hanging until the watchdog timeout expires.
+    final preflight = await _fetchFreshMpdXml();
+    if (preflight == null || preflight.isEmpty) {
+      throw const HttpException('DASH MPD source unreachable');
     }
-    final port = _dashBridgeServer!.port;
+
+    final port = await _ensureLoopbackBridgeServer();
     return 'http://127.0.0.1:$port/master.m3u8';
   }
 
@@ -346,9 +377,92 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
     return _cachedMpdBody;
   }
 
+  Future<void> _handleHlsRelayRequest(HttpRequest request) async {
+    final rawTarget = request.uri.queryParameters['url']?.trim() ?? '';
+    final targetUri = Uri.tryParse(rawTarget);
+    final port = _dashBridgeServer?.port ?? 0;
+    if (targetUri == null ||
+        !targetUri.hasScheme ||
+        port <= 0 ||
+        !LiveTvStreamHelper.isAllowedTlsRelayHost(targetUri.host)) {
+      request.response.statusCode = HttpStatus.badRequest;
+      await request.response.close();
+      return;
+    }
+
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 6)
+      ..badCertificateCallback = (cert, host, certPort) =>
+          LiveTvStreamHelper.isAllowedTlsRelayHost(host);
+
+    try {
+      final upstreamReq = await client
+          .getUrl(targetUri)
+          .timeout(const Duration(seconds: 6));
+      _activeHlsRelayHeaders.forEach((k, v) {
+        upstreamReq.headers.set(k, v);
+      });
+      final upstreamResp = await upstreamReq
+          .close()
+          .timeout(const Duration(seconds: 8));
+
+      final contentType =
+          upstreamResp.headers.contentType?.mimeType.toLowerCase() ?? '';
+      final isPlaylist =
+          targetUri.path.toLowerCase().endsWith('.m3u8') ||
+          contentType.contains('mpegurl');
+
+      if (upstreamResp.statusCode != HttpStatus.ok) {
+        request.response.statusCode = upstreamResp.statusCode;
+        await upstreamResp.drain<void>();
+        await request.response.close();
+        return;
+      }
+
+      if (isPlaylist) {
+        final body = await upstreamResp.transform(utf8.decoder).join();
+        final rewritten = LiveTvStreamHelper.rewriteHlsPlaylistForRelay(
+          playlistContent: body,
+          sourcePlaylistUrl: rawTarget,
+          relayPort: port,
+        );
+        request.response.statusCode = HttpStatus.ok;
+        request.response.headers.contentType = ContentType(
+          'application',
+          'vnd.apple.mpegurl',
+          charset: 'utf-8',
+        );
+        request.response.write(rewritten);
+        await request.response.close();
+      } else {
+        request.response.statusCode = HttpStatus.ok;
+        if (upstreamResp.headers.contentType != null) {
+          request.response.headers.contentType =
+              upstreamResp.headers.contentType;
+        }
+        if (upstreamResp.contentLength > 0) {
+          request.response.contentLength = upstreamResp.contentLength;
+        }
+        await upstreamResp.pipe(request.response);
+      }
+    } catch (e) {
+      debugPrint('[LiveTvPlayer] HLS relay error ($rawTarget): $e');
+      try {
+        request.response.statusCode = HttpStatus.badGateway;
+        await request.response.close();
+      } catch (_) {}
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   Future<void> _handleDashBridgeRequest(HttpRequest request) async {
     try {
       final path = request.uri.path;
+      if (path == '/hls') {
+        await _handleHlsRelayRequest(request);
+        return;
+      }
       final port = _dashBridgeServer?.port ?? 0;
       if (path.endsWith('/master.m3u8')) {
         final master = [
@@ -492,13 +606,12 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
     if (_isTesting) return rawUrl;
     final lower = rawUrl.toLowerCase();
 
+    if (LiveTvStreamHelper.needsTlsRelay(rawUrl)) {
+      return _startOrUpdateHlsRelay(rawUrl, headers);
+    }
+
     if (lower.endsWith('.mpd') || lower.contains('vidio123.mikrofast.web.id/vidio/')) {
-      try {
-        return await _startOrUpdateDashHlsBridge(rawUrl, headers);
-      } catch (e) {
-        debugPrint('[LiveTvPlayer] DASH bridge startup error: $e');
-        return rawUrl;
-      }
+      return _startOrUpdateDashHlsBridge(rawUrl, headers);
     }
 
     final isWurlOrXumoMaster =
@@ -602,6 +715,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
       }
       await platform.setProperty('referrer', ref);
       await platform.setProperty('demuxer-lavf-o', 'allowed_extensions=ALL');
+      await platform.setProperty('hls-bitrate', 'max');
       await platform.setProperty('sid', 'no');
     } catch (e) {
       debugPrint('[LiveTvPlayer] setProperty note: $e');
@@ -622,6 +736,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
       _currentChannel = channel;
       _currentSourceIndex = safeIndex;
       _hasConfirmedVideoPlayback = false;
+      _hasAppliedMaxVideoTrack = false;
       _isLoading = true;
       _isPlaying = true;
       _hasError = false;
@@ -636,14 +751,14 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
     _startHideTimer();
 
     if (_player != null) {
-      // Watchdog: if video frames haven't arrived within 10 seconds and fallback
-      // URLs exist, automatically try the next source.
+      // Watchdog: if video frames haven't arrived within 6 seconds and fallback
+      // URLs exist, automatically try the next source without long stalls.
       if (safeIndex + 1 < urls.length) {
-        _fallbackWatchdogTimer = Timer(const Duration(seconds: 10), () {
+        _fallbackWatchdogTimer = Timer(const Duration(seconds: 6), () {
           if (mounted &&
               sessionToken == _playSessionToken &&
               !_hasConfirmedVideoPlayback) {
-            _tryNextFallbackSource(reason: 'watchdog 10s timeout');
+            _tryNextFallbackSource(reason: 'watchdog 6s timeout');
           }
         });
       }

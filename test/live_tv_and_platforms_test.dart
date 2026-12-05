@@ -117,7 +117,7 @@ void main() {
       }
 
       final indosiar = channels.firstWhere((c) => c.id == 'id_indosiar');
-      expect(indosiar.streamUrl, 'https://vidio123.mikrofast.web.id/vidio/205/index.mpd');
+      expect(indosiar.streamUrl, 'https://astatv.karaa.web.id/api/s/1053.m3u8');
     });
   });
 
@@ -511,6 +511,59 @@ void main() {
       expect(find.text('Cari'), findsNothing);
       expect(find.text('Riwayat'), findsNothing);
     });
+
+    testWidgets(
+      'Nested Scaffold inside MainShell leaves zero black gap above Android keyboard',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 892);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        const bodyKey = Key('nested_search_body');
+        final router = GoRouter(
+          initialLocation: '/search',
+          routes: [
+            GoRoute(
+              path: '/search',
+              builder: (context, state) => MainShell(
+                child: const Scaffold(
+                  body: SizedBox.expand(key: bodyKey),
+                ),
+              ),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(412, 892),
+                devicePixelRatio: 1.0,
+                padding: EdgeInsets.only(top: 32, bottom: 0),
+                viewPadding: EdgeInsets.only(top: 32, bottom: 48),
+                viewInsets: EdgeInsets.only(bottom: 300),
+              ),
+              child: MaterialApp.router(
+                routerConfig: router,
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        // Screen height 892 - keyboard height 300 = 592.
+        // Without subtracting MainShell's docked bottom bar height from
+        // `viewInsets.bottom`, the nested Scaffold body would stop at 483
+        // (leaving a ~109px black gap directly above the keyboard).
+        final bodyRect = tester.getRect(find.byKey(bodyKey));
+        expect(bodyRect.bottom, closeTo(592.0, 0.5));
+      },
+    );
   });
 
   group('Watch History TV Series & Deduplication Tests', () {

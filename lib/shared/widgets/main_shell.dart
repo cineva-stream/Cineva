@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -126,6 +128,16 @@ class MainShell extends ConsumerWidget {
         isWatchlist || (isLiveTv && (isLiveTvPlaying || isLiveTvFullscreen));
     final bool showMobileBottomNav = !isWideScreen && !shouldHideBottomNav;
 
+    const double bottomNavTopPad = 4.0;
+    const double bottomNavTopBorder = 1.0;
+    final double bottomNavBottomPad = bottomPadding > 0 ? bottomPadding : 4.0;
+    final double bottomNavBarInnerHeight = isCompact ? 54.0 : 56.0;
+    final double mobileBottomNavTotalHeight =
+        bottomNavBarInnerHeight +
+        bottomNavTopPad +
+        bottomNavBottomPad +
+        bottomNavTopBorder;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -195,27 +207,54 @@ class MainShell extends ConsumerWidget {
                   ),
                 ],
               )
-            : child,
+            : (showMobileBottomNav
+                  ? Builder(
+                      builder: (bodyContext) {
+                        // MainShell's Scaffold has `resizeToAvoidBottomInset: false`
+                        // and `extendBody: false`, so its body already stops above
+                        // the docked bottomNavigationBar. Subtract the bottom nav
+                        // height from `viewInsets.bottom` so nested Scaffolds
+                        // (e.g. SearchScreen, LiveTvScreen) never double-subtract
+                        // the bottom bar height and leave a black gap above the IME.
+                        final bodyMq = MediaQuery.of(bodyContext);
+                        final adjustedBottomInset = math.max(
+                          0.0,
+                          bodyMq.viewInsets.bottom - mobileBottomNavTotalHeight,
+                        );
+                        if (adjustedBottomInset == bodyMq.viewInsets.bottom) {
+                          return child;
+                        }
+                        return MediaQuery(
+                          data: bodyMq.copyWith(
+                            viewInsets: bodyMq.viewInsets.copyWith(
+                              bottom: adjustedBottomInset,
+                            ),
+                          ),
+                          child: child,
+                        );
+                      },
+                    )
+                  : child),
         bottomNavigationBar: !showMobileBottomNav
             ? null
             : ColoredBox(
                 color: AppColors.chromeRail,
                 child: Container(
                   padding: EdgeInsets.only(
-                    top: 4,
-                    bottom: bottomPadding > 0 ? bottomPadding : 4,
+                    top: bottomNavTopPad,
+                    bottom: bottomNavBottomPad,
                   ),
                   decoration: const BoxDecoration(
                     color: AppColors.chromeRail,
                     border: Border(
                       top: BorderSide(
                         color: AppColors.hairline,
-                        width: 1.0,
+                        width: bottomNavTopBorder,
                       ),
                     ),
                   ),
                   child: SizedBox(
-                    height: isCompact ? 54 : 56,
+                    height: bottomNavBarInnerHeight,
                     child: Row(
                       children: [
                         _NavTab(

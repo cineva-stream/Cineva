@@ -664,11 +664,6 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
     final draft = ref.watch(youtubeSearchDraftProvider).trim();
     final history = ref.watch(youtubeSearchHistoryProvider);
     final suggestionsAsync = ref.watch(youtubeSearchSuggestionsProvider);
-    final selectedVoiceLangCode = ref.watch(youtubeVoiceLanguageProvider);
-    final selectedVoiceLang = YouTubeVoiceLanguageCatalog.findByCode(
-      selectedVoiceLangCode,
-    );
-    final appLang = ref.watch(appLanguageProvider).code;
 
     final filteredHistory = draft.isEmpty
         ? history
@@ -809,30 +804,28 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    GestureDetector(
-                      onLongPress: () =>
-                          _showVoiceLanguagePickerSheet(context, s),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: _isVoiceListening
-                              ? const Color(0xFFFF0033)
-                              : const Color(0xFF272727),
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          key: const Key('yt_voice_search_top_btn'),
-                          padding: EdgeInsets.zero,
-                          tooltip: s.ytVoiceSearchTitle,
-                          icon: Icon(
+                    Material(
+                      color: _isVoiceListening
+                          ? const Color(0xFFFF0033)
+                          : const Color(0xFF272727),
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: const Key('yt_voice_search_top_btn'),
+                        customBorder: const CircleBorder(),
+                        onTap: () => _triggerVoiceSearch(s),
+                        onLongPress: () =>
+                            _showVoiceLanguagePickerSheet(context, s),
+                        child: SizedBox(
+                          width: 38,
+                          height: 38,
+                          child: Icon(
                             _isVoiceListening
                                 ? Icons.mic_rounded
                                 : Icons.mic_none_rounded,
                             color: Colors.white,
                             size: 20,
                           ),
-                          onPressed: () => _triggerVoiceSearch(s),
                         ),
                       ),
                     ),
@@ -840,57 +833,18 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                 ),
               ),
 
-              // ── Compact World Voice Language Selector Bar (85+ Languages) ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                child: Row(
-                  children: [
-                    InkWell(
-                      key: const Key('yt_voice_lang_pill'),
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _showVoiceLanguagePickerSheet(context, s),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E1E),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: _isVoiceListening
-                                ? const Color(0xFFFF0033)
-                                : Colors.white12,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              selectedVoiceLang.flag,
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${s.ytVoiceLanguageLabel}: ${selectedVoiceLang.shortBadgeLabel(appLang: appLang)}',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white70,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: Colors.white54,
-                              size: 15,
-                            ),
-                          ],
-                        ),
+              // Show subtle listening status only while voice capture is active
+              if (_isVoiceListening)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.graphic_eq_rounded,
+                        color: Color(0xFFFF4D6D),
+                        size: 16,
                       ),
-                    ),
-                    if (_isVoiceListening) ...[
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           s.ytVoiceListeningPrompt,
@@ -898,15 +852,14 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.plusJakartaSans(
                             color: const Color(0xFFFF4D6D),
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
 
               // ── History & Autocomplete Suggestions List (`youtube_search.jpg`, Edge-to-Edge contentPadding) ──
               Expanded(

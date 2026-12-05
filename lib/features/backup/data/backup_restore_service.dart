@@ -7,7 +7,9 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_language_provider.dart';
 import '../../../features/history/data/repositories/watch_history_repository.dart';
+import '../../../features/home/presentation/providers/home_providers.dart';
 import '../../../features/profile/data/profile_service.dart';
 import '../../../features/profile/presentation/providers/profile_provider.dart';
 import '../../../features/search/presentation/providers/search_history_provider.dart';
@@ -217,9 +219,15 @@ class BackupRestoreService {
         ref.read(watchHistoryProvider.notifier).refresh();
       }
 
-      // 5. Restore Settings
+      // 5. Restore Settings & refresh in-memory preference providers
       if (payload.settings.isNotEmpty) {
         await SettingsService.importPreferences(payload.settings);
+        try {
+          ref.read(contentPreferenceProvider.notifier).refreshFromStorage();
+        } catch (_) {}
+        try {
+          ref.read(appLanguageProvider.notifier).refreshFromStorage();
+        } catch (_) {}
       }
 
       // 6. Restore Search History
