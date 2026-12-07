@@ -2974,5 +2974,15 @@ class AppStrings {
     'Auto-translate',
     'ऑटो-अनुवाद',
   );
+  String ytQualityAdjustedNotice(String quality) => tr(
+    'Kualitas disesuaikan otomatis ke $quality agar tetap lancar',
+    'Quality automatically adjusted to $quality for smooth playback',
+    'सुचारू प्लेबैक के लिए क्वालिटी अपने आप $quality पर सेट की गई',
+  );
+  String get ytSwitchingQualityLabel => tr(
+    'Mengganti kualitas...',
+    'Switching quality...',
+    'क्वालिटी बदल रही है...',
+  );
 }
 

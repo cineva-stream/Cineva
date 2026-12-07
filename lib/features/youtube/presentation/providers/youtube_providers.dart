@@ -403,6 +403,7 @@ class YouTubePipSession {
   final String selectedQuality;
   final double playbackSpeed;
   final Duration position;
+  final Duration bufferedPosition;
   final Duration duration;
   final bool isPlaying;
 
@@ -414,6 +415,7 @@ class YouTubePipSession {
     this.selectedQuality = 'Auto',
     this.playbackSpeed = 1.0,
     this.position = Duration.zero,
+    this.bufferedPosition = Duration.zero,
     this.duration = Duration.zero,
     this.isPlaying = true,
   });
@@ -423,9 +425,18 @@ class YouTubePipSession {
     return (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
   }
 
+  double get bufferedProgress {
+    if (duration.inMilliseconds <= 0) return 0.0;
+    final raw =
+        (bufferedPosition.inMilliseconds / duration.inMilliseconds)
+            .clamp(0.0, 1.0);
+    return raw < progress ? progress : raw;
+  }
+
   YouTubePipSession copyWith({
     YouTubeVideoDetail? detail,
     Duration? position,
+    Duration? bufferedPosition,
     Duration? duration,
     bool? isPlaying,
   }) {
@@ -437,6 +448,7 @@ class YouTubePipSession {
       selectedQuality: selectedQuality,
       playbackSpeed: playbackSpeed,
       position: position ?? this.position,
+      bufferedPosition: bufferedPosition ?? this.bufferedPosition,
       duration: duration ?? this.duration,
       isPlaying: isPlaying ?? this.isPlaying,
     );
@@ -449,6 +461,7 @@ class YouTubePipNotifier extends StateNotifier<YouTubePipSession?> {
 
   StreamSubscription<bool>? _playingSub;
   StreamSubscription<Duration>? _posSub;
+  StreamSubscription<Duration>? _bufferSub;
   StreamSubscription<Duration>? _durSub;
 
   void _cancelSubs() {
@@ -456,6 +469,8 @@ class YouTubePipNotifier extends StateNotifier<YouTubePipSession?> {
     _playingSub = null;
     _posSub?.cancel();
     _posSub = null;
+    _bufferSub?.cancel();
+    _bufferSub = null;
     _durSub?.cancel();
     _durSub = null;
   }
@@ -470,6 +485,7 @@ class YouTubePipNotifier extends StateNotifier<YouTubePipSession?> {
     String selectedQuality = 'Auto',
     double playbackSpeed = 1.0,
     Duration position = Duration.zero,
+    Duration bufferedPosition = Duration.zero,
     Duration duration = Duration.zero,
     bool isPlaying = true,
   }) {
@@ -487,6 +503,7 @@ class YouTubePipNotifier extends StateNotifier<YouTubePipSession?> {
       selectedQuality: selectedQuality,
       playbackSpeed: playbackSpeed,
       position: position,
+      bufferedPosition: bufferedPosition,
       duration: duration,
       isPlaying: isPlaying,
     );
@@ -500,6 +517,11 @@ class YouTubePipNotifier extends StateNotifier<YouTubePipSession?> {
       _posSub = player.stream.position.listen((pos) {
         if (state != null) {
           state = state!.copyWith(position: pos);
+        }
+      });
+      _bufferSub = player.stream.buffer.listen((buf) {
+        if (state != null) {
+          state = state!.copyWith(bufferedPosition: buf);
         }
       });
       _durSub = player.stream.duration.listen((dur) {

@@ -576,7 +576,7 @@ class YouTubeInnerTubeService {
         Future.value(const <YouTubeVideoItem>[]),
     ]);
 
-    final streams = results[0] as _ExtractedStreams;
+    final streams = results[0] as YouTubeExtractedStreams;
     final comments = results[1] as List<YouTubeComment>;
     final searchedRelated = results[2] as List<YouTubeVideoItem>;
 
@@ -606,7 +606,7 @@ class YouTubeInnerTubeService {
           ? parsedNext.video.publishedTimeText
           : (initialItem?.publishedTimeText ?? ''),
       durationText: initialItem?.durationText ?? '',
-      isLive: initialItem?.isLive ?? (streams.hlsUrl != null),
+      isLive: initialItem?.isLive ?? streams.isLiveContent,
     );
 
     // Enrich related videos with channelAvatarUrl from /search results and resolvedVideo
@@ -680,13 +680,46 @@ class YouTubeInnerTubeService {
       subscriberCountText: parsedNext.subscriberCountText,
       muxedStreamUrl: streams.muxedUrl,
       qualityVideoUrls: streams.qualityVideoUrls,
+      muxedQualities: streams.muxedQualities,
       audioStreamUrl: streams.audioUrl,
       hlsManifestUrl: streams.hlsUrl,
+      streamUserAgent: streams.streamUserAgent,
+      streamsFetchedAt: DateTime.now(),
       captionTracks: streams.captionTracks,
       relatedVideos: enrichedRelated,
       comments: comments,
       commentCountText: parsedNext.commentCountText,
     );
+  }
+
+  /// Lightweight stream-only refresh used when a signed `googlevideo.com` URL
+  /// expires during multi-hour playback or returns HTTP 403 during quality switch.
+  Future<YouTubeVideoDetail?> refreshStreamsOnly(
+    YouTubeVideoDetail currentDetail, {
+    AppLanguage language = AppLanguage.id,
+  }) async {
+    try {
+      final hl = _hlForLanguage(language);
+      final visitorData = await _fetchVisitorData(currentDetail.video.videoId);
+      final streams = await _fetchPlayerStreams(
+        currentDetail.video.videoId,
+        visitorData: visitorData,
+        hl: hl,
+      );
+      if (!streams.hasAnyStream) return null;
+      return currentDetail.copyWithStreams(
+        muxedStreamUrl: streams.muxedUrl,
+        qualityVideoUrls: streams.qualityVideoUrls,
+        muxedQualities: streams.muxedQualities,
+        audioStreamUrl: streams.audioUrl,
+        hlsManifestUrl: streams.hlsUrl,
+        streamUserAgent: streams.streamUserAgent,
+        streamsFetchedAt: DateTime.now(),
+      );
+    } catch (e) {
+      debugPrint('[YouTubeInnerTubeService] refreshStreamsOnly error: $e');
+      return null;
+    }
   }
 
   Future<String> _fetchVisitorData(String videoId) async {
@@ -713,12 +746,14 @@ class YouTubeInnerTubeService {
     }
   }
 
-  Future<_ExtractedStreams> _fetchPlayerStreams(
+  Future<YouTubeExtractedStreams> _fetchPlayerStreams(
     String videoId, {
     String visitorData = '',
     String hl = 'id',
   }) async {
-    // Try ANDROID 20.03.02 first (returns direct muxed 360p itag 18 + adaptive 1080p/720p + m4a audio)
+    // 3-tier InnerTube client chain: ANDROID -> ANDROID_VR -> IOS
+    // Records the exact winning client's User-Agent so video + external audio + HLS
+    // always send matching headers to googlevideo.com.
     final clients = <({Map<String, dynamic> client, String userAgent})>[
       (
         client: {
@@ -731,8 +766,23 @@ class YouTubeInnerTubeService {
           'gl': 'ID',
           if (visitorData.isNotEmpty) 'visitorData': visitorData,
         },
+        userAgent: YouTubeVideoDetail.defaultAndroidStreamUserAgent,
+      ),
+      (
+        client: {
+          'clientName': 'ANDROID_VR',
+          'clientVersion': '1.60.19',
+          'deviceMake': 'Oculus',
+          'deviceModel': 'Quest 3',
+          'osName': 'Android',
+          'osVersion': '12L',
+          'androidSdkVersion': 32,
+          'hl': hl,
+          'gl': 'ID',
+          if (visitorData.isNotEmpty) 'visitorData': visitorData,
+        },
         userAgent:
-            'com.google.android.youtube/$_mobileClientVersion (Linux; U; Android 14) gzip',
+            'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip',
       ),
       (
         client: {
@@ -774,7 +824,10 @@ class YouTubeInnerTubeService {
             _asMap(data['playabilityStatus'])['status']?.toString() ?? '';
         if (status != 'OK') continue;
 
-        final parsed = _parseStreamingData(data);
+        final parsed = parseStreamingData(
+          data,
+          streamUserAgent: cfg.userAgent,
+        );
         if (parsed.hasAnyStream) {
           return parsed;
         }
@@ -783,17 +836,56 @@ class YouTubeInnerTubeService {
       }
     }
 
-    return const _ExtractedStreams();
+    return const YouTubeExtractedStreams();
   }
 
-  static _ExtractedStreams _parseStreamingData(Map<String, dynamic> playerJson) {
+  /// Ranks video codec compatibility across Android/Windows hardware decoders:
+  /// - `avc1` (H.264): 3 (universal hardware decode for 144p..1080p)
+  /// - `vp9` / `vp09`: 2 (broad hardware decode for 1440p & 2160p)
+  /// - `av01` (AV1): 1 (fallback only; often black-screens or stalls on older Android GPUs)
+  static int _videoCodecCompatibilityRank(String mimeTypeLower) {
+    if (mimeTypeLower.contains('avc1') || mimeTypeLower.contains('h264')) {
+      return 3;
+    }
+    if (mimeTypeLower.contains('vp9') || mimeTypeLower.contains('vp09')) {
+      return 2;
+    }
+    if (mimeTypeLower.contains('av01')) {
+      return 1;
+    }
+    return 0;
+  }
+
+  /// Ranks adaptive audio stream quality & compatibility:
+  /// - `itag 140` (128kbps AAC MP4): 4 (highest stability & quality)
+  /// - other `audio/mp4` (`mp4a`): 3
+  /// - `itag 251` (160kbps Opus WebM): 2
+  /// - other `audio/`: 1
+  static int _audioCompatibilityRank(String mimeTypeLower, dynamic itag) {
+    if (itag == 140) return 4;
+    if (mimeTypeLower.startsWith('audio/mp4')) return 3;
+    if (itag == 251) return 2;
+    if (mimeTypeLower.startsWith('audio/')) return 1;
+    return 0;
+  }
+
+  /// Parses `/youtubei/v1/player` `streamingData` into codec-safe, deduplicated
+  /// video quality URLs and the best compatible adaptive audio URL.
+  static YouTubeExtractedStreams parseStreamingData(
+    Map<String, dynamic> playerJson, {
+    String streamUserAgent = YouTubeVideoDetail.defaultAndroidStreamUserAgent,
+  }) {
     final sd = _asMap(playerJson['streamingData']);
     final vd = _asMap(playerJson['videoDetails']);
 
     String? muxedUrl;
     String? audioUrl;
+    int bestAudioRank = -1;
+    int bestAudioBitrate = -1;
     final hlsUrl = (sd['hlsManifestUrl'] as String?)?.trim();
-    final bestByHeight = <int, ({String url, int bitrate, bool isMuxed})>{};
+    final bestByHeight =
+        <int, ({String url, int bitrate, int codecRank, bool isMuxed})>{};
+    final muxedQualities = <String>{};
 
     final formats = sd['formats'];
     if (formats is List) {
@@ -807,7 +899,10 @@ class YouTubeInnerTubeService {
             YouTubeVideoDetail.extractResolutionHeight(rawLabel);
         final normalizedHeight = height > 0 ? height : 360;
         final bitrate = (fmt['bitrate'] as num?)?.toInt() ?? 0;
+        final mime = (fmt['mimeType'] ?? '').toString().toLowerCase();
+        final codecRank = _videoCodecCompatibilityRank(mime);
         muxedUrl ??= url;
+        muxedQualities.add('${normalizedHeight}p');
         final existing = bestByHeight[normalizedHeight];
         if (existing == null ||
             (!existing.isMuxed) ||
@@ -815,6 +910,7 @@ class YouTubeInnerTubeService {
           bestByHeight[normalizedHeight] = (
             url: url,
             bitrate: bitrate,
+            codecRank: codecRank,
             isMuxed: true,
           );
         }
@@ -829,29 +925,41 @@ class YouTubeInnerTubeService {
         if (url == null || url.isEmpty) continue;
         final mime = (fmt['mimeType'] ?? '').toString().toLowerCase();
         final itag = fmt['itag'];
+        final bitrate = (fmt['bitrate'] as num?)?.toInt() ?? 0;
 
-        if (mime.startsWith('video/mp4')) {
+        if (mime.startsWith('video/mp4') || mime.startsWith('video/webm')) {
           final rawLabel = (fmt['qualityLabel'] ?? '').toString().trim();
           final height =
               (fmt['height'] as num?)?.toInt() ??
               YouTubeVideoDetail.extractResolutionHeight(rawLabel);
           if (height > 0) {
-            final bitrate = (fmt['bitrate'] as num?)?.toInt() ?? 0;
+            final codecRank = _videoCodecCompatibilityRank(mime);
             final existing = bestByHeight[height];
-            // Keep muxed 360p (direct A/V) when already present; otherwise pick highest bitrate MP4.
-            if (existing == null ||
-                (!existing.isMuxed && bitrate > existing.bitrate)) {
+            // Keep muxed 360p (direct A/V) when already present; otherwise prioritize
+            // codec compatibility (`avc1` > `vp9` > `av01`) and then highest bitrate.
+            final isBetter =
+                existing == null ||
+                (!existing.isMuxed &&
+                    (codecRank > existing.codecRank ||
+                        (codecRank == existing.codecRank &&
+                            bitrate > existing.bitrate)));
+            if (isBetter) {
               bestByHeight[height] = (
                 url: url,
                 bitrate: bitrate,
+                codecRank: codecRank,
                 isMuxed: false,
               );
             }
           }
-        } else if (mime.startsWith('audio/mp4') || itag == 140) {
-          audioUrl ??= url;
-        } else if (mime.startsWith('audio/') && audioUrl == null) {
-          audioUrl = url;
+        } else if (mime.startsWith('audio/')) {
+          final audioRank = _audioCompatibilityRank(mime, itag);
+          if (audioRank > bestAudioRank ||
+              (audioRank == bestAudioRank && bitrate > bestAudioBitrate)) {
+            bestAudioRank = audioRank;
+            bestAudioBitrate = bitrate;
+            audioUrl = url;
+          }
         }
       }
     }
@@ -863,11 +971,14 @@ class YouTubeInnerTubeService {
       for (final h in sortedHeights) '${h}p': bestByHeight[h]!.url,
     };
 
-    return _ExtractedStreams(
+    return YouTubeExtractedStreams(
       muxedUrl: muxedUrl,
       qualityVideoUrls: qualityVideoUrls,
+      muxedQualities: muxedQualities,
       audioUrl: audioUrl,
       hlsUrl: (hlsUrl != null && hlsUrl.isNotEmpty) ? hlsUrl : null,
+      streamUserAgent: streamUserAgent,
+      isLiveContent: vd['isLiveContent'] == true,
       captionTracks: parseCaptionTracks(playerJson),
       fallbackTitle: vd['title']?.toString(),
       fallbackDescription: vd['shortDescription']?.toString(),
@@ -1616,11 +1727,14 @@ class YouTubeInnerTubeService {
   }
 }
 
-class _ExtractedStreams {
+class YouTubeExtractedStreams {
   final String? muxedUrl;
   final Map<String, String> qualityVideoUrls;
+  final Set<String> muxedQualities;
   final String? audioUrl;
   final String? hlsUrl;
+  final String streamUserAgent;
+  final bool isLiveContent;
   final List<YouTubeCaptionTrack> captionTracks;
   final String? fallbackTitle;
   final String? fallbackDescription;
@@ -1628,11 +1742,14 @@ class _ExtractedStreams {
   final String? fallbackChannelId;
   final String? fallbackViewCount;
 
-  const _ExtractedStreams({
+  const YouTubeExtractedStreams({
     this.muxedUrl,
     this.qualityVideoUrls = const {},
+    this.muxedQualities = const {},
     this.audioUrl,
     this.hlsUrl,
+    this.streamUserAgent = YouTubeVideoDetail.defaultAndroidStreamUserAgent,
+    this.isLiveContent = false,
     this.captionTracks = const [],
     this.fallbackTitle,
     this.fallbackDescription,

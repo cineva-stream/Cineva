@@ -1026,5 +1026,249 @@ void main() {
         svc.setActionHandler(null);
       },
     );
+
+    test(
+      'parseStreamingData ranks avc1 > vp9 > av01 codecs, selects itag 140 128kbps audio over itag 139, and accurately tracks isLiveContent',
+      () {
+        final playerJson = <String, dynamic>{
+          'videoDetails': {
+            'title': '4K 2-Hour Documentary',
+            'author': 'World History',
+            'isLiveContent': false,
+          },
+          'streamingData': {
+            'hlsManifestUrl': 'https://manifest.googlevideo.com/vod.m3u8',
+            'formats': [
+              {
+                'itag': 18,
+                'qualityLabel': '360p',
+                'height': 360,
+                'bitrate': 500000,
+                'mimeType': 'video/mp4; codecs="avc1.42001E, mp4a.40.2"',
+                'url': 'https://googlevideo.com/muxed_360p',
+              },
+            ],
+            'adaptiveFormats': [
+              {
+                'itag': 401,
+                'qualityLabel': '2160p',
+                'height': 2160,
+                'bitrate': 17000000,
+                'mimeType': 'video/mp4; codecs="av01.0.12M.08"',
+                'url': 'https://googlevideo.com/2160p_av1',
+              },
+              {
+                'itag': 313,
+                'qualityLabel': '2160p',
+                'height': 2160,
+                'bitrate': 16000000,
+                'mimeType': 'video/webm; codecs="vp9"',
+                'url': 'https://googlevideo.com/2160p_vp9',
+              },
+              {
+                'itag': 399,
+                'qualityLabel': '1080p',
+                'height': 1080,
+                'bitrate': 5000000,
+                'mimeType': 'video/mp4; codecs="av01.0.08M.08"',
+                'url': 'https://googlevideo.com/1080p_av1',
+              },
+              {
+                'itag': 137,
+                'qualityLabel': '1080p',
+                'height': 1080,
+                'bitrate': 4200000,
+                'mimeType': 'video/mp4; codecs="avc1.640028"',
+                'url': 'https://googlevideo.com/1080p_avc1',
+              },
+              {
+                'itag': 136,
+                'qualityLabel': '720p',
+                'height': 720,
+                'bitrate': 1800000,
+                'mimeType': 'video/mp4; codecs="avc1.4D401F"',
+                'url': 'https://googlevideo.com/720p_avc1',
+              },
+              {
+                'itag': 139,
+                'bitrate': 50000,
+                'mimeType': 'audio/mp4; codecs="mp4a.40.5"',
+                'url': 'https://googlevideo.com/audio_48k',
+              },
+              {
+                'itag': 140,
+                'bitrate': 130000,
+                'mimeType': 'audio/mp4; codecs="mp4a.40.2"',
+                'url': 'https://googlevideo.com/audio_128k',
+              },
+            ],
+          },
+        };
+
+        final parsed = YouTubeInnerTubeService.parseStreamingData(playerJson);
+        expect(parsed.isLiveContent, isFalse);
+        expect(parsed.qualityVideoUrls['2160p'], 'https://googlevideo.com/2160p_vp9');
+        expect(parsed.qualityVideoUrls['1080p'], 'https://googlevideo.com/1080p_avc1');
+        expect(parsed.qualityVideoUrls['720p'], 'https://googlevideo.com/720p_avc1');
+        expect(parsed.qualityVideoUrls['360p'], 'https://googlevideo.com/muxed_360p');
+        expect(parsed.muxedQualities, contains('360p'));
+        expect(parsed.audioUrl, 'https://googlevideo.com/audio_128k');
+
+        final detail = YouTubeVideoDetail(
+          video: sampleVideo1,
+          description: 'Long doc',
+          muxedStreamUrl: parsed.muxedUrl,
+          qualityVideoUrls: parsed.qualityVideoUrls,
+          muxedQualities: parsed.muxedQualities,
+          audioStreamUrl: parsed.audioUrl,
+          hlsManifestUrl: parsed.hlsUrl,
+        );
+
+        // Auto mode resolves to crisp HD 720p + paired 128k audio
+        final autoTarget = detail.resolvePlaybackTarget('Auto');
+        expect(autoTarget, isNotNull);
+        expect(autoTarget!.resolvedQuality, '720p');
+        expect(autoTarget.videoUrl, 'https://googlevideo.com/720p_avc1');
+        expect(autoTarget.needsSeparateAudio, isTrue);
+        expect(autoTarget.separateAudioUrl, 'https://googlevideo.com/audio_128k');
+
+        // Muxed 360p needs NO separate audio
+        final muxedTarget = detail.resolvePlaybackTarget('360p');
+        expect(muxedTarget!.isMuxed, isTrue);
+        expect(muxedTarget.needsSeparateAudio, isFalse);
+
+        // Fallback chain steps down cleanly from 2160p to 360p
+        expect(
+          detail.fallbackQualitiesAfter('2160p'),
+          equals(['1080p', '720p', '360p']),
+        );
+      },
+    );
+
+    testWidgets(
+      'Renders 2-color YouTube progress bar (red played + light-grey buffered ahead) and locks timestamp against 00:00 reset during quality switch',
+      (tester) async {
+        tester.view.physicalSize = const Size(430, 932);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appLanguageProvider.overrideWith(
+                (ref) => AppLanguageNotifier(AppLanguage.id),
+              ),
+              youtubeVideoDetailProvider(sampleVideo1).overrideWith(
+                (ref) => Future.value(
+                  const YouTubeVideoDetail(
+                    video: sampleVideo1,
+                    description: '2-hour documentary test',
+                    muxedStreamUrl: 'https://example.com/360.mp4',
+                    muxedQualities: {'360p'},
+                    audioStreamUrl: 'https://example.com/audio_140.m4a',
+                    qualityVideoUrls: {
+                      '1080p': 'https://example.com/1080.mp4',
+                      '720p': 'https://example.com/720.mp4',
+                      '360p': 'https://example.com/360.mp4',
+                    },
+                  ),
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              home: YouTubePlayerScreen(
+                videoId: 'vid_1',
+                initialVideo: sampleVideo1,
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        final playerState = tester.state<YouTubePlayerScreenState>(
+          find.byType(YouTubePlayerScreen),
+        );
+
+        // Simulate a 2-hour video played to 30:00 (25%) with buffer preloaded to 54:00 (45%)
+        playerState.simulateDurationForTest(const Duration(hours: 2));
+        playerState.simulatePositionForTest(const Duration(minutes: 30));
+        playerState.simulateBufferedPositionForTest(
+          const Duration(minutes: 54),
+        );
+        await tester.pump();
+
+        // 1. Verify interactive SeekBar uses YouTubeBufferedSliderTrackShape with buffered > played
+        final sliderTheme = tester.widget<SliderTheme>(
+          find.ancestor(
+            of: find.byKey(const Key('yt_player_seek_slider')),
+            matching: find.byType(SliderTheme),
+          ),
+        );
+        final trackShape =
+            sliderTheme.data.trackShape as YouTubeBufferedSliderTrackShape;
+        expect(trackShape.bufferedFraction, closeTo(0.45, 0.01));
+        expect(find.text('30:00 / 2:00:00'), findsOneWidget);
+
+        // 2. Open Settings -> Quality -> Switch to 1080p at 30:00
+        await tester.tap(find.byKey(const Key('yt_player_settings_btn')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('yt_setting_row_quality')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('1080p'));
+        await tester.pumpAndSettle();
+
+        expect(
+          playerState.lastQualitySwitchResumePositionForTest,
+          const Duration(minutes: 30),
+        );
+        expect(
+          playerState.pendingQualitySeekPositionForTest,
+          const Duration(minutes: 30),
+        );
+
+        // 3. Simulate transient 00:00 & 00:01 position ticks emitted by media_kit during open()
+        //    -> Timeline MUST stay locked at 30:00 (NEVER reset to 0:00!)
+        playerState.simulatePlayerPositionEventForTest(Duration.zero);
+        playerState.simulatePlayerPositionEventForTest(
+          const Duration(seconds: 1),
+        );
+        await tester.pump();
+        expect(playerState.positionForTest, const Duration(minutes: 30));
+        expect(find.text('30:00 / 2:00:00'), findsOneWidget);
+
+        // 4. Once the new 1080p stream lands at 30:01 -> lock releases seamlessly!
+        playerState.simulatePlayerPositionEventForTest(
+          const Duration(minutes: 30, seconds: 1),
+        );
+        await tester.pump();
+        expect(playerState.pendingQualitySeekPositionForTest, isNull);
+        expect(
+          playerState.positionForTest,
+          const Duration(minutes: 30, seconds: 1),
+        );
+
+        // 5. Hide controls in portrait (tap empty top-middle area of player) -> verify slim bottom progress bar also renders bright-grey buffered layer ahead of red!
+        await tester.tapAt(const Offset(215, 25));
+        await tester.pump();
+        expect(
+          find.byKey(const Key('yt_player_slim_progress_bar')),
+          findsOneWidget,
+        );
+        final slimBuf = tester.widget<FractionallySizedBox>(
+          find.byKey(const Key('yt_slim_buffered_bar')),
+        );
+        final slimPlayed = tester.widget<FractionallySizedBox>(
+          find.byKey(const Key('yt_slim_played_bar')),
+        );
+        expect(slimBuf.widthFactor, closeTo(0.45, 0.01));
+        expect(slimPlayed.widthFactor, closeTo(0.25, 0.01));
+        expect(slimBuf.widthFactor!, greaterThan(slimPlayed.widthFactor!));
+      },
+    );
   });
 }

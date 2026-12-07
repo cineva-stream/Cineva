@@ -15,6 +15,7 @@ import '../../../player/data/services/smart_stream_service.dart';
 import '../../../player/data/services/subtitle_service.dart';
 import '../../../player/data/services/vixsrc_stream_service.dart';
 import 'download_speed_meter.dart';
+import 'exact_stream_size_estimator.dart';
 import 'hls_url_resolver.dart';
 import 'offline_mp4_builder.dart';
 import 'ts_segment_utils.dart';
@@ -24,7 +25,8 @@ class ResolutionOption {
   final String title; // 'Full HD (1080p)'
   final String description; // 'Kualitas terbaik & jernih'
   final int estimatedSizeBytes;
-  final String formattedSize; // '~1.8 GB'
+  final String formattedSize; // '1.42 GB' (exact) or '~1.8 GB' (fallback)
+  final bool isExactSize;
   final String streamUrl;
   final String masterPlaylistUrl;
   final Map<String, String>? headers;
@@ -36,6 +38,7 @@ class ResolutionOption {
     required this.description,
     required this.estimatedSizeBytes,
     required this.formattedSize,
+    this.isExactSize = false,
     required this.streamUrl,
     this.masterPlaylistUrl = '',
     this.headers,
@@ -952,6 +955,7 @@ class VideoDownloadService {
     String masterUrl = '';
     final qualityUrls = <String, String>{};
     final qualitySizes = <String, int>{};
+    final qualityExactFlags = <String, bool>{};
     final qualitySizeTokens = <String, String>{};
     final discoveredSubtitles = <SubtitleInfo>[];
     Map<String, String>? streamHeaders;
@@ -980,6 +984,7 @@ class VideoDownloadService {
         qualityUrls.addAll(vixResult.qualityUrls);
         qualityUrls.addAll(verified.qualityUrls);
         qualitySizes.addAll(verified.qualitySizes);
+        qualityExactFlags.addAll(verified.qualityExactFlags);
         discoveredSubtitles.addAll(vixResult.subtitles);
         if (verified.actualDurationSeconds != null &&
             verified.actualDurationSeconds! > 60) {
@@ -1042,7 +1047,7 @@ class VideoDownloadService {
             }
           }
 
-          // Inspect master playlist if the provider returned an M3U8
+          // Inspect master playlist if the provider returned an M3U8 or direct binary
           if (masterUrl.isNotEmpty) {
             final inspected = await _inspectMasterPlaylistAndSizes(
               playlistUrl: masterUrl,
@@ -1055,10 +1060,60 @@ class VideoDownloadService {
                 qualityUrls.putIfAbsent(entry.key, () => entry.value);
               }
               qualitySizes.addAll(inspected.qualitySizes);
+              qualityExactFlags.addAll(inspected.qualityExactFlags);
+              if (inspected.actualDurationSeconds != null &&
+                  inspected.actualDurationSeconds! > 60) {
+                durationSeconds = inspected.actualDurationSeconds!;
+              }
             }
           }
 
-          // Resolve any sizeTokens from Scraper API v2 (/api/v2/stream-size)
+          // Probe any distinct direct per-quality URLs that weren't covered by masterUrl
+          final estimator = ExactStreamSizeEstimator(_dio);
+          final distinctUnmeasured = <String, List<String>>{};
+          for (final entry in qualityUrls.entries) {
+            if (qualityExactFlags[entry.key] == true) continue;
+            if (entry.value.isEmpty || entry.value == masterUrl) continue;
+            distinctUnmeasured.putIfAbsent(entry.value, () => []).add(entry.key);
+          }
+          if (distinctUnmeasured.isNotEmpty) {
+            await Future.wait(
+              distinctUnmeasured.entries.map((entry) async {
+                final url = entry.key;
+                final labels = entry.value;
+                final lower = url.toLowerCase();
+                final hdrs =
+                    ScraperApiService.inferVideoHeaders(url, streamHeaders);
+                if (lower.contains('.m3u8') || lower.contains('/playlist/')) {
+                  final est = await estimator
+                      .estimateMediaPlaylistBytes(
+                        playlistUrl: url,
+                        headers: hdrs,
+                      )
+                      .timeout(const Duration(seconds: 6), onTimeout: () => null);
+                  if (est != null && est.bytes > 0) {
+                    for (final lbl in labels) {
+                      qualitySizes[lbl] = est.bytes;
+                      qualityExactFlags[lbl] = est.isExact;
+                    }
+                  }
+                } else {
+                  final exactBytes = await estimator.probeExactResourceBytes(
+                    url,
+                    headers: hdrs,
+                  );
+                  if (exactBytes != null && exactBytes > 1024 * 1024) {
+                    for (final lbl in labels) {
+                      qualitySizes[lbl] = exactBytes;
+                      qualityExactFlags[lbl] = true;
+                    }
+                  }
+                }
+              }),
+            );
+          }
+
+          // Resolve any sizeTokens from Scraper API v2 (/api/v2/stream-size) as fallback
           if (qualitySizeTokens.isNotEmpty) {
             await Future.wait(
               qualitySizeTokens.entries.map((entry) async {
@@ -1071,7 +1126,7 @@ class VideoDownloadService {
                     qualitySizes.putIfAbsent('720p', () => (est * 0.55).round());
                     qualitySizes.putIfAbsent('480p', () => (est * 0.30).round());
                     qualitySizes.putIfAbsent('360p', () => (est * 0.18).round());
-                  } else {
+                  } else if (qualityExactFlags[entry.key] != true) {
                     qualitySizes[entry.key] = est;
                   }
                 }
@@ -1095,17 +1150,15 @@ class VideoDownloadService {
     int calcSize(int bitrateBps) =>
         ((bitrateBps / 8) * durationSeconds).round();
 
-    String formatBytes(int bytes) {
-      if (bytes >= 1073741824) {
-        return '~${(bytes / 1073741824).toStringAsFixed(1)} GB';
-      }
-      return '~${(bytes / 1048576).toStringAsFixed(0)} MB';
-    }
-
     final size1080 = qualitySizes['1080p'] ?? calcSize(2600000);
     final size720 = qualitySizes['720p'] ?? calcSize(1300000);
     final size480 = qualitySizes['480p'] ?? calcSize(650000);
     final size360 = qualitySizes['360p'] ?? calcSize(380000);
+
+    final exact1080 = qualityExactFlags['1080p'] ?? false;
+    final exact720 = qualityExactFlags['720p'] ?? false;
+    final exact480 = qualityExactFlags['480p'] ?? false;
+    final exact360 = qualityExactFlags['360p'] ?? false;
 
     return [
       ResolutionOption(
@@ -1113,7 +1166,11 @@ class VideoDownloadService {
         title: '1080p Full HD',
         description: 'Kualitas terbaik, gambar sangat jernih & tajam',
         estimatedSizeBytes: size1080,
-        formattedSize: formatBytes(size1080),
+        formattedSize: ExactStreamSizeEstimator.formatBytes(
+          size1080,
+          isExact: exact1080,
+        ),
+        isExactSize: exact1080,
         streamUrl: qualityUrls['1080p'] ?? masterUrl,
         masterPlaylistUrl: masterUrl,
         headers: streamHeaders,
@@ -1124,7 +1181,11 @@ class VideoDownloadService {
         title: '720p HD',
         description: 'Rekomendasi terbaik, seimbang tajam & hemat memori',
         estimatedSizeBytes: size720,
-        formattedSize: formatBytes(size720),
+        formattedSize: ExactStreamSizeEstimator.formatBytes(
+          size720,
+          isExact: exact720,
+        ),
+        isExactSize: exact720,
         streamUrl: qualityUrls['720p'] ?? masterUrl,
         masterPlaylistUrl: masterUrl,
         headers: streamHeaders,
@@ -1135,7 +1196,11 @@ class VideoDownloadService {
         title: '480p SD',
         description: 'Super hemat kuota & ruang penyimpanan',
         estimatedSizeBytes: size480,
-        formattedSize: formatBytes(size480),
+        formattedSize: ExactStreamSizeEstimator.formatBytes(
+          size480,
+          isExact: exact480,
+        ),
+        isExactSize: exact480,
         streamUrl: qualityUrls['480p'] ?? masterUrl,
         masterPlaylistUrl: masterUrl,
         headers: streamHeaders,
@@ -1146,7 +1211,11 @@ class VideoDownloadService {
         title: '360p Hemat',
         description: 'Paling hemat kuota dan proses unduh tercepat',
         estimatedSizeBytes: size360,
-        formattedSize: formatBytes(size360),
+        formattedSize: ExactStreamSizeEstimator.formatBytes(
+          size360,
+          isExact: exact360,
+        ),
+        isExactSize: exact360,
         streamUrl: qualityUrls['360p'] ?? masterUrl,
         masterPlaylistUrl: masterUrl,
         headers: streamHeaders,
@@ -1156,12 +1225,13 @@ class VideoDownloadService {
   }
 
   /// Inspects an HLS playlist URL (or direct MP4) to extract per-resolution
-  /// variant URLs and bandwidth-based size estimates.
+  /// variant URLs and 99%–100% accurate real byte sizes via [ExactStreamSizeEstimator].
   Future<
       ({
         String finalUrl,
         Map<String, String> qualityUrls,
         Map<String, int> qualitySizes,
+        Map<String, bool> qualityExactFlags,
         double? actualDurationSeconds,
       })?> _inspectMasterPlaylistAndSizes({
     required String playlistUrl,
@@ -1195,7 +1265,9 @@ class VideoDownloadService {
           ? res.realUri.toString()
           : playlistUrl;
 
-      // Check if it is a direct binary MP4 instead of an M3U8 text playlist
+      final estimator = ExactStreamSizeEstimator(_dio);
+
+      // Tier 1: Direct binary MP4/MKV instead of an M3U8 text playlist (100.00% exact)
       if (TsSegmentUtils.isFmp4Segment(bytes)) {
         int? totalLen;
         final contentRange = res.headers.value('content-range');
@@ -1203,17 +1275,23 @@ class VideoDownloadService {
           totalLen = int.tryParse(contentRange.split('/').last.trim());
         }
         totalLen ??= int.tryParse(res.headers.value('content-length') ?? '');
+        totalLen ??= await estimator.probeExactResourceBytes(
+          finalUrl,
+          headers: effectiveHeaders,
+        );
         final sizes = <String, int>{};
+        final exactFlags = <String, bool>{};
         if (totalLen != null && totalLen > 1024 * 1024) {
-          sizes['1080p'] = totalLen;
-          sizes['720p'] = totalLen;
-          sizes['480p'] = totalLen;
-          sizes['360p'] = totalLen;
+          for (final label in const ['1080p', '720p', '480p', '360p']) {
+            sizes[label] = totalLen;
+            exactFlags[label] = true;
+          }
         }
         return (
           finalUrl: finalUrl,
           qualityUrls: <String, String>{},
           qualitySizes: sizes,
+          qualityExactFlags: exactFlags,
           actualDurationSeconds: null,
         );
       }
@@ -1223,35 +1301,123 @@ class VideoDownloadService {
 
       final qualityUrls = <String, String>{};
       final qualitySizes = <String, int>{};
+      final qualityExactFlags = <String, bool>{};
       double durationSec = fallbackDurationSeconds;
 
       if (text.contains('#EXT-X-STREAM-INF')) {
         final master = _HlsMasterPlaylist.parse(text, finalUrl);
+        final variantByLabel = <String, _HlsVariantInfo>{};
+        final uniqueVideoVariants = <String, _HlsVariantInfo>{};
+        final uniqueAudioUrls = <String>{};
+
         for (final label in const ['1080p', '720p', '480p', '360p']) {
           final variant = master.selectVariantForQuality(label);
           if (variant != null) {
             qualityUrls[label] = variant.url;
-            if (variant.bandwidth != null && variant.bandwidth! > 0) {
-              qualitySizes[label] =
-                  ((variant.bandwidth! / 8.0) * durationSec).round();
+            variantByLabel[label] = variant;
+            uniqueVideoVariants.putIfAbsent(variant.url, () => variant);
+            final audio = master.selectAudioForVariant(variant);
+            if (audio != null && audio.url.isNotEmpty) {
+              uniqueAudioUrls.add(audio.url);
             }
           }
         }
-      } else if (text.contains('#EXTINF:')) {
-        double sumDur = 0;
-        for (final line in text.split(RegExp(r'\r?\n'))) {
-          final m = RegExp(r'^#EXTINF:([0-9.]+)').firstMatch(line.trim());
-          if (m != null) {
-            sumDur += double.tryParse(m.group(1)!) ?? 0;
+
+        // Probe unique audio renditions ONCE and reuse across all variants sharing them
+        final audioEstByUrl = <String, ExactSizeEstimate?>{};
+        final videoEstByUrl = <String, ExactSizeEstimate?>{};
+
+        try {
+          await Future.wait([
+            ...uniqueAudioUrls.map((audioUrl) async {
+              final audioHdrs = ScraperApiService.inferVideoHeaders(
+                audioUrl,
+                effectiveHeaders,
+              );
+              audioEstByUrl[audioUrl] = await estimator.estimateMediaPlaylistBytes(
+                playlistUrl: audioUrl,
+                headers: audioHdrs,
+                maxStratifiedSamples: 6,
+                fullSweepThreshold: 32,
+              );
+            }),
+            ...uniqueVideoVariants.entries.map((entry) async {
+              final vUrl = entry.key;
+              final variant = entry.value;
+              final videoHdrs = ScraperApiService.inferVideoHeaders(
+                vUrl,
+                effectiveHeaders,
+              );
+              videoEstByUrl[vUrl] = await estimator.estimateMediaPlaylistBytes(
+                playlistUrl: vUrl,
+                headers: videoHdrs,
+                maxStratifiedSamples: 24,
+                fullSweepThreshold: 48,
+                fallbackBandwidthBps: variant.bandwidth,
+              );
+            }),
+          ]).timeout(const Duration(seconds: 7));
+        } catch (_) {}
+
+        for (final entry in variantByLabel.entries) {
+          final label = entry.key;
+          final variant = entry.value;
+          final videoEst = videoEstByUrl[variant.url];
+          final audio = master.selectAudioForVariant(variant);
+          final audioEst = audio != null ? audioEstByUrl[audio.url] : null;
+
+          if (videoEst != null && videoEst.bytes > 0) {
+            final totalBytes = videoEst.bytes + (audioEst?.bytes ?? 0);
+            qualitySizes[label] = totalBytes;
+            qualityExactFlags[label] = videoEst.isExact;
+            if (videoEst.durationSeconds != null &&
+                videoEst.durationSeconds! > 60) {
+              durationSec = videoEst.durationSeconds!;
+            }
+          } else if (variant.bandwidth != null && variant.bandwidth! > 0) {
+            qualitySizes[label] =
+                ((variant.bandwidth! / 8.0) * durationSec).round();
+            qualityExactFlags[label] = false;
           }
         }
-        if (sumDur > 60) durationSec = sumDur;
+      } else if (text.contains('#EXTINF:')) {
+        final singleEst = await estimator
+            .estimateMediaPlaylistBytes(
+              playlistUrl: finalUrl,
+              preFetchedContent: text,
+              headers: effectiveHeaders,
+              maxStratifiedSamples: 24,
+              fullSweepThreshold: 48,
+            )
+            .timeout(const Duration(seconds: 7), onTimeout: () => null);
+        if (singleEst != null) {
+          if (singleEst.durationSeconds != null &&
+              singleEst.durationSeconds! > 60) {
+            durationSec = singleEst.durationSeconds!;
+          }
+          if (singleEst.bytes > 0) {
+            for (final label in const ['1080p', '720p', '480p', '360p']) {
+              qualitySizes[label] = singleEst.bytes;
+              qualityExactFlags[label] = singleEst.isExact;
+            }
+          }
+        } else {
+          double sumDur = 0;
+          for (final line in text.split(RegExp(r'\r?\n'))) {
+            final m = RegExp(r'^#EXTINF:([0-9.]+)').firstMatch(line.trim());
+            if (m != null) {
+              sumDur += double.tryParse(m.group(1)!) ?? 0;
+            }
+          }
+          if (sumDur > 60) durationSec = sumDur;
+        }
       }
 
       return (
         finalUrl: finalUrl,
         qualityUrls: qualityUrls,
         qualitySizes: qualitySizes,
+        qualityExactFlags: qualityExactFlags,
         actualDurationSeconds: durationSec,
       );
     } catch (e) {
@@ -1688,10 +1854,14 @@ class VideoDownloadService {
     }
 
     // 5. Download fMP4 Initialization Segments (#EXT-X-MAP) if present
+    int initBytesDownloaded = 0;
     for (final initInfo in [videoMedia.initMap, audioMedia?.initMap]) {
       if (initInfo == null) continue;
       final initFile = File('${targetDir.path}/${initInfo.fileName}');
-      if (await initFile.exists() && await initFile.length() > 128) continue;
+      if (await initFile.exists() && await initFile.length() > 128) {
+        initBytesDownloaded += await initFile.length();
+        continue;
+      }
 
       final res = await _dio.get<List<int>>(
         initInfo.url,
@@ -1723,6 +1893,7 @@ class VideoDownloadService {
         throw Exception('Segmen inisialisasi fMP4 tidak valid.');
       }
       await initFile.writeAsBytes(initBytes);
+      initBytesDownloaded += initBytes.length;
     }
 
     // Pre-fetch primary encryption keys before spawning parallel workers
@@ -1745,7 +1916,13 @@ class VideoDownloadService {
 
     // Real network throughput (sliding window over bytes as they arrive on the wire).
     final speedMeter = DownloadSpeedMeter();
-    int downloadedBytes = 0; // bytes stored on disk (used for size/progress display)
+    int downloadedBytes = initBytesDownloaded; // bytes stored on disk (used for size/progress display)
+    int downloadedVideoBytes = 0;
+    double downloadedVideoDurationSec = 0.0;
+    int downloadedAudioBytes = 0;
+    double downloadedAudioDurationSec = 0.0;
+    final totalVideoDurationSec = videoMedia.totalDurationSeconds;
+    final totalAudioDurationSec = audioMedia?.totalDurationSeconds ?? 0.0;
     int lastEmitMs = 0;
     String currentSpeed = '0 KB/s (0.0 Mbps)';
 
@@ -1853,11 +2030,23 @@ class VideoDownloadService {
       if (!force && now - lastEmitMs < 500) return;
       lastEmitMs = now;
       currentSpeed = speedMeter.formatted;
-      onProgress?.call(
-        downloadedBytes: downloadedBytes,
-        totalBytes: estimatedSizeBytes > 0
+      final liveTotalBytes = ExactStreamSizeEstimator.computeLiveExactTotalBytes(
+        downloadedVideoBytes: downloadedVideoBytes,
+        downloadedVideoDurationSec: downloadedVideoDurationSec,
+        totalVideoDurationSec: totalVideoDurationSec,
+        downloadedAudioBytes: downloadedAudioBytes,
+        downloadedAudioDurationSec: downloadedAudioDurationSec,
+        totalAudioDurationSec: totalAudioDurationSec,
+        initBytes: initBytesDownloaded,
+        initialEstimateBytes: estimatedSizeBytes > 0
             ? estimatedSizeBytes
             : totalSegments * 524288,
+        completedSegments: completedSegments,
+        totalSegments: totalSegments,
+      );
+      onProgress?.call(
+        downloadedBytes: downloadedBytes,
+        totalBytes: liveTotalBytes,
         progress: (completedSegments / totalSegments).clamp(0.0, 1.0),
         speed: currentSpeed,
       );
@@ -1942,7 +2131,15 @@ class VideoDownloadService {
             chunkFile,
             allowRawAudio: task.isAudio,
           )) {
-            downloadedBytes += await chunkFile.length();
+            final existingLen = await chunkFile.length();
+            downloadedBytes += existingLen;
+            if (task.isAudio) {
+              downloadedAudioBytes += existingLen;
+              downloadedAudioDurationSec += task.duration;
+            } else {
+              downloadedVideoBytes += existingLen;
+              downloadedVideoDurationSec += task.duration;
+            }
             completedSegments++;
             notifySegmentReady(task);
             emitProgress();
@@ -2016,6 +2213,13 @@ class VideoDownloadService {
           // Immediately pass in-memory bytes to the progressive track assembler
           // so it writes directly from RAM without re-reading the segment from disk.
           downloadedBytes += outputBytes.length;
+          if (task.isAudio) {
+            downloadedAudioBytes += outputBytes.length;
+            downloadedAudioDurationSec += task.duration;
+          } else {
+            downloadedVideoBytes += outputBytes.length;
+            downloadedVideoDurationSec += task.duration;
+          }
           completedSegments++;
           notifySegmentReady(task, bytes: outputBytes);
 

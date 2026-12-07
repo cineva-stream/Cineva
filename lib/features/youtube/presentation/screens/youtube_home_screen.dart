@@ -642,12 +642,33 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                 const SizedBox(width: 2),
               ],
             ),
-            LinearProgressIndicator(
-              value: pipSession.progress,
-              minHeight: 2.5,
-              backgroundColor: Colors.white12,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFFFF0033),
+            SizedBox(
+              key: const Key('yt_pip_progress_bar'),
+              height: 2.5,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(color: Colors.white12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      key: const Key('yt_pip_buffered_bar'),
+                      widthFactor: pipSession.bufferedProgress,
+                      heightFactor: 1.0,
+                      child: ColoredBox(
+                        color: Colors.white.withValues(alpha: 0.52),
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: pipSession.progress,
+                      heightFactor: 1.0,
+                      child: const ColoredBox(color: Color(0xFFFF0033)),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -160,6 +161,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   // ── Seekbar Scrubbing / Hover Video Frame Preview ──
   Player? _previewPlayer;
   VideoController? _previewVideoController;
+  StreamSubscription<int?>? _previewWidthSub;
+  bool _previewHasVideoFrame = false;
   Timer? _previewSeekDebounce;
   Duration? _lastPreviewSeekTarget;
   String? _lastPreviewMediaUri;
@@ -616,6 +619,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       _videoController = reclaimed.videoController;
       _useNativePlayer = true;
       _initPreviewPlayer();
+      final reclaimedMedias = _player.state.playlist.medias;
+      if (reclaimedMedias.isNotEmpty) {
+        unawaited(_syncPreviewMedia(reclaimedMedias.first));
+      }
       _position = reclaimed.position;
       _positionNotifier.value = reclaimed.position;
       _duration = reclaimed.duration;
@@ -718,27 +725,46 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           enableHardwareAcceleration: false, // Software decoding avoids exhausting hardware decoder instances
         ),
       );
+      _previewWidthSub?.cancel();
+      _previewWidthSub = _previewPlayer!.stream.width.listen((w) {
+        if ((w ?? 0) > 0 && !_previewHasVideoFrame && mounted) {
+          setState(() => _previewHasVideoFrame = true);
+        }
+      });
       _setupMpvPreviewOptions();
     } catch (e) {
       debugPrint('[PlayerScreen] Failed to init preview player: $e');
     }
   }
 
-  /// Sets up minimal decoding, muted audio, and fast keyframe seek options for the preview player.
+  /// Sets up minimal decoding, lowest-bitrate HLS variant (`hls-bitrate=min`),
+  /// muted audio, and instant keyframe seek options for real-time scrub/hover preview.
   Future<void> _setupMpvPreviewOptions() async {
     if (_previewPlayer == null) return;
     try {
       await _previewPlayer!.setVolume(0);
       await _previewPlayer!.setSubtitleTrack(SubtitleTrack.no());
       final mpv = (_previewPlayer!.platform as dynamic);
-      await mpv?.command(['set', 'aid', 'no']);
-      await mpv?.command(['set', 'sid', 'no']);
-      await mpv?.command(['set', 'pause', 'yes']);
-      await mpv?.command(['set', 'hr-seek', 'no']); // Lightning-fast keyframe seek
-      await mpv?.command(['set', 'cache', 'yes']);
-      await mpv?.command(['set', 'cache-secs', '15']);
-      await mpv?.command(['set', 'demuxer-readahead-secs', '15']);
-      await mpv?.command(['set', 'demuxer-max-bytes', '16777216']); // 16 MB max preview buffer
+      const previewProps = <String, String>{
+        'aid': 'no',
+        'sid': 'no',
+        'pause': 'yes',
+        'hls-bitrate': 'min', // Pick lowest HLS rendition for ultra-fast thumbnail frame seeks
+        'hr-seek': 'no', // Lightning-fast keyframe seek
+        'cache': 'yes',
+        'cache-secs': '8',
+        'demuxer-readahead-secs': '8',
+        'demuxer-max-bytes': '12582912', // 12 MB max preview buffer
+        'demuxer-lavf-probesize': '262144',
+        'demuxer-lavf-analyzeduration': '0.5',
+        'force-seekable': 'yes',
+        'hwdec': 'auto-safe',
+      };
+      for (final entry in previewProps.entries) {
+        try {
+          await mpv?.setProperty(entry.key, entry.value);
+        } catch (_) {}
+      }
     } catch (e) {
       debugPrint('[PlayerScreen] setupMpvPreviewOptions error: $e');
     }
@@ -753,23 +779,59 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     if (_previewPlayer == null) return;
     if (_lastPreviewMediaUri == media.uri) return;
     _lastPreviewMediaUri = media.uri;
+    if (_previewHasVideoFrame && mounted) {
+      setState(() => _previewHasVideoFrame = false);
+    } else {
+      _previewHasVideoFrame = false;
+    }
     try {
+      // Apply low-bitrate & keyframe options BEFORE open() so HLS picks the lightest variant
+      await _setupMpvPreviewOptions();
       await _previewPlayer!.open(media, play: false);
       await _setupMpvPreviewOptions();
+      // Prime first frame at current position so initial hover/scrub renders instantly
+      if (_position > Duration.zero) {
+        try {
+          await _previewPlayer!.seek(_position);
+        } catch (_) {}
+      }
     } catch (e) {
       debugPrint('[PlayerScreen] syncPreviewMedia error: $e');
     }
   }
 
   /// Seeks the preview player to the targeted seekbar scrub/hover position.
-  void _onSeekPreviewChanged(Duration target) {
-    if (_previewPlayer == null || Platform.environment.containsKey('FLUTTER_TEST')) return;
+  void _onSeekPreviewChanged(Duration target, {bool immediate = false}) {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    if (_previewPlayer == null) {
+      _initPreviewPlayer();
+    }
+    if (_previewPlayer == null) return;
+
+    // Self-heal if preview media wasn't synced yet (e.g. restored session)
+    if (_lastPreviewMediaUri == null) {
+      final activeMedias = _player.state.playlist.medias;
+      if (activeMedias.isNotEmpty) {
+        unawaited(_syncPreviewMedia(activeMedias.first));
+      }
+    }
+
     if (_lastPreviewSeekTarget != null &&
         (_lastPreviewSeekTarget!.inSeconds - target.inSeconds).abs() == 0) {
       return;
     }
+
+    final shouldRunImmediately = immediate || _lastPreviewSeekTarget == null;
     _previewSeekDebounce?.cancel();
-    _previewSeekDebounce = Timer(const Duration(milliseconds: 60), () {
+    if (shouldRunImmediately) {
+      _lastPreviewSeekTarget = target;
+      try {
+        _previewPlayer!.seek(target);
+      } catch (_) {}
+      return;
+    }
+
+    _previewSeekDebounce = Timer(const Duration(milliseconds: 70), () {
       if (!mounted || _previewPlayer == null) return;
       _lastPreviewSeekTarget = target;
       try {
@@ -1112,6 +1174,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     // Cancel local stream listeners before transferring ownership to MiniPlayerNotifier
     _controlsTimer?.cancel();
     _previewSeekDebounce?.cancel();
+    _previewWidthSub?.cancel();
+    _previewWidthSub = null;
     _volumeIndicatorTimer?.cancel();
     _brightnessIndicatorTimer?.cancel();
     _lockedOverlayTimer?.cancel();
@@ -1322,6 +1386,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
     _controlsTimer?.cancel();
     _previewSeekDebounce?.cancel();
+    _previewWidthSub?.cancel();
+    _previewWidthSub = null;
     _volumeIndicatorTimer?.cancel();
     _brightnessIndicatorTimer?.cancel();
     _lockedOverlayTimer?.cancel();
@@ -2999,6 +3065,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           try {
             final media = Media(prevUrl, httpHeaders: prevHeaders);
             await _player.open(media, play: wasPlaying);
+            unawaited(_syncPreviewMedia(media));
             await _player.setSubtitleTrack(SubtitleTrack.no());
             await _player.setVolume(_volume);
             await _player.setRate(_playbackSpeed);
@@ -9283,23 +9350,45 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                                        child: LayoutBuilder(
                                                          builder: (context, constraints) {
                                                            final trackWidth = constraints.maxWidth;
+                                                           const double trackInset = 14.0;
+                                                           final effectiveTrackWidth = math.max(
+                                                             1.0,
+                                                             trackWidth - (trackInset * 2),
+                                                           );
+
+                                                           void handleDesktopHover(double localDx) {
+                                                             if (trackWidth <= 0 || _duration.inSeconds <= 0) return;
+                                                             _resetControlsTimer();
+                                                             final clampedDx = localDx
+                                                                 .clamp(
+                                                                   trackInset,
+                                                                   math.max(trackInset, trackWidth - trackInset),
+                                                                 )
+                                                                 .toDouble();
+                                                             final percent = ((clampedDx - trackInset) / effectiveTrackWidth)
+                                                                 .clamp(0.0, 1.0);
+                                                             final targetSec = percent * _duration.inSeconds;
+                                                             final targetDuration = Duration(seconds: targetSec.round());
+                                                             final wasHovering = _isHoveringSeekbar;
+                                                             setState(() {
+                                                               _isHoveringSeekbar = true;
+                                                               _hoverSeekbarX = clampedDx;
+                                                               _previewTargetDuration = targetDuration;
+                                                             });
+                                                             _onSeekPreviewChanged(
+                                                               targetDuration,
+                                                               immediate: !wasHovering,
+                                                             );
+                                                           }
+
                                                            return Stack(
                                                              clipBehavior: Clip.none,
                                                              alignment: Alignment.center,
                                                              children: [
                                                                MouseRegion(
-                                                                 onHover: (event) {
-                                                                   if (trackWidth <= 0) return;
-                                                                   final percent = (event.localPosition.dx / trackWidth).clamp(0.0, 1.0);
-                                                                   final targetSec = percent * _duration.inSeconds;
-                                                                   final targetDuration = Duration(seconds: targetSec.toInt());
-                                                                   setState(() {
-                                                                     _isHoveringSeekbar = true;
-                                                                     _hoverSeekbarX = event.localPosition.dx;
-                                                                     _previewTargetDuration = targetDuration;
-                                                                   });
-                                                                   _onSeekPreviewChanged(targetDuration);
-                                                                 },
+                                                                 key: const Key('player_seekbar_mouse_region'),
+                                                                 onEnter: (event) => handleDesktopHover(event.localPosition.dx),
+                                                                 onHover: (event) => handleDesktopHover(event.localPosition.dx),
                                                                  onExit: (_) {
                                                                    if (_isHoveringSeekbar) {
                                                                      setState(() => _isHoveringSeekbar = false);
@@ -9314,13 +9403,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                                                        enabledThumbRadius: 6,
                                                                      ),
                                                                      overlayShape: const RoundSliderOverlayShape(
-                                                                       overlayRadius: 14,
+                                                                       overlayRadius: trackInset,
                                                                      ),
                                                                      activeTrackColor: AppColors.primary,
                                                                      inactiveTrackColor: Colors.white24,
                                                                      thumbColor: AppColors.primary,
                                                                    ),
                                                                    child: Slider(
+                                                                     key: const Key('player_timeline_slider'),
                                                                      value: _duration.inSeconds > 0
                                                                          ? (_isScrubbingTouch
                                                                              ? _previewTargetDuration.inSeconds
@@ -9338,21 +9428,24 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                                                        _resetControlsTimer();
                                                                        final total = _duration.inSeconds > 0 ? _duration.inSeconds : 1;
                                                                        final percent = (v / total).clamp(0.0, 1.0);
-                                                                       final targetDuration = Duration(seconds: v.toInt());
+                                                                       final targetDuration = Duration(seconds: v.round());
                                                                        setState(() {
                                                                          _isScrubbingTouch = true;
-                                                                         _hoverSeekbarX = percent * trackWidth;
+                                                                         _hoverSeekbarX = trackInset + (percent * effectiveTrackWidth);
                                                                          _previewTargetDuration = targetDuration;
                                                                        });
-                                                                       _onSeekPreviewChanged(targetDuration);
+                                                                       _onSeekPreviewChanged(
+                                                                         targetDuration,
+                                                                         immediate: true,
+                                                                       );
                                                                      },
                                                                      onChanged: (v) {
                                                                        _resetControlsTimer();
                                                                        final total = _duration.inSeconds > 0 ? _duration.inSeconds : 1;
                                                                        final percent = (v / total).clamp(0.0, 1.0);
-                                                                       final targetDuration = Duration(seconds: v.toInt());
+                                                                       final targetDuration = Duration(seconds: v.round());
                                                                        setState(() {
-                                                                         _hoverSeekbarX = percent * trackWidth;
+                                                                         _hoverSeekbarX = trackInset + (percent * effectiveTrackWidth);
                                                                          _previewTargetDuration = targetDuration;
                                                                        });
                                                                        _onSeekPreviewChanged(targetDuration);
@@ -9364,6 +9457,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                                                        });
                                                                        _previewSeekDebounce?.cancel();
                                                                        _lastPreviewSeekTarget = null;
+                                                                       _resetControlsTimer();
                                                                      },
                                                                    ),
                                                                  ),
@@ -9378,6 +9472,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                                                    pointerPositionX: _hoverSeekbarX,
                                                                    trackWidth: trackWidth,
                                                                    previewVideoController: _previewVideoController,
+                                                                   hasLivePreviewFrame: _previewHasVideoFrame,
                                                                  ),
                                                              ],
                                                            );

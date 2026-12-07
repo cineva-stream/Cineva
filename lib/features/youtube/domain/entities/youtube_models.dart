@@ -154,9 +154,39 @@ class YouTubeSubtitleCue {
   });
 }
 
+/// Resolved playable stream target for a requested YouTube quality label.
+class YouTubeResolvedPlaybackTarget {
+  final String videoUrl;
+  final String? separateAudioUrl;
+  final String resolvedQuality;
+  final String userAgent;
+  final bool isMuxed;
+  final bool isHls;
+
+  const YouTubeResolvedPlaybackTarget({
+    required this.videoUrl,
+    this.separateAudioUrl,
+    required this.resolvedQuality,
+    required this.userAgent,
+    this.isMuxed = false,
+    this.isHls = false,
+  });
+
+  /// True when [videoUrl] is a video-only adaptive stream that requires pairing
+  /// with [separateAudioUrl] via `AudioTrack.uri`.
+  bool get needsSeparateAudio =>
+      !isMuxed &&
+      !isHls &&
+      separateAudioUrl != null &&
+      separateAudioUrl!.isNotEmpty;
+}
+
 /// Full metadata, direct ad-free stream URLs, related videos, captions, and viewer comments
 /// for a playing YouTube video.
 class YouTubeVideoDetail {
+  static const String defaultAndroidStreamUserAgent =
+      'com.google.android.youtube/20.03.02 (Linux; U; Android 14) gzip';
+
   final YouTubeVideoItem video;
   final String description;
   final String likeCountText;
@@ -166,15 +196,29 @@ class YouTubeVideoDetail {
   /// and 5-second dwell inline autoplay on Home.
   final String? muxedStreamUrl;
 
-  /// Map of quality labels (`'1080p'`, `'720p'`, `'480p'`, `'360p'`) to direct
-  /// `googlevideo.com` MP4 video stream URLs.
+  /// Map of quality labels (`'2160p'`, `'1440p'`, `'1080p'`, `'720p'`, `'480p'`, `'360p'`)
+  /// to direct `googlevideo.com` codec-prioritized video stream URLs.
   final Map<String, String> qualityVideoUrls;
 
-  /// Direct M4A audio stream URL (`itag 140` 128kbps) paired with adaptive HD video streams.
+  /// Canonical quality labels whose URL in [qualityVideoUrls] already includes
+  /// muxed audio (e.g. `{'360p'}` from `itag 18`), requiring no external audio track.
+  final Set<String> muxedQualities;
+
+  /// Direct high-quality audio stream URL (prioritizing `itag 140` 128kbps M4A)
+  /// paired with adaptive HD/4K video streams.
   final String? audioStreamUrl;
 
-  /// Direct HLS manifest URL if provided (e.g. for live streams).
+  /// Direct HLS manifest URL if provided (e.g. for live streams or iOS VOD fallback).
   final String? hlsManifestUrl;
+
+  /// Exact HTTP `User-Agent` belonging to the InnerTube client (`ANDROID`,
+  /// `ANDROID_VR`, or `IOS`) that produced these stream URLs so `googlevideo.com`
+  /// never rejects requests with HTTP 403.
+  final String streamUserAgent;
+
+  /// Timestamp when the signed `googlevideo.com` URLs were fetched (used to
+  /// proactively refresh streams during multi-hour viewing sessions).
+  final DateTime? streamsFetchedAt;
 
   /// Official YouTube caption / subtitle tracks (`CC`) available for this video.
   final List<YouTubeCaptionTrack> captionTracks;
@@ -190,13 +234,194 @@ class YouTubeVideoDetail {
     this.subscriberCountText = '',
     this.muxedStreamUrl,
     this.qualityVideoUrls = const {},
+    this.muxedQualities = const {},
     this.audioStreamUrl,
     this.hlsManifestUrl,
+    this.streamUserAgent = defaultAndroidStreamUserAgent,
+    this.streamsFetchedAt,
     this.captionTracks = const [],
     this.relatedVideos = const [],
     this.comments = const [],
     this.commentCountText = '',
   });
+
+  /// Returns a copy with freshly fetched streaming URLs while preserving all
+  /// page metadata, captions, comments, and related videos.
+  YouTubeVideoDetail copyWithStreams({
+    String? muxedStreamUrl,
+    Map<String, String>? qualityVideoUrls,
+    Set<String>? muxedQualities,
+    String? audioStreamUrl,
+    String? hlsManifestUrl,
+    String? streamUserAgent,
+    DateTime? streamsFetchedAt,
+  }) {
+    return YouTubeVideoDetail(
+      video: video,
+      description: description,
+      likeCountText: likeCountText,
+      subscriberCountText: subscriberCountText,
+      muxedStreamUrl: muxedStreamUrl ?? this.muxedStreamUrl,
+      qualityVideoUrls: qualityVideoUrls ?? this.qualityVideoUrls,
+      muxedQualities: muxedQualities ?? this.muxedQualities,
+      audioStreamUrl: audioStreamUrl ?? this.audioStreamUrl,
+      hlsManifestUrl: hlsManifestUrl ?? this.hlsManifestUrl,
+      streamUserAgent: streamUserAgent ?? this.streamUserAgent,
+      streamsFetchedAt: streamsFetchedAt ?? this.streamsFetchedAt,
+      captionTracks: captionTracks,
+      relatedVideos: relatedVideos,
+      comments: comments,
+      commentCountText: commentCountText,
+    );
+  }
+
+  /// Returns `true` when [quality] (or [url]) already carries muxed audio.
+  bool isQualityMuxed(String quality, {String? url}) {
+    final normalized = normalizeQualityLabel(quality);
+    if (muxedQualities.contains(normalized)) return true;
+    if (muxedStreamUrl != null &&
+        muxedStreamUrl!.isNotEmpty &&
+        url != null &&
+        url == muxedStreamUrl) {
+      return true;
+    }
+    return false;
+  }
+
+  /// Resolves the exact video URL, optional separate audio URL, and matching
+  /// `User-Agent` for [requestedQuality] (`'Auto'`, `'1080p'`, `'720p'`, etc.).
+  YouTubeResolvedPlaybackTarget? resolvePlaybackTarget(
+    String requestedQuality,
+  ) {
+    final cleanReq = requestedQuality.trim();
+    final isAuto = cleanReq.isEmpty || cleanReq.toLowerCase() == 'auto';
+    final hasSeparateAudio =
+        audioStreamUrl != null && audioStreamUrl!.isNotEmpty;
+
+    if (isAuto) {
+      if (video.isLive &&
+          hlsManifestUrl != null &&
+          hlsManifestUrl!.isNotEmpty) {
+        return YouTubeResolvedPlaybackTarget(
+          videoUrl: hlsManifestUrl!,
+          resolvedQuality: 'Auto',
+          userAgent: streamUserAgent,
+          isHls: true,
+        );
+      }
+
+      // Auto mode starts crisp at HD 720p (fast startup + smooth multi-hour buffering)
+      // when paired adaptive audio (or muxed 720p) is available, falling back cleanly
+      // to 480p -> muxed 360p -> HLS -> any available quality.
+      for (final preferred in const ['720p', '480p']) {
+        final url = streamUrlForQuality(preferred);
+        if (url != null && url.isNotEmpty) {
+          final muxed = isQualityMuxed(preferred, url: url);
+          if (muxed || hasSeparateAudio) {
+            return YouTubeResolvedPlaybackTarget(
+              videoUrl: url,
+              separateAudioUrl: muxed ? null : audioStreamUrl,
+              resolvedQuality: preferred,
+              userAgent: streamUserAgent,
+              isMuxed: muxed,
+            );
+          }
+        }
+      }
+
+      if (muxedStreamUrl != null && muxedStreamUrl!.isNotEmpty) {
+        return YouTubeResolvedPlaybackTarget(
+          videoUrl: muxedStreamUrl!,
+          resolvedQuality: '360p',
+          userAgent: streamUserAgent,
+          isMuxed: true,
+        );
+      }
+
+      if (hlsManifestUrl != null && hlsManifestUrl!.isNotEmpty) {
+        return YouTubeResolvedPlaybackTarget(
+          videoUrl: hlsManifestUrl!,
+          resolvedQuality: 'Auto',
+          userAgent: streamUserAgent,
+          isHls: true,
+        );
+      }
+
+      for (final q in availableQualities) {
+        final url = streamUrlForQuality(q);
+        if (url != null && url.isNotEmpty) {
+          final muxed = isQualityMuxed(q, url: url);
+          return YouTubeResolvedPlaybackTarget(
+            videoUrl: url,
+            separateAudioUrl: muxed ? null : audioStreamUrl,
+            resolvedQuality: q,
+            userAgent: streamUserAgent,
+            isMuxed: muxed,
+          );
+        }
+      }
+
+      return null;
+    }
+
+    // Explicit quality selected by user (e.g. 2160p, 1440p, 1080p, 720p, 360p)
+    final canonical = normalizeQualityLabel(cleanReq);
+    final url = streamUrlForQuality(canonical);
+    if (url != null && url.isNotEmpty) {
+      final muxed = isQualityMuxed(canonical, url: url);
+      return YouTubeResolvedPlaybackTarget(
+        videoUrl: url,
+        separateAudioUrl: muxed ? null : audioStreamUrl,
+        resolvedQuality: canonical,
+        userAgent: streamUserAgent,
+        isMuxed: muxed,
+      );
+    }
+
+    if (canonical == '360p' &&
+        muxedStreamUrl != null &&
+        muxedStreamUrl!.isNotEmpty) {
+      return YouTubeResolvedPlaybackTarget(
+        videoUrl: muxedStreamUrl!,
+        resolvedQuality: '360p',
+        userAgent: streamUserAgent,
+        isMuxed: true,
+      );
+    }
+
+    return resolvePlaybackTarget('Auto');
+  }
+
+  /// Returns an ordered fallback quality list (descending resolution down to
+  /// muxed `'360p'`) when [failedQuality] encounters a decode or network error.
+  List<String> fallbackQualitiesAfter(String failedQuality) {
+    final baselineQuality =
+        failedQuality.trim().toLowerCase() == 'auto'
+            ? (resolvePlaybackTarget('Auto')?.resolvedQuality ?? '720p')
+            : normalizeQualityLabel(failedQuality);
+    final failedHeight = extractResolutionHeight(baselineQuality);
+    final candidates = <String>[];
+
+    for (final q in availableQualities) {
+      final canonical = normalizeQualityLabel(q);
+      if (canonical == baselineQuality) continue;
+      final h = extractResolutionHeight(canonical);
+      if (failedHeight <= 0 || (h > 0 && h < failedHeight)) {
+        if (!candidates.contains(canonical)) {
+          candidates.add(canonical);
+        }
+      }
+    }
+
+    if (muxedStreamUrl != null &&
+        muxedStreamUrl!.isNotEmpty &&
+        baselineQuality != '360p' &&
+        !candidates.contains('360p')) {
+      candidates.add('360p');
+    }
+
+    return candidates;
+  }
 
   /// Returns the best playable direct stream URL (muxed MP4, HLS manifest, or adaptive video).
   String? get primaryPlayableUrl {

@@ -56,6 +56,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
   bool _isFullscreen = false;
   bool _isAppInBackground = false;
   String _selectedQuality = 'Auto';
+  String _effectiveAutoQuality = '';
   double _playbackSpeed = 1.0;
   YouTubeCaptionTrack? _selectedCaptionTrack;
   List<YouTubeSubtitleCue> _activeSubtitleCues = const [];
@@ -81,18 +82,36 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
   VideoController? _videoController;
   String? _loadedStreamUrl;
   YouTubeVideoDetail? _restoredPipDetail;
+  YouTubeVideoDetail? _refreshedDetail;
   bool _restoredFromPip = false;
   bool _transferredToPip = false;
+  bool _hasStartedInitialStream = false;
+  bool _hasConfirmedVideoFrame = false;
+  bool _hasTriedRefreshForSwitch = false;
   bool _isPlaying = true;
+  bool _isBuffering = false;
+  bool _isSwitchingQuality = false;
+  bool _isScrubbing = false;
+  double _scrubFraction = 0.0;
+  int _streamSessionToken = 0;
   Duration _position = Duration.zero;
+  Duration _bufferedPosition = Duration.zero;
   Duration _duration = Duration.zero;
+  Duration? _pendingQualitySeekPosition;
   Duration? _lastQualitySwitchResumePosition;
+  String? _activeStreamQualityLabel;
   bool _showControls = true;
   Timer? _hideControlsTimer;
+  Timer? _playbackWatchdogTimer;
 
   StreamSubscription<bool>? _playingSub;
   StreamSubscription<Duration>? _posSub;
+  StreamSubscription<Duration>? _bufferSub;
+  StreamSubscription<bool>? _bufferingSub;
   StreamSubscription<Duration>? _durSub;
+  StreamSubscription<String>? _errorSub;
+  StreamSubscription<VideoParams>? _videoParamsSub;
+  StreamSubscription<int?>? _widthSub;
 
   @visibleForTesting
   Duration? get lastQualitySwitchResumePositionForTest =>
@@ -106,16 +125,39 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
       _selectedCaptionTrack;
 
   @visibleForTesting
-  Duration get positionForTest => _position;
+  Duration get positionForTest => _effectiveDisplayPosition();
+
+  @visibleForTesting
+  Duration get bufferedPositionForTest => _bufferedPosition;
+
+  @visibleForTesting
+  bool get isSwitchingQualityForTest => _isSwitchingQuality;
+
+  @visibleForTesting
+  Duration? get pendingQualitySeekPositionForTest =>
+      _pendingQualitySeekPosition;
+
+  @visibleForTesting
+  int get streamSessionTokenForTest => _streamSessionToken;
 
   @visibleForTesting
   void simulatePositionForTest(Duration pos) {
-    _position = pos;
+    setState(() => _position = pos);
+  }
+
+  @visibleForTesting
+  void simulateBufferedPositionForTest(Duration buf) {
+    setState(() => _bufferedPosition = buf);
   }
 
   @visibleForTesting
   void simulateDurationForTest(Duration dur) {
-    _duration = dur;
+    setState(() => _duration = dur);
+  }
+
+  @visibleForTesting
+  void simulatePlayerPositionEventForTest(Duration pos) {
+    _handlePlayerPositionEvent(pos);
   }
 
   @override
@@ -165,6 +207,8 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
 
   void _applyClaimedPipSession(YouTubePipSession claimed) {
     _restoredFromPip = true;
+    _hasStartedInitialStream = true;
+    _hasConfirmedVideoFrame = true;
     _restoredPipDetail = claimed.detail;
     _activeVideo = claimed.detail.video;
     _player = claimed.player;
@@ -175,12 +219,16 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     _playbackSpeed = claimed.playbackSpeed;
 
     final livePos = claimed.player?.state.position ?? Duration.zero;
+    final liveBuf = claimed.player?.state.buffer ?? Duration.zero;
     final liveDur = claimed.player?.state.duration ?? Duration.zero;
     _position = livePos > claimed.position ? livePos : claimed.position;
+    _bufferedPosition =
+        liveBuf > claimed.bufferedPosition ? liveBuf : claimed.bufferedPosition;
     _duration = liveDur > claimed.duration ? liveDur : claimed.duration;
     _isPlaying = claimed.player != null
         ? claimed.player!.state.playing
         : claimed.isPlaying;
+    _isBuffering = claimed.player?.state.buffering ?? false;
     _attachPlayerListeners(_player);
   }
 
@@ -247,11 +295,84 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     }
   }
 
+  Duration _effectiveDisplayPosition() {
+    if (_isScrubbing && _duration.inMilliseconds > 0) {
+      return Duration(
+        milliseconds: (_duration.inMilliseconds * _scrubFraction).round(),
+      );
+    }
+    if (_pendingQualitySeekPosition != null &&
+        _pendingQualitySeekPosition! > Duration.zero) {
+      return _pendingQualitySeekPosition!;
+    }
+    return _position;
+  }
+
+  void _handlePlayerPositionEvent(Duration pos) {
+    if (!mounted) return;
+    final pending = _pendingQualitySeekPosition;
+    if (pending != null) {
+      if (pending == Duration.zero) {
+        _pendingQualitySeekPosition = null;
+        setState(() {
+          _position = pos;
+          _isSwitchingQuality = false;
+        });
+        return;
+      }
+      // Ignore transient 0:00 / pre-seek position ticks emitted during stop()/open()
+      // while switching resolutions so the timeline NEVER flashes or resets to 00:00.
+      final diffMs = (pos.inMilliseconds - pending.inMilliseconds).abs();
+      if (diffMs <= 3500 || pos >= pending) {
+        _pendingQualitySeekPosition = null;
+        setState(() {
+          _position = pos;
+          _isSwitchingQuality = false;
+        });
+      }
+      return;
+    }
+
+    if (!_isScrubbing) {
+      setState(() => _position = pos);
+    }
+    if (pos > const Duration(milliseconds: 300) && !_hasConfirmedVideoFrame) {
+      _markVideoFrameConfirmed();
+    }
+  }
+
+  void _markVideoFrameConfirmed() {
+    if (!mounted) return;
+    _hasConfirmedVideoFrame = true;
+    _playbackWatchdogTimer?.cancel();
+    if (_isSwitchingQuality && _pendingQualitySeekPosition == null) {
+      setState(() => _isSwitchingQuality = false);
+    }
+  }
+
+  void _cancelPlayerListeners() {
+    _playingSub?.cancel();
+    _playingSub = null;
+    _posSub?.cancel();
+    _posSub = null;
+    _bufferSub?.cancel();
+    _bufferSub = null;
+    _bufferingSub?.cancel();
+    _bufferingSub = null;
+    _durSub?.cancel();
+    _durSub = null;
+    _errorSub?.cancel();
+    _errorSub = null;
+    _videoParamsSub?.cancel();
+    _videoParamsSub = null;
+    _widthSub?.cancel();
+    _widthSub = null;
+  }
+
   void _attachPlayerListeners(Player? p) {
     if (p == null) return;
-    _playingSub?.cancel();
-    _posSub?.cancel();
-    _durSub?.cancel();
+    _cancelPlayerListeners();
+
     _playingSub = p.stream.playing.listen((playing) {
       if (mounted) {
         setState(() => _isPlaying = playing);
@@ -260,12 +381,73 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
         }
       }
     });
-    _posSub = p.stream.position.listen((pos) {
-      if (mounted) setState(() => _position = pos);
+    _posSub = p.stream.position.listen(_handlePlayerPositionEvent);
+    _bufferSub = p.stream.buffer.listen((buf) {
+      if (!mounted) return;
+      // Ignore transient 0 buffer reset while switching quality mid-flight
+      if (_pendingQualitySeekPosition != null && buf == Duration.zero) return;
+      if (buf != _bufferedPosition) {
+        setState(() => _bufferedPosition = buf);
+      }
+    });
+    _bufferingSub = p.stream.buffering.listen((buffering) {
+      if (!mounted) return;
+      if (buffering != _isBuffering) {
+        setState(() => _isBuffering = buffering);
+      }
     });
     _durSub = p.stream.duration.listen((dur) {
-      if (mounted) setState(() => _duration = dur);
+      if (!mounted || dur <= Duration.zero) return;
+      if (dur != _duration) {
+        setState(() => _duration = dur);
+      }
     });
+    _videoParamsSub = p.stream.videoParams.listen((params) {
+      if ((params.w ?? 0) > 0 && (params.h ?? 0) > 0) {
+        _markVideoFrameConfirmed();
+      }
+    });
+    _widthSub = p.stream.width.listen((w) {
+      if ((w ?? 0) > 0) {
+        _markVideoFrameConfirmed();
+      }
+    });
+    _errorSub = p.stream.error.listen((err) {
+      final msg = err.toLowerCase();
+      final isFatalStreamError =
+          msg.contains('403') ||
+          msg.contains('404') ||
+          msg.contains('410') ||
+          msg.contains('failed to open') ||
+          msg.contains('could not open') ||
+          msg.contains('error opening') ||
+          msg.contains('codec') ||
+          msg.contains('demuxer') ||
+          msg.contains('io error') ||
+          msg.contains('end of file');
+      if (!isFatalStreamError || !mounted) return;
+      final activeDetail = _currentActiveDetail();
+      if (activeDetail == null) return;
+      _triggerPlaybackRecovery(
+        activeDetail,
+        failedQuality: _activeStreamQualityLabel ?? _selectedQuality,
+        resumePosition: _effectiveDisplayPosition(),
+        shouldPlay: _isPlaying,
+        token: _streamSessionToken,
+      );
+    });
+  }
+
+  YouTubeVideoDetail? _currentActiveDetail() {
+    if (_refreshedDetail != null &&
+        _refreshedDetail!.video.videoId == _activeVideo.videoId) {
+      return _refreshedDetail;
+    }
+    if (_restoredPipDetail != null &&
+        _restoredPipDetail!.video.videoId == _activeVideo.videoId) {
+      return _restoredPipDetail;
+    }
+    return ref.read(youtubeVideoDetailProvider(_activeVideo)).valueOrNull;
   }
 
   void _recordActiveVideoInHistory(YouTubeVideoItem video) {
@@ -283,9 +465,8 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _hideControlsTimer?.cancel();
-    _playingSub?.cancel();
-    _posSub?.cancel();
-    _durSub?.cancel();
+    _playbackWatchdogTimer?.cancel();
+    _cancelPlayerListeners();
     if (!_transferredToPip) {
       YouTubeMediaNotificationService.instance.setActionHandler(null);
       YouTubeMediaNotificationService.instance.dismiss();
@@ -300,12 +481,8 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     YouTubeVideoDetail detail,
   ) {
     _hideControlsTimer?.cancel();
-    _playingSub?.cancel();
-    _playingSub = null;
-    _posSub?.cancel();
-    _posSub = null;
-    _durSub?.cancel();
-    _durSub = null;
+    _playbackWatchdogTimer?.cancel();
+    _cancelPlayerListeners();
     _transferredToPip = true;
     enforceYouTubeScreenOrientation(
       isFullscreenPlayer: false,
@@ -313,13 +490,14 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     );
 
     ref.read(youtubePipProvider.notifier).enterPip(
-      detail: detail,
+      detail: _refreshedDetail ?? detail,
       player: _player,
       videoController: _videoController,
       loadedStreamUrl: _loadedStreamUrl,
       selectedQuality: _selectedQuality,
       playbackSpeed: _playbackSpeed,
-      position: _position,
+      position: _effectiveDisplayPosition(),
+      bufferedPosition: _bufferedPosition,
       duration: _duration,
       isPlaying: _isPlaying,
     );
@@ -334,130 +512,402 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     } catch (_) {}
   }
 
+  Future<void> _configurePlayerForYouTubeStreaming(
+    Player player,
+    String userAgent,
+  ) async {
+    final dynPlatform = player.platform as dynamic;
+    final props = <String, String>{
+      'user-agent': userAgent,
+      'cache': 'yes',
+      'cache-pause': 'yes',
+      'cache-pause-initial': 'yes',
+      'cache-pause-wait': '1',
+      // 48 MiB forward cache + 16 MiB back cache: smooth multi-hour range streaming
+      // & instant -10s rewind without exhausting mobile RAM.
+      'demuxer-max-bytes': '50331648',
+      'demuxer-max-back-bytes': '16777216',
+      'demuxer-readahead-secs': '45',
+      'force-seekable': 'yes',
+      'hwdec': 'auto-safe',
+      'ytdl': 'no',
+      // Explicitly clear legacy `audio-files` (which splits URLs on ':' in Linux/Android!)
+      'audio-files': '',
+      'stream-lavf-o':
+          'reconnect=1,reconnect_streamed=1,reconnect_delay_max=5,reconnect_on_network_error=1',
+    };
+    for (final entry in props.entries) {
+      try {
+        await dynPlatform.setProperty(entry.key, entry.value);
+      } catch (_) {}
+    }
+  }
+
   Future<void> _initOrSwitchStream(
     YouTubeVideoDetail detail, {
     String? forceQuality,
+    Duration? explicitResumePosition,
+    bool isRecoveryAttempt = false,
   }) async {
     final bool isQualitySwitch = forceQuality != null;
+    final activeDetail =
+        (_refreshedDetail != null &&
+                _refreshedDetail!.video.videoId == detail.video.videoId)
+            ? _refreshedDetail!
+            : detail;
 
-    // If this screen was restored from an active PiP session (or already has an active
-    // stream loaded) and the user is NOT switching qualities, keep the existing playback
-    // running without re-opening the stream (which would reset playback to 0:00).
+    // Prevent `build()`'s post-frame callback from re-opening or colliding with
+    // an already-started stream or an active quality switch.
     if (!isQualitySwitch &&
+        !isRecoveryAttempt &&
         (_restoredFromPip ||
+            _hasStartedInitialStream ||
             (_loadedStreamUrl != null && _loadedStreamUrl!.isNotEmpty))) {
-      _loadedStreamUrl ??= detail.primaryPlayableUrl;
+      _loadedStreamUrl ??= activeDetail.primaryPlayableUrl;
       return;
     }
 
-    final Duration resumePosition = _position > Duration.zero
-        ? _position
-        : Duration.zero;
+    final Duration resumePosition = explicitResumePosition ??
+        _pendingQualitySeekPosition ??
+        (_position > Duration.zero
+            ? _position
+            : (_player?.state.position ?? Duration.zero));
     final bool shouldPlay =
-        (isQualitySwitch || _restoredFromPip) ? _isPlaying : true;
+        (isQualitySwitch || _restoredFromPip || isRecoveryAttempt)
+            ? _isPlaying
+            : true;
 
-    if (isQualitySwitch) {
+    final requestedQuality = forceQuality ?? _selectedQuality;
+    final target = activeDetail.resolvePlaybackTarget(requestedQuality);
+
+    final isTestEnv = Platform.environment.containsKey('FLUTTER_TEST');
+
+    if (isQualitySwitch && mounted) {
       setState(() {
         _selectedQuality = forceQuality;
         _lastQualitySwitchResumePosition = resumePosition;
+        if (resumePosition > Duration.zero) {
+          _pendingQualitySeekPosition = resumePosition;
+        }
+        _isSwitchingQuality = !isTestEnv;
+        if (target != null && forceQuality.toLowerCase() == 'auto') {
+          _effectiveAutoQuality = target.resolvedQuality;
+        }
+      });
+    } else if (target != null &&
+        _selectedQuality.toLowerCase() == 'auto' &&
+        mounted) {
+      setState(() {
+        _effectiveAutoQuality = target.resolvedQuality;
       });
     }
 
-    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    _hasStartedInitialStream = true;
+    final int token = ++_streamSessionToken;
 
-    String? targetUrl;
-    String? separateAudioUrl;
-
-    final resolvedForcedUrl = forceQuality != null
-        ? detail.streamUrlForQuality(forceQuality)
-        : null;
-    if (resolvedForcedUrl != null && resolvedForcedUrl.isNotEmpty) {
-      targetUrl = resolvedForcedUrl;
-      if (targetUrl != detail.muxedStreamUrl) {
-        separateAudioUrl = detail.audioStreamUrl;
-      }
-    } else {
-      targetUrl = detail.primaryPlayableUrl;
-      if (targetUrl != null &&
-          targetUrl != detail.muxedStreamUrl &&
-          targetUrl != detail.hlsManifestUrl) {
-        separateAudioUrl = detail.audioStreamUrl;
-      }
+    if (!isRecoveryAttempt) {
+      _hasTriedRefreshForSwitch = false;
     }
 
-    if (targetUrl == null ||
-        targetUrl.isEmpty ||
-        targetUrl == _loadedStreamUrl) {
+    if (isTestEnv) {
       return;
     }
-    _loadedStreamUrl = targetUrl;
+
+    if (target == null || target.videoUrl.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _isSwitchingQuality = false;
+          _pendingQualitySeekPosition = null;
+        });
+      }
+      return;
+    }
+
+    // Avoid redundant reopen if the exact same video+audio target is already playing
+    // unless this is an explicit recovery retry.
+    if (!isRecoveryAttempt &&
+        target.videoUrl == _loadedStreamUrl &&
+        _hasConfirmedVideoFrame) {
+      if (mounted) {
+        setState(() {
+          _isSwitchingQuality = false;
+          _pendingQualitySeekPosition = null;
+        });
+      }
+      return;
+    }
+
+    _loadedStreamUrl = target.videoUrl;
+    _activeStreamQualityLabel = target.resolvedQuality;
+    _hasConfirmedVideoFrame = false;
+    _playbackWatchdogTimer?.cancel();
+
+    if (mounted) {
+      setState(() {
+        _isBuffering = true;
+        if (resumePosition > Duration.zero) {
+          _pendingQualitySeekPosition = resumePosition;
+          _bufferedPosition = resumePosition;
+        } else {
+          _bufferedPosition = Duration.zero;
+        }
+      });
+    }
 
     try {
       if (_player == null) {
-        final p = Player();
+        final p = Player(
+          configuration: const PlayerConfiguration(
+            bufferSize: 32 * 1024 * 1024,
+          ),
+        );
         _player = p;
         _videoController = VideoController(p);
         _attachPlayerListeners(p);
       }
 
-      if (separateAudioUrl != null && separateAudioUrl.isNotEmpty) {
-        try {
-          final dynPlatform = _player!.platform as dynamic;
-          await dynPlatform.setProperty('audio-files', separateAudioUrl);
-        } catch (_) {}
-      } else {
-        try {
-          final dynPlatform = _player!.platform as dynamic;
-          await dynPlatform.setProperty('audio-files', '');
-        } catch (_) {}
-      }
+      await _configurePlayerForYouTubeStreaming(_player!, target.userAgent);
+      if (!mounted || token != _streamSessionToken) return;
+
+      final bool needsPostReadySetup =
+          target.needsSeparateAudio || resumePosition > Duration.zero;
+
+      // Start playback watchdog so a stalled or undecodable rendition NEVER leaves
+      // the user stuck on a black screen.
+      _startPlaybackWatchdog(
+        activeDetail,
+        attemptedQuality: target.resolvedQuality,
+        resumePosition: resumePosition,
+        shouldPlay: shouldPlay,
+        token: token,
+      );
 
       await _player!.open(
         Media(
-          targetUrl,
+          target.videoUrl,
           start: resumePosition > Duration.zero ? resumePosition : null,
-          httpHeaders: const {
-            'User-Agent':
-                'com.google.android.youtube/20.03.02 (Linux; U; Android 14) gzip',
-          },
+          httpHeaders: {'User-Agent': target.userAgent},
         ),
-        play: shouldPlay,
+        play: needsPostReadySetup ? false : shouldPlay,
       );
-      if (_playbackSpeed != 1.0) {
-        await _player!.setRate(_playbackSpeed);
-      }
+      if (!mounted || token != _streamSessionToken) return;
 
-      // Post-open seek guard so adaptive & muxed streams reliably resume at the exact timestamp
-      if (resumePosition > Duration.zero) {
-        try {
-          await _player!.stream.duration
-              .firstWhere((d) => d > Duration.zero)
-              .timeout(const Duration(seconds: 4));
-          if (mounted && _player != null) {
-            await _player!.seek(resumePosition);
-            if (shouldPlay) {
-              await _player!.play();
+      if (needsPostReadySetup) {
+        // Wait until the video demuxer finishes opening before attaching external audio
+        // or verifying the exact seek timestamp.
+        if (_player!.state.duration <= Duration.zero) {
+          try {
+            await _player!.stream.duration
+                .firstWhere((d) => d > Duration.zero)
+                .timeout(const Duration(seconds: 7));
+          } catch (_) {}
+        }
+        if (!mounted || token != _streamSessionToken) return;
+
+        // Attach paired adaptive M4A/Opus audio via `AudioTrack.uri` (`audio-add`),
+        // which passes the URL as a single intact argument (fixing the ':' colon split bug!).
+        if (target.needsSeparateAudio) {
+          try {
+            await _player!.setAudioTrack(
+              AudioTrack.uri(
+                target.separateAudioUrl!,
+                title: 'YouTube Audio',
+              ),
+            );
+          } catch (_) {}
+        }
+        if (!mounted || token != _streamSessionToken) return;
+
+        // Guarantee exact timestamp resume (never resets to 00:00!)
+        if (resumePosition > Duration.zero) {
+          try {
+            final currentPos = _player!.state.position;
+            if ((currentPos.inMilliseconds - resumePosition.inMilliseconds)
+                    .abs() >
+                1200) {
+              await _player!.seek(resumePosition);
+              await Future<void>.delayed(const Duration(milliseconds: 180));
+              if (!mounted || token != _streamSessionToken) return;
+              final settledPos = _player!.state.position;
+              if ((settledPos.inMilliseconds - resumePosition.inMilliseconds)
+                      .abs() >
+                  2500) {
+                await _player!.seek(resumePosition);
+              }
             }
+          } catch (_) {}
+        }
+
+        if (_playbackSpeed != 1.0) {
+          try {
+            await _player!.setRate(_playbackSpeed);
+          } catch (_) {}
+        }
+
+        if (shouldPlay) {
+          await _player!.play();
+        }
+
+        // Release position lock safely once playback settles if no exact tick matched yet
+        Future<void>.delayed(const Duration(milliseconds: 1800), () {
+          if (mounted && token == _streamSessionToken) {
+            setState(() {
+              _pendingQualitySeekPosition = null;
+              _isSwitchingQuality = false;
+            });
           }
-        } catch (_) {}
+        });
+      } else {
+        if (_playbackSpeed != 1.0) {
+          try {
+            await _player!.setRate(_playbackSpeed);
+          } catch (_) {}
+        }
+        if (mounted && token == _streamSessionToken) {
+          setState(() {
+            _pendingQualitySeekPosition = null;
+            _isSwitchingQuality = false;
+          });
+        }
       }
 
       _scheduleHideControls();
-    } catch (_) {}
+    } catch (_) {
+      if (mounted && token == _streamSessionToken) {
+        _triggerPlaybackRecovery(
+          activeDetail,
+          failedQuality: target.resolvedQuality,
+          resumePosition: resumePosition,
+          shouldPlay: shouldPlay,
+          token: token,
+        );
+      }
+    }
+  }
+
+  void _startPlaybackWatchdog(
+    YouTubeVideoDetail detail, {
+    required String attemptedQuality,
+    required Duration resumePosition,
+    required bool shouldPlay,
+    required int token,
+  }) {
+    _playbackWatchdogTimer?.cancel();
+    _playbackWatchdogTimer = Timer(const Duration(seconds: 8), () {
+      if (!mounted || token != _streamSessionToken || _hasConfirmedVideoFrame) {
+        return;
+      }
+      _triggerPlaybackRecovery(
+        detail,
+        failedQuality: attemptedQuality,
+        resumePosition: resumePosition,
+        shouldPlay: shouldPlay,
+        token: token,
+      );
+    });
+  }
+
+  Future<void> _triggerPlaybackRecovery(
+    YouTubeVideoDetail detail, {
+    required String failedQuality,
+    required Duration resumePosition,
+    required bool shouldPlay,
+    required int token,
+  }) async {
+    if (!mounted || token != _streamSessionToken) return;
+    _playbackWatchdogTimer?.cancel();
+
+    // 1. First recovery pass: refresh signed googlevideo.com URLs (fixes 403 & multi-hour expiry)
+    if (!_hasTriedRefreshForSwitch) {
+      _hasTriedRefreshForSwitch = true;
+      final fresh = await ref
+          .read(youtubeInnerTubeServiceProvider)
+          .refreshStreamsOnly(
+            detail,
+            language: ref.read(appLanguageProvider),
+          );
+      if (!mounted || token != _streamSessionToken) return;
+      if (fresh != null) {
+        _refreshedDetail = fresh;
+        _loadedStreamUrl = null;
+        await _initOrSwitchStream(
+          fresh,
+          forceQuality: _selectedQuality,
+          explicitResumePosition: resumePosition,
+          isRecoveryAttempt: true,
+        );
+        return;
+      }
+    }
+
+    // 2. Second recovery pass: gracefully step down to the next compatible quality
+    //    at the exact same timestamp so the user NEVER sees a permanent black screen.
+    final activeDetail = _refreshedDetail ?? detail;
+    final fallbacks = activeDetail.fallbackQualitiesAfter(failedQuality);
+    if (fallbacks.isNotEmpty) {
+      final nextQuality = fallbacks.first;
+      if (mounted) {
+        final s = ref.read(appStringsProvider);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              backgroundColor: AppColors.surfaceElevated,
+              duration: const Duration(seconds: 2),
+              content: Text(
+                s.ytQualityAdjustedNotice(nextQuality),
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                ),
+              ),
+            ),
+          );
+      }
+      _loadedStreamUrl = null;
+      await _initOrSwitchStream(
+        activeDetail,
+        forceQuality: nextQuality,
+        explicitResumePosition: resumePosition,
+        isRecoveryAttempt: true,
+      );
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isBuffering = false;
+        _isSwitchingQuality = false;
+        _pendingQualitySeekPosition = null;
+      });
+    }
   }
 
   void _switchToRelatedVideo(YouTubeVideoItem nextVideo) {
+    _playbackWatchdogTimer?.cancel();
     _recordActiveVideoInHistory(nextVideo);
     setState(() {
       _activeVideo = nextVideo;
       _restoredFromPip = false;
       _restoredPipDetail = null;
+      _refreshedDetail = null;
       _loadedStreamUrl = null;
+      _hasStartedInitialStream = false;
+      _hasConfirmedVideoFrame = false;
+      _hasTriedRefreshForSwitch = false;
+      _selectedQuality = 'Auto';
+      _effectiveAutoQuality = '';
+      _activeStreamQualityLabel = null;
       _isDescriptionExpanded = false;
       _isLiked = false;
       _isDisliked = false;
+      _isBuffering = false;
+      _isSwitchingQuality = false;
+      _isScrubbing = false;
       _position = Duration.zero;
+      _bufferedPosition = Duration.zero;
       _duration = Duration.zero;
+      _pendingQualitySeekPosition = null;
       _lastQualitySwitchResumePosition = null;
       _selectedCaptionTrack = null;
       _activeSubtitleCues = const [];
@@ -847,7 +1297,10 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            _selectedQuality,
+                            _selectedQuality.toLowerCase() == 'auto' &&
+                                    _effectiveAutoQuality.isNotEmpty
+                                ? 'Auto ($_effectiveAutoQuality)'
+                                : _selectedQuality,
                             style: GoogleFonts.plusJakartaSans(
                               color: const Color(0xFFAAAAAA),
                               fontSize: 13.5,
@@ -974,8 +1427,10 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         ),
                         onTap: () {
                           Navigator.of(modalContext).pop();
-                          _loadedStreamUrl = null;
-                          _initOrSwitchStream(detail, forceQuality: q);
+                          _initOrSwitchStream(
+                            _refreshedDetail ?? detail,
+                            forceQuality: q,
+                          );
                         },
                       ),
                   ] else if (activeSection == 'speed') ...[
@@ -1085,6 +1540,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     final subscriptions = ref.watch(youtubeSubscriptionsProvider);
 
     final detail =
+        _refreshedDetail ??
         detailAsync.valueOrNull ??
         _restoredPipDetail ??
         YouTubeVideoDetail(
@@ -1092,9 +1548,13 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
           description: '',
         );
 
-    if (detailAsync.hasValue && !_restoredFromPip) {
+    if (detailAsync.hasValue &&
+        !_restoredFromPip &&
+        !_hasStartedInitialStream) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _initOrSwitchStream(detail);
+        if (mounted && !_hasStartedInitialStream) {
+          _initOrSwitchStream(detail);
+        }
       });
     }
 
@@ -1923,9 +2383,17 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     YouTubeVideoDetail detail,
   ) {
     final video = detail.video;
+    final displayPosition = _effectiveDisplayPosition();
     final progress = _duration.inMilliseconds > 0
-        ? (_position.inMilliseconds / _duration.inMilliseconds).clamp(0.0, 1.0)
+        ? (displayPosition.inMilliseconds / _duration.inMilliseconds)
+            .clamp(0.0, 1.0)
         : 0.0;
+    final rawBufferedProgress = _duration.inMilliseconds > 0
+        ? (_bufferedPosition.inMilliseconds / _duration.inMilliseconds)
+            .clamp(0.0, 1.0)
+        : 0.0;
+    final bufferedProgress =
+        rawBufferedProgress < progress ? progress : rawBufferedProgress;
     final activeCaptionText = _activeCaptionTextForCurrentPosition();
     final viewPadding = MediaQuery.viewPaddingOf(context);
     final double fullscreenHorizontalInset = _isFullscreen
@@ -1953,6 +2421,19 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                 imageUrl: video.highResThumbnailUrl,
                 fit: BoxFit.cover,
                 errorWidget: (_, _, _) => Container(color: Colors.black),
+              ),
+
+            // Non-intrusive buffering / quality-switch spinner when controls are hidden
+            if ((_isBuffering || _isSwitchingQuality) && !_showControls)
+              const Center(
+                child: SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3.0,
+                    color: Colors.white,
+                  ),
+                ),
               ),
 
             // Active YouTube Subtitle (CC) Overlay
@@ -2044,7 +2525,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                       ),
                     ),
 
-                    // Center Play / Pause & Seek +/-10s Controls
+                    // Center Play / Pause & Seek +/-10s Controls (with live buffering spinner)
                     Center(
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -2057,7 +2538,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             ),
                             onPressed: () {
                               _seekToPosition(
-                                _position - const Duration(seconds: 10),
+                                displayPosition - const Duration(seconds: 10),
                               );
                             },
                           ),
@@ -2069,19 +2550,27 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               color: Colors.black.withValues(alpha: 0.55),
                               shape: BoxShape.circle,
                             ),
-                            child: IconButton(
-                              iconSize: 34,
-                              icon: Icon(
-                                _isPlaying
-                                    ? Icons.pause_rounded
-                                    : Icons.play_arrow_rounded,
-                                color: Colors.white,
-                              ),
-                              onPressed: () {
-                                _player?.playOrPause();
-                                _scheduleHideControls();
-                              },
-                            ),
+                            child: (_isBuffering || _isSwitchingQuality)
+                                ? const Padding(
+                                    padding: EdgeInsets.all(13),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.8,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : IconButton(
+                                    iconSize: 34,
+                                    icon: Icon(
+                                      _isPlaying
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                      color: Colors.white,
+                                    ),
+                                    onPressed: () {
+                                      _player?.playOrPause();
+                                      _scheduleHideControls();
+                                    },
+                                  ),
                           ),
                           const SizedBox(width: 18),
                           IconButton(
@@ -2092,7 +2581,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             ),
                             onPressed: () {
                               _seekToPosition(
-                                _position + const Duration(seconds: 10),
+                                displayPosition + const Duration(seconds: 10),
                               );
                             },
                           ),
@@ -2100,7 +2589,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                       ),
                     ),
 
-                    // Bottom Timecode, Interactive SeekBar (with safe curved-corner insets in Fullscreen) & Fullscreen Toggle
+                    // Bottom Timecode, Authentic 2-Color YouTube SeekBar (Red + Bright Grey Buffered) & Fullscreen Toggle
                     Positioned(
                       left: fullscreenHorizontalInset,
                       right: fullscreenHorizontalInset,
@@ -2111,14 +2600,29 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                           Row(
                             children: [
                               Text(
-                                '${_formatDuration(_position)} / ${_formatDuration(_duration)}',
+                                '${_formatDuration(displayPosition)} / ${_formatDuration(_duration)}',
                                 style: GoogleFonts.plusJakartaSans(
                                   color: Colors.white,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const Spacer(),
+                              if (_isSwitchingQuality) ...[
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    s.ytSwitchingQualityLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: Colors.white70,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ] else
+                                const Spacer(),
                               IconButton(
                                 key: const Key('yt_player_fullscreen_btn'),
                                 visualDensity: VisualDensity.compact,
@@ -2139,7 +2643,8 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               data: SliderTheme.of(context).copyWith(
                                 trackHeight: 3.5,
                                 activeTrackColor: const Color(0xFFFF0033),
-                                inactiveTrackColor: Colors.white30,
+                                inactiveTrackColor:
+                                    Colors.white.withValues(alpha: 0.24),
                                 thumbColor: const Color(0xFFFF0033),
                                 overlayColor: const Color(
                                   0xFFFF0033,
@@ -2150,22 +2655,46 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                 overlayShape: const RoundSliderOverlayShape(
                                   overlayRadius: 14,
                                 ),
-                                trackShape:
-                                    const RectangularSliderTrackShape(),
+                                trackShape: YouTubeBufferedSliderTrackShape(
+                                  bufferedFraction: bufferedProgress,
+                                  bufferedColor:
+                                      Colors.white.withValues(alpha: 0.58),
+                                ),
                               ),
                               child: Slider(
                                 key: const Key('yt_player_seek_slider'),
                                 value: progress,
                                 min: 0.0,
                                 max: 1.0,
+                                onChangeStart: (val) {
+                                  _hideControlsTimer?.cancel();
+                                  setState(() {
+                                    _isScrubbing = true;
+                                    _scrubFraction = val;
+                                  });
+                                },
                                 onChanged: (val) {
+                                  if (_duration.inMilliseconds > 0) {
+                                    setState(() {
+                                      _isScrubbing = true;
+                                      _scrubFraction = val;
+                                    });
+                                  }
+                                },
+                                onChangeEnd: (val) {
                                   if (_duration.inMilliseconds > 0) {
                                     final targetMs =
                                         (_duration.inMilliseconds * val)
                                             .round();
+                                    setState(() {
+                                      _isScrubbing = false;
+                                      _pendingQualitySeekPosition = null;
+                                    });
                                     _seekToPosition(
                                       Duration(milliseconds: targetMs),
                                     );
+                                  } else {
+                                    setState(() => _isScrubbing = false);
                                   }
                                 },
                               ),
@@ -2178,20 +2707,43 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                 ),
               ),
 
-            // Slim Bottom Red Progress Indicator ONLY in portrait/normal mode when controls are hidden
-            // (hidden in fullscreen so playback stays completely distraction-free)
+            // Slim 2-Color Bottom Progress Indicator (Red + Bright Grey Buffered) ONLY in portrait/normal mode
+            // when controls are hidden (kept completely hidden in fullscreen for distraction-free playback).
             if (!_showControls && !_isFullscreen)
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: LinearProgressIndicator(
+                child: SizedBox(
                   key: const Key('yt_player_slim_progress_bar'),
-                  value: progress,
-                  minHeight: 3,
-                  backgroundColor: Colors.white24,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFFFF0033),
+                  height: 3.0,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColoredBox(
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          key: const Key('yt_slim_buffered_bar'),
+                          widthFactor: bufferedProgress,
+                          heightFactor: 1.0,
+                          child: ColoredBox(
+                            color: Colors.white.withValues(alpha: 0.56),
+                          ),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          key: const Key('yt_slim_played_bar'),
+                          widthFactor: progress,
+                          heightFactor: 1.0,
+                          child: const ColoredBox(color: Color(0xFFFF0033)),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -2533,5 +3085,91 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
         ),
       ),
     );
+  }
+}
+
+/// Authentic YouTube 3-layer seekbar track:
+/// 1. Dark unbuffered track (`inactiveTrackColor`)
+/// 2. Bright light-grey preloaded/buffered range (`bufferedColor`) ahead of playhead
+/// 3. Signature YouTube red played range (`activeTrackColor`)
+class YouTubeBufferedSliderTrackShape extends SliderTrackShape
+    with BaseSliderTrackShape {
+  final double bufferedFraction;
+  final Color bufferedColor;
+
+  const YouTubeBufferedSliderTrackShape({
+    required this.bufferedFraction,
+    this.bufferedColor = const Color(0x94FFFFFF),
+  });
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset, {
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required Animation<double> enableAnimation,
+    required TextDirection textDirection,
+    required Offset thumbCenter,
+    Offset? secondaryOffset,
+    bool isDiscrete = false,
+    bool isEnabled = false,
+  }) {
+    if (sliderTheme.trackHeight == null || sliderTheme.trackHeight! <= 0) {
+      return;
+    }
+
+    final Rect trackRect = getPreferredRect(
+      parentBox: parentBox,
+      offset: offset,
+      sliderTheme: sliderTheme,
+      isEnabled: isEnabled,
+      isDiscrete: isDiscrete,
+    );
+
+    final Radius trackRadius = Radius.circular(trackRect.height / 2);
+    final Paint inactivePaint = Paint()
+      ..color = sliderTheme.inactiveTrackColor ?? Colors.white24;
+    final Paint bufferedPaint = Paint()..color = bufferedColor;
+    final Paint activePaint = Paint()
+      ..color = sliderTheme.activeTrackColor ?? const Color(0xFFFF0033);
+
+    // 1. Full unbuffered background track
+    context.canvas.drawRRect(
+      RRect.fromRectAndRadius(trackRect, trackRadius),
+      inactivePaint,
+    );
+
+    // 2. Light-grey buffered range ahead of current playhead
+    final double clampedBuf = bufferedFraction.clamp(0.0, 1.0);
+    if (clampedBuf > 0.0) {
+      final double bufRight = trackRect.left + (trackRect.width * clampedBuf);
+      final Rect bufferedRect = Rect.fromLTRB(
+        trackRect.left,
+        trackRect.top,
+        bufRight.clamp(trackRect.left, trackRect.right),
+        trackRect.bottom,
+      );
+      context.canvas.drawRRect(
+        RRect.fromRectAndRadius(bufferedRect, trackRadius),
+        bufferedPaint,
+      );
+    }
+
+    // 3. Red played progress up to the thumb center
+    final double activeRight =
+        thumbCenter.dx.clamp(trackRect.left, trackRect.right);
+    if (activeRight > trackRect.left) {
+      final Rect activeRect = Rect.fromLTRB(
+        trackRect.left,
+        trackRect.top,
+        activeRight,
+        trackRect.bottom,
+      );
+      context.canvas.drawRRect(
+        RRect.fromRectAndRadius(activeRect, trackRadius),
+        activePaint,
+      );
+    }
   }
 }

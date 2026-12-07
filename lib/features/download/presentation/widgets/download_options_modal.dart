@@ -32,6 +32,10 @@ class DownloadOptionsModal extends ConsumerStatefulWidget {
   final String? imdbId;
   final int runtimeMinutes;
 
+  /// Optional test overrides to bypass live stream/subtitle network lookups in widget tests.
+  final List<ResolutionOption>? initialResolutionsForTest;
+  final List<SubtitleInfo>? initialSubtitlesForTest;
+
   const DownloadOptionsModal({
     super.key,
     required this.tmdbId,
@@ -46,6 +50,8 @@ class DownloadOptionsModal extends ConsumerStatefulWidget {
     this.backdropPath,
     this.imdbId,
     this.runtimeMinutes = 100,
+    this.initialResolutionsForTest,
+    this.initialSubtitlesForTest,
   });
 
   static Future<void> show(
@@ -118,6 +124,24 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
   void initState() {
     super.initState();
     _autoTranslate = SettingsService.getAutoTranslate();
+    if (widget.initialResolutionsForTest != null ||
+        widget.initialSubtitlesForTest != null) {
+      if (widget.initialResolutionsForTest != null) {
+        _resolutions = widget.initialResolutionsForTest!;
+        _isLoadingResolutions = false;
+        if (_resolutions.isNotEmpty) {
+          _selectedResolution = _resolutions.first.label;
+        }
+      }
+      if (widget.initialSubtitlesForTest != null) {
+        _availableSubtitles = widget.initialSubtitlesForTest!;
+        _isLoadingSubtitles = false;
+        if (_availableSubtitles.isNotEmpty) {
+          _selectedSubtitle = _availableSubtitles.first;
+        }
+      }
+      return;
+    }
     _loadData();
   }
 
@@ -297,83 +321,103 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
 
     final selectedOption = _resolutions.firstWhere(
       (r) => r.label == _selectedResolution,
-      orElse: () => ResolutionOption(
+      orElse: () => const ResolutionOption(
         label: '1080p',
         title: '1080p Full HD',
-        description: s.downloadQualityDesc('1080p'),
+        description: '',
         estimatedSizeBytes: 1800000000,
-        formattedSize: '~1.8 GB',
+        formattedSize: '1.68 GB',
+        isExactSize: true,
         streamUrl: '',
       ),
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Simple Drag Handle
-        Center(
-          child: Container(
-            margin: const EdgeInsets.only(top: 10, bottom: 4),
-            width: 38,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(2),
+    return ColoredBox(
+      key: const Key('download_options_sheet_root'),
+      color: AppColors.background,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Simple Drag Handle
+          Center(
+            child: Container(
+              margin: const EdgeInsets.only(top: 10, bottom: 4),
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
-        ),
 
-        // Content-hugging smooth slide transition between Step 1 and Step 2
-        AnimatedSize(
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: AnimatedSwitcher(
+          // Content-hugging smooth slide transition between Step 1 and Step 2
+          AnimatedSize(
             duration: const Duration(milliseconds: 280),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              final isIncoming = child.key == ValueKey<int>(_currentStep);
-              final beginOffset = isIncoming
-                  ? Offset(_slidingForward ? 1.0 : -1.0, 0.0)
-                  : Offset(_slidingForward ? -0.35 : 0.35, 0.0);
-              return ClipRect(
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: beginOffset,
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: FadeTransition(opacity: animation, child: child),
-                ),
-              );
-            },
-            child: _currentStep == 0
-                ? KeyedSubtree(
-                    key: const ValueKey<int>(0),
-                    child: _buildQualityStep(
-                      context,
-                      selectedOption,
-                      bottomInset,
-                      s,
-                    ),
-                  )
-                : KeyedSubtree(
-                    key: const ValueKey<int>(1),
-                    child: _buildSubtitleStep(
-                      context,
-                      selectedOption,
-                      bottomInset,
-                      s,
-                    ),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 280),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final isIncoming = child.key == ValueKey<int>(_currentStep);
+                final beginOffset = isIncoming
+                    ? Offset(_slidingForward ? 1.0 : -1.0, 0.0)
+                    : Offset(_slidingForward ? -0.35 : 0.35, 0.0);
+                return ClipRect(
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: beginOffset,
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: FadeTransition(opacity: animation, child: child),
                   ),
+                );
+              },
+              child: _currentStep == 0
+                  ? KeyedSubtree(
+                      key: const ValueKey<int>(0),
+                      child: _buildQualityStep(
+                        context,
+                        selectedOption,
+                        bottomInset,
+                        s,
+                      ),
+                    )
+                  : KeyedSubtree(
+                      key: const ValueKey<int>(1),
+                      child: _buildSubtitleStep(
+                        context,
+                        selectedOption,
+                        bottomInset,
+                        s,
+                      ),
+                    ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  /// Step 1: Title, Quality List with Estimated File Size, Cancel & Next Buttons
+  static const Divider _smoothListDivider = Divider(
+    height: 1,
+    thickness: 0.8,
+    indent: 20,
+    endIndent: 20,
+    color: AppColors.hairline,
+  );
+
+  static const Divider _smoothSectionDivider = Divider(
+    height: 1,
+    thickness: 0.8,
+    color: AppColors.hairline,
+  );
+
+  /// Step 1: Minimalist flat-list Download Quality selector (no cards, no quality descriptions,
+  /// unified Cineva black background, radio chip + exact real file size).
   Widget _buildQualityStep(
     BuildContext context,
     ResolutionOption selectedOption,
@@ -395,7 +439,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
       children: [
         // Bottom Sheet Title
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -404,7 +448,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 17.5,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -421,17 +465,20 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
           ),
         ),
 
-        const Divider(color: Color(0x15FFFFFF), height: 1),
+        _smoothSectionDivider,
 
-        // Quality List with Estimated File Sizes (shrink-wrapped to content)
+        // Minimalist Quality List (flat rows + smooth hairline dividers + radio button + exact size)
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxListHeight),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: _isLoadingResolutions
                 ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 28,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -457,15 +504,10 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     ),
                   )
                 : _resolutions.isEmpty
-                    ? Container(
+                    ? Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 22,
-                        ),
-                        margin: const EdgeInsets.only(bottom: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(14),
+                          horizontal: 20,
+                          vertical: 26,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -473,7 +515,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                             const Icon(
                               Icons.cloud_off_rounded,
                               color: AppColors.textMuted,
-                              size: 30,
+                              size: 28,
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -491,114 +533,22 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                       )
                     : Column(
                         mainAxisSize: MainAxisSize.min,
-                        children: _resolutions.map((res) {
-                          final isSelected = _selectedResolution == res.label;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: () =>
-                                  setState(() => _selectedResolution = res.label),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 11,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? AppColors.primary.withValues(alpha: 0.12)
-                                      : AppColors.surfaceVariant,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? AppColors.primary
-                                        : AppColors.surfaceElevated,
-                                    width: isSelected ? 1.5 : 1.0,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      isSelected
-                                          ? Icons.radio_button_checked_rounded
-                                          : Icons.radio_button_off_rounded,
-                                      size: 20,
-                                      color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.textMuted,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            res.label,
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 14.5,
-                                              fontWeight: FontWeight.w700,
-                                              color: isSelected
-                                                  ? AppColors.primary
-                                                  : Colors.white,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 1),
-                                          Text(
-                                            s.downloadQualityDesc(res.label),
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 11,
-                                              color: AppColors.textMuted,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isSelected
-                                            ? AppColors.primary.withValues(
-                                                alpha: 0.18,
-                                              )
-                                            : AppColors.surfaceElevated,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        res.formattedSize,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                          color: isSelected
-                                              ? AppColors.primary
-                                              : AppColors.textSecondary,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
+                        children: [
+                          for (int i = 0; i < _resolutions.length; i++) ...[
+                            _buildMinimalQualityRow(_resolutions[i]),
+                            if (i < _resolutions.length - 1) _smoothListDivider,
+                          ],
+                        ],
                       ),
           ),
         ),
 
-        // Bottom Buttons: [Batal / Cancel] and [Lanjut / Next]
-        Container(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + bottomInset),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-            ),
-          ),
+        _smoothSectionDivider,
+
+        // Bottom Buttons: [Batal / Cancel] and [Lanjut / Next] on consistent AppColors.background
+        Padding(
+          key: const Key('download_quality_footer'),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 14 + bottomInset),
           child: Row(
             children: [
               Expanded(
@@ -606,10 +556,8 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   onPressed: () =>
                       Navigator.of(context, rootNavigator: true).pop(),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.2),
-                    ),
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.borderFocused),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -627,6 +575,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton(
+                  key: const Key('download_quality_next_btn'),
                   onPressed: (_isLoadingResolutions ||
                           _resolutions.isEmpty ||
                           selectedOption.streamUrl.isEmpty)
@@ -663,7 +612,57 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
     );
   }
 
-  /// Step 2: Title, Available Subtitles List, Auto-Translate Toggle, Download Button
+  Widget _buildMinimalQualityRow(ResolutionOption res) {
+    final isSelected = _selectedResolution == res.label;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: Key('download_quality_row_${res.label}'),
+        onTap: () => setState(() => _selectedResolution = res.label),
+        splashColor: AppColors.primary.withValues(alpha: 0.08),
+        highlightColor: Colors.white.withValues(alpha: 0.04),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          child: Row(
+            children: [
+              Icon(
+                isSelected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_off_rounded,
+                size: 20,
+                color: isSelected ? AppColors.primary : AppColors.textMuted,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  res.label,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                res.formattedSize,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Step 2: Minimalist flat-list Select Subtitle sheet (no cards, smooth hairline dividers,
+  /// consistent Cineva black background throughout).
   Widget _buildSubtitleStep(
     BuildContext context,
     ResolutionOption selectedOption,
@@ -674,32 +673,33 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
     final primaryLangObj = SubtitleLanguageCatalog.findByCode(primaryLangCode);
     final maxListHeight = MediaQuery.sizeOf(context).height * 0.36;
 
+    final subtitleRows = <Widget>[
+      for (final sub in _availableSubtitles)
+        _buildAvailableSubtitleTile(sub, s),
+      if (!_isLoadingSubtitles && _availableSubtitles.isEmpty)
+        _buildFallbackPrimarySubtitleTile(primaryLangObj, s),
+      _buildNoSubtitleTile(s),
+    ];
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Bottom Sheet Title with Back Arrow
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 20, 10),
+          padding: const EdgeInsets.fromLTRB(12, 8, 20, 12),
           child: Row(
             children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: _prevPage,
-                child: Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surfaceElevated,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
+              IconButton(
+                onPressed: _prevPage,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppColors.textPrimary,
+                  size: 21,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -709,7 +709,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 17.5,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -728,20 +728,23 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
           ),
         ),
 
-        const Divider(color: Color(0x15FFFFFF), height: 1),
+        _smoothSectionDivider,
 
-        // Available Subtitles List (shrink-wrapped to content)
+        // Minimalist Available Subtitles List (no cards, smooth dividers)
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxListHeight),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (_isLoadingSubtitles && _availableSubtitles.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -765,47 +768,28 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     ),
                   ),
 
-                // Available Subtitle Items for this Movie / Episode
-                for (final sub in _availableSubtitles)
-                  _buildAvailableSubtitleTile(sub, s),
-
-                // Fallback default language option if OpenSubtitles & Stream returned empty
-                if (!_isLoadingSubtitles && _availableSubtitles.isEmpty)
-                  _buildFallbackPrimarySubtitleTile(primaryLangObj, s),
-
-                // No Subtitle Option
-                _buildNoSubtitleTile(s),
+                for (int i = 0; i < subtitleRows.length; i++) ...[
+                  subtitleRows[i],
+                  if (i < subtitleRows.length - 1) _smoothListDivider,
+                ],
               ],
             ),
           ),
         ),
 
-        // Auto-Translate Toggle + Download Button Footer
-        Container(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + bottomInset),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-            ),
-          ),
+        _smoothSectionDivider,
+
+        // Flat Auto-Translate Toggle + Download Button Footer on consistent AppColors.background
+        Padding(
+          key: const Key('download_subtitle_footer'),
+          padding: EdgeInsets.fromLTRB(20, 10, 20, 14 + bottomInset),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Toggle: Auto-Translate to Primary Subtitle
               Opacity(
                 opacity: _noSubtitleSelected ? 0.45 : 1.0,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.surfaceElevated),
-                  ),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     children: [
                       const Icon(
@@ -823,9 +807,9 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                                 primaryLangObj.name,
                               ),
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 1),
@@ -834,7 +818,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                                 primaryLangObj.name,
                               ),
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: AppColors.textMuted,
                               ),
                             ),
@@ -860,6 +844,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
+                  key: const Key('download_sheet_start_btn'),
                   onPressed: () => _startDownload(selectedOption, s),
                   icon: const Icon(Icons.download_rounded, size: 19),
                   label: Text(
@@ -899,30 +884,20 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
         ? '$sourceLabel • ${sub.fileName}'
         : sourceLabel;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        key: Key('download_subtitle_row_${sub.id}'),
         onTap: () {
           setState(() {
             _noSubtitleSelected = false;
             _selectedSubtitle = sub;
           });
         },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.12)
-                : AppColors.surfaceVariant,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color:
-                  isSelected ? AppColors.primary : AppColors.surfaceElevated,
-              width: isSelected ? 1.5 : 1.0,
-            ),
-          ),
+        splashColor: AppColors.primary.withValues(alpha: 0.08),
+        highlightColor: Colors.white.withValues(alpha: 0.04),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           child: Row(
             children: [
               Icon(
@@ -932,7 +907,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                 size: 20,
                 color: isSelected ? AppColors.primary : AppColors.textMuted,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -940,19 +915,21 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     Text(
                       langObj.displayName,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? AppColors.primary : Colors.white,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 1.5),
                     Text(
                       detailText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -971,29 +948,19 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
     AppStrings s,
   ) {
     final isSelected = !_noSubtitleSelected;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        key: const Key('download_subtitle_row_fallback'),
         onTap: () {
           setState(() {
             _noSubtitleSelected = false;
           });
         },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.12)
-                : AppColors.surfaceVariant,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color:
-                  isSelected ? AppColors.primary : AppColors.surfaceElevated,
-              width: isSelected ? 1.5 : 1.0,
-            ),
-          ),
+        splashColor: AppColors.primary.withValues(alpha: 0.08),
+        highlightColor: Colors.white.withValues(alpha: 0.04),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           child: Row(
             children: [
               Icon(
@@ -1003,7 +970,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                 size: 20,
                 color: isSelected ? AppColors.primary : AppColors.textMuted,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1011,19 +978,21 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     Text(
                       primaryLangObj.displayName,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? AppColors.primary : Colors.white,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 1.5),
                     Text(
                       s.downloadModalIndonesianPriorityDesc,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -1039,30 +1008,20 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
 
   Widget _buildNoSubtitleTile(AppStrings s) {
     final isSelected = _noSubtitleSelected;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        key: const Key('download_subtitle_row_none'),
         onTap: () {
           setState(() {
             _noSubtitleSelected = true;
             _selectedSubtitle = null;
           });
         },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.12)
-                : AppColors.surfaceVariant,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color:
-                  isSelected ? AppColors.primary : AppColors.surfaceElevated,
-              width: isSelected ? 1.5 : 1.0,
-            ),
-          ),
+        splashColor: AppColors.primary.withValues(alpha: 0.08),
+        highlightColor: Colors.white.withValues(alpha: 0.04),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           child: Row(
             children: [
               Icon(
@@ -1072,7 +1031,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                 size: 20,
                 color: isSelected ? AppColors.primary : AppColors.textMuted,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1080,17 +1039,19 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     Text(
                       s.downloadModalNoSub,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? AppColors.primary : Colors.white,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 1.5),
                     Text(
                       s.downloadModalNoSubDesc,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         color: AppColors.textMuted,
                       ),
                     ),

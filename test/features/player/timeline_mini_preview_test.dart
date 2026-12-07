@@ -76,74 +76,84 @@ void main() {
     });
   });
 
-  group('TimelineMiniPreviewBubble Widget Presentation Tests', () {
-    testWidgets('Renders 16:9 preview card with target time, title, and seek delta', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                TimelineMiniPreviewBubble(
-                  targetTime: Duration(hours: 1, minutes: 15, seconds: 45),
-                  currentTime: Duration(hours: 1, minutes: 10, seconds: 15),
-                  totalDuration: Duration(hours: 2, minutes: 30),
-                  title: 'Avengers: Endgame',
-                  pointerPositionX: 250,
-                  trackWidth: 600,
-                ),
-              ],
+  group('TimelineMiniPreviewBubble Minimalist Presentation Tests', () {
+    testWidgets(
+      'Renders ONLY clean 16:9 preview frame and seeked timestamp directly below it (no title, delta pill, or beak clutter)',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  TimelineMiniPreviewBubble(
+                    targetTime: Duration(hours: 1, minutes: 15, seconds: 45),
+                    currentTime: Duration(hours: 1, minutes: 10, seconds: 15),
+                    totalDuration: Duration(hours: 2, minutes: 30),
+                    title: 'Avengers: Endgame',
+                    pointerPositionX: 250,
+                    trackWidth: 600,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Formatted digital timecode (HH:MM:SS)
-      expect(find.text('01:15:45'), findsOneWidget);
+        final frameFinder = find.byKey(const Key('timeline_preview_frame'));
+        final timestampFinder =
+            find.byKey(const Key('timeline_preview_timestamp'));
 
-      // Seek delta (+05:30)
-      expect(find.text('+05:30'), findsOneWidget);
-      expect(find.byIcon(Icons.fast_forward_rounded), findsOneWidget);
+        expect(frameFinder, findsOneWidget);
+        expect(timestampFinder, findsOneWidget);
+        expect(find.text('01:15:45'), findsOneWidget);
 
-      // Title header
-      expect(find.text('Avengers: Endgame'), findsOneWidget);
+        // Verify timestamp is positioned strictly BELOW the 16:9 preview frame
+        final frameRect = tester.getRect(frameFinder);
+        final timeRect = tester.getRect(timestampFinder);
+        expect(frameRect.width, TimelineMiniPreviewBubble.bubbleWidth);
+        expect(frameRect.height, TimelineMiniPreviewBubble.bubbleHeight);
+        expect(timeRect.top, greaterThanOrEqualTo(frameRect.bottom));
 
-      // Beak pointer CustomPaint
-      expect(find.byType(CustomPaint), findsWidgets);
-    });
+        // Verify minimalist clean UI: NO title overlay, NO delta pill, NO icons
+        expect(find.text('Avengers: Endgame'), findsNothing);
+        expect(find.text('+05:30'), findsNothing);
+        expect(find.byIcon(Icons.fast_forward_rounded), findsNothing);
+        expect(find.byIcon(Icons.fast_rewind_rounded), findsNothing);
+      },
+    );
 
-    testWidgets('Renders backward seek delta in orange/coral with rewind icon', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                TimelineMiniPreviewBubble(
-                  targetTime: Duration(minutes: 5, seconds: 30),
-                  currentTime: Duration(minutes: 8, seconds: 0),
-                  totalDuration: Duration(minutes: 45),
-                  title: 'Breaking Bad S01:E01',
-                  pointerPositionX: 100,
-                  trackWidth: 500,
-                ),
-              ],
+    testWidgets(
+      'Displays backward seek timestamp cleanly below preview image without rewind pill clutter',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  TimelineMiniPreviewBubble(
+                    targetTime: Duration(minutes: 5, seconds: 30),
+                    currentTime: Duration(minutes: 8, seconds: 0),
+                    totalDuration: Duration(minutes: 45),
+                    title: 'Breaking Bad S01:E01',
+                    pointerPositionX: 100,
+                    trackWidth: 500,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('05:30'), findsOneWidget);
-      expect(find.text('-02:30'), findsOneWidget);
-      expect(find.byIcon(Icons.fast_rewind_rounded), findsOneWidget);
-      expect(find.text('Breaking Bad S01:E01'), findsOneWidget);
-    });
+        expect(find.text('05:30'), findsOneWidget);
+        expect(find.text('-02:30'), findsNothing);
+        expect(find.byIcon(Icons.fast_rewind_rounded), findsNothing);
+        expect(find.text('Breaking Bad S01:E01'), findsNothing);
+      },
+    );
 
     testWidgets('Clamps horizontally at left boundary (pointerPositionX = 0)', (
       tester,
@@ -173,44 +183,43 @@ void main() {
       );
       expect(positionedFinder, findsOneWidget);
       final positioned = tester.widget<Positioned>(positionedFinder);
-      // Left should be clamped to 0.0, never negative!
       expect(positioned.left, 0.0);
     });
 
-    testWidgets('Clamps horizontally at right boundary (pointerPositionX = trackWidth)', (
-      tester,
-    ) async {
-      const trackWidth = 500.0;
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                TimelineMiniPreviewBubble(
-                  targetTime: Duration(minutes: 50),
-                  currentTime: Duration(minutes: 10),
-                  totalDuration: Duration(minutes: 50),
-                  pointerPositionX: trackWidth,
-                  trackWidth: trackWidth,
-                ),
-              ],
+    testWidgets(
+      'Clamps horizontally at right boundary (pointerPositionX = trackWidth)',
+      (tester) async {
+        const trackWidth = 500.0;
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  TimelineMiniPreviewBubble(
+                    targetTime: Duration(minutes: 50),
+                    currentTime: Duration(minutes: 10),
+                    totalDuration: Duration(minutes: 50),
+                    pointerPositionX: trackWidth,
+                    trackWidth: trackWidth,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final positionedFinder = find.byWidgetPredicate(
-        (w) => w is Positioned && w.bottom == 24.0,
-      );
-      expect(positionedFinder, findsOneWidget);
-      final positioned = tester.widget<Positioned>(positionedFinder);
-      // Left should be clamped to (trackWidth - bubbleWidth) = (500 - 160) = 340.0
-      expect(
-        positioned.left,
-        trackWidth - TimelineMiniPreviewBubble.bubbleWidth,
-      );
-    });
+        final positionedFinder = find.byWidgetPredicate(
+          (w) => w is Positioned && w.bottom == 24.0,
+        );
+        expect(positionedFinder, findsOneWidget);
+        final positioned = tester.widget<Positioned>(positionedFinder);
+        expect(
+          positioned.left,
+          trackWidth - TimelineMiniPreviewBubble.bubbleWidth,
+        );
+      },
+    );
   });
 }
