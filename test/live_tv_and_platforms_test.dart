@@ -564,6 +564,114 @@ void main() {
         expect(bodyRect.bottom, closeTo(592.0, 0.5));
       },
     );
+
+    testWidgets(
+      'Home bottom navigation smoothly slides down when scrolling down and slides up when scrolling up (only on Home)',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 892);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final router = GoRouter(
+          initialLocation: '/',
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => MainShell(
+                child: ListView.builder(
+                  key: const Key('home_vertical_feed'),
+                  itemCount: 40,
+                  itemBuilder: (_, idx) => idx == 0
+                      ? SizedBox(
+                          height: 120,
+                          child: ListView.builder(
+                            key: const Key('home_horizontal_row'),
+                            scrollDirection: Axis.horizontal,
+                            itemCount: 10,
+                            itemBuilder: (_, j) => SizedBox(
+                              width: 140,
+                              child: Text('Card $j'),
+                            ),
+                          ),
+                        )
+                      : SizedBox(height: 80, child: Text('Home Row $idx')),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/search',
+              builder: (context, state) => MainShell(
+                child: ListView.builder(
+                  key: const Key('search_vertical_feed'),
+                  itemCount: 40,
+                  itemBuilder: (_, idx) =>
+                      SizedBox(height: 80, child: Text('Search Row $idx')),
+                ),
+              ),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        AnimatedSlide getSlide() => tester.widget<AnimatedSlide>(
+          find.byKey(const Key('main_shell_bottom_nav_slide')),
+        );
+        IgnorePointer getIgnore() => tester.widget<IgnorePointer>(
+          find.byKey(const Key('main_shell_bottom_nav_ignore_pointer')),
+        );
+
+        // 1. Starts visible on Home
+        expect(getSlide().offset, Offset.zero);
+        expect(getIgnore().ignoring, isFalse);
+
+        // 2. Horizontal carousel drag on Home MUST NOT hide bottom nav
+        await tester.drag(
+          find.byKey(const Key('home_horizontal_row')),
+          const Offset(-200, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(getSlide().offset, Offset.zero);
+        expect(getIgnore().ignoring, isFalse);
+
+        // 3. Scroll down on Home (finger drags bottom -> top: negative dy) -> smoothly slides down & hides
+        await tester.drag(
+          find.byKey(const Key('home_vertical_feed')),
+          const Offset(0, -260),
+        );
+        await tester.pumpAndSettle();
+        expect(getSlide().offset, const Offset(0, 1));
+        expect(getIgnore().ignoring, isTrue);
+
+        // 4. Scroll up on Home (finger drags top -> bottom: positive dy) -> smoothly slides up & shows
+        await tester.drag(
+          find.byKey(const Key('home_vertical_feed')),
+          const Offset(0, 140),
+        );
+        await tester.pumpAndSettle();
+        expect(getSlide().offset, Offset.zero);
+        expect(getIgnore().ignoring, isFalse);
+
+        // 5. Navigate to /search -> scrolling down keeps bottom nav visible
+        router.go('/search');
+        await tester.pumpAndSettle();
+        await tester.drag(
+          find.byKey(const Key('search_vertical_feed')),
+          const Offset(0, -260),
+        );
+        await tester.pumpAndSettle();
+        expect(getSlide().offset, Offset.zero);
+        expect(getIgnore().ignoring, isFalse);
+      },
+    );
   });
 
   group('Watch History TV Series & Deduplication Tests', () {

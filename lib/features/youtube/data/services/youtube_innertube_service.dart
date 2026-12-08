@@ -27,10 +27,26 @@ class YouTubeInnerTubeService {
           );
 
   final Dio _dio;
+  String _cachedVisitorData = '';
 
   static const String _baseUrl = 'https://www.youtube.com/youtubei/v1';
-  static const String _webClientVersion = '2.20250101.00.00';
+  static const String _webClientVersion = '2.20250214.01.00';
   static const String _mobileClientVersion = '20.03.02';
+  static const String _visionOsClientVersion = '1.02';
+  static const String _visionOsUserAgent =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
+
+  /// Ordered InnerTube player client chain used for stream extraction.
+  ///
+  /// `VISIONOS` (clientNameId 101) is primary because it returns direct `144p`–`2160p`
+  /// adaptive video + `itag 140` 128kbps AAC audio WITHOUT YouTube's ~10 MB GVS
+  /// PO-Token byte wall that cuts off `ANDROID` and `IOS` streams around minute ~2:00.
+  static const List<String> defaultPlayerClientOrder = [
+    'VISIONOS',
+    'ANDROID',
+    'IOS',
+    'ANDROID_VR',
+  ];
 
   static String _hlForLanguage(AppLanguage lang) {
     switch (lang) {
@@ -482,22 +498,51 @@ class YouTubeInnerTubeService {
     return const [];
   }
 
-  /// Fetches ONLY the direct playable stream URLs (`muxedStreamUrl`, `qualityVideoUrls`,
-  /// `audioStreamUrl`) for fast 5-second dwell inline autoplay on `YouTubeHomeScreen`.
-  Future<String?> fetchQuickInlineStreamUrl(String videoId) async {
+  /// Fetches the direct playable stream URL, exact matching `User-Agent`, and optional
+  /// `contentLength` for fast 5-second dwell inline autoplay on `YouTubeHomeScreen`.
+  Future<({String url, String userAgent, int? contentLength})?>
+  fetchQuickInlineStreamTarget(String videoId) async {
     try {
       final visitorData = await _fetchVisitorData(videoId);
       final streams = await _fetchPlayerStreams(
         videoId,
         visitorData: visitorData,
       );
-      return streams.muxedUrl ??
-          streams.hlsUrl ??
-          streams.qualityVideoUrls['360p'] ??
-          streams.qualityVideoUrls['720p'];
+      if (streams.muxedUrl != null && streams.muxedUrl!.isNotEmpty) {
+        return (
+          url: streams.muxedUrl!,
+          userAgent: streams.streamUserAgent,
+          contentLength: streams.qualityContentLengths['360p'],
+        );
+      }
+      if (streams.hlsUrl != null && streams.hlsUrl!.isNotEmpty) {
+        return (
+          url: streams.hlsUrl!,
+          userAgent: streams.streamUserAgent,
+          contentLength: null,
+        );
+      }
+      for (final q in const ['360p', '480p', '720p']) {
+        final u = streams.qualityVideoUrls[q];
+        if (u != null && u.isNotEmpty) {
+          return (
+            url: u,
+            userAgent: streams.streamUserAgent,
+            contentLength: streams.qualityContentLengths[q],
+          );
+        }
+      }
+      return null;
     } catch (_) {
       return null;
     }
+  }
+
+  /// Fetches ONLY the direct playable stream URLs (`muxedStreamUrl`, `qualityVideoUrls`,
+  /// `audioStreamUrl`) for fast 5-second dwell inline autoplay on `YouTubeHomeScreen`.
+  Future<String?> fetchQuickInlineStreamUrl(String videoId) async {
+    final target = await fetchQuickInlineStreamTarget(videoId);
+    return target?.url;
   }
 
   /// Fetches complete video details, direct ad-free stream URLs (`googlevideo.com`),
@@ -680,8 +725,10 @@ class YouTubeInnerTubeService {
       subscriberCountText: parsedNext.subscriberCountText,
       muxedStreamUrl: streams.muxedUrl,
       qualityVideoUrls: streams.qualityVideoUrls,
+      qualityContentLengths: streams.qualityContentLengths,
       muxedQualities: streams.muxedQualities,
       audioStreamUrl: streams.audioUrl,
+      audioContentLength: streams.audioContentLength,
       hlsManifestUrl: streams.hlsUrl,
       streamUserAgent: streams.streamUserAgent,
       streamsFetchedAt: DateTime.now(),
@@ -710,8 +757,10 @@ class YouTubeInnerTubeService {
       return currentDetail.copyWithStreams(
         muxedStreamUrl: streams.muxedUrl,
         qualityVideoUrls: streams.qualityVideoUrls,
+        qualityContentLengths: streams.qualityContentLengths,
         muxedQualities: streams.muxedQualities,
         audioStreamUrl: streams.audioUrl,
+        audioContentLength: streams.audioContentLength,
         hlsManifestUrl: streams.hlsUrl,
         streamUserAgent: streams.streamUserAgent,
         streamsFetchedAt: DateTime.now(),
@@ -740,9 +789,13 @@ class YouTubeInnerTubeService {
       );
       final map = _asMap(resp.data);
       final rc = _asMap(map['responseContext']);
-      return (rc['visitorData'] ?? '').toString();
+      final vd = (rc['visitorData'] ?? '').toString().trim();
+      if (vd.isNotEmpty) {
+        _cachedVisitorData = vd;
+      }
+      return vd.isNotEmpty ? vd : _cachedVisitorData;
     } catch (_) {
-      return '';
+      return _cachedVisitorData;
     }
   }
 
@@ -751,55 +804,102 @@ class YouTubeInnerTubeService {
     String visitorData = '',
     String hl = 'id',
   }) async {
-    // 3-tier InnerTube client chain: ANDROID -> ANDROID_VR -> IOS
+    // Ensure a valid visitorData is always present for `VISIONOS` (which otherwise
+    // receives LOGIN_REQUIRED on recent videos when visitorData is omitted).
+    String effectiveVisitorData = visitorData.trim();
+    if (effectiveVisitorData.isNotEmpty) {
+      _cachedVisitorData = effectiveVisitorData;
+    } else if (_cachedVisitorData.isNotEmpty) {
+      effectiveVisitorData = _cachedVisitorData;
+    } else {
+      effectiveVisitorData = await _fetchVisitorData(videoId);
+    }
+
+    // 4-tier InnerTube client chain: VISIONOS (no 10 MB GVS PO-Token wall!) ->
+    // ANDROID -> IOS -> ANDROID_VR.
     // Records the exact winning client's User-Agent so video + external audio + HLS
     // always send matching headers to googlevideo.com.
-    final clients = <({Map<String, dynamic> client, String userAgent})>[
-      (
-        client: {
-          'clientName': 'ANDROID',
-          'clientVersion': _mobileClientVersion,
-          'androidSdkVersion': 34,
-          'osName': 'Android',
-          'osVersion': '14',
-          'hl': hl,
-          'gl': 'ID',
-          if (visitorData.isNotEmpty) 'visitorData': visitorData,
-        },
-        userAgent: YouTubeVideoDetail.defaultAndroidStreamUserAgent,
-      ),
-      (
-        client: {
-          'clientName': 'ANDROID_VR',
-          'clientVersion': '1.60.19',
-          'deviceMake': 'Oculus',
-          'deviceModel': 'Quest 3',
-          'osName': 'Android',
-          'osVersion': '12L',
-          'androidSdkVersion': 32,
-          'hl': hl,
-          'gl': 'ID',
-          if (visitorData.isNotEmpty) 'visitorData': visitorData,
-        },
-        userAgent:
-            'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip',
-      ),
-      (
-        client: {
-          'clientName': 'IOS',
-          'clientVersion': _mobileClientVersion,
-          'deviceMake': 'Apple',
-          'deviceModel': 'iPhone16,2',
-          'osName': 'iPhone',
-          'osVersion': '18.2.1.22C161',
-          'hl': hl,
-          'gl': 'ID',
-          if (visitorData.isNotEmpty) 'visitorData': visitorData,
-        },
-        userAgent:
-            'com.google.ios.youtube/$_mobileClientVersion (iPhone16,2; U; CPU iOS 18_2_1 like Mac OS X;)',
-      ),
-    ];
+    final clients =
+        <
+          ({
+            Map<String, dynamic> client,
+            String userAgent,
+            String clientNameId,
+            String clientVersion,
+          })
+        >[
+          (
+            client: {
+              'clientName': 'VISIONOS',
+              'clientVersion': _visionOsClientVersion,
+              'deviceMake': 'Apple',
+              'deviceModel': 'RealityDevice17,1',
+              'osName': 'visionOS',
+              'osVersion': '26.5.23O471',
+              'userAgent': _visionOsUserAgent,
+              'hl': hl,
+              'gl': 'ID',
+              if (effectiveVisitorData.isNotEmpty)
+                'visitorData': effectiveVisitorData,
+            },
+            userAgent: _visionOsUserAgent,
+            clientNameId: '101',
+            clientVersion: _visionOsClientVersion,
+          ),
+          (
+            client: {
+              'clientName': 'ANDROID',
+              'clientVersion': _mobileClientVersion,
+              'androidSdkVersion': 34,
+              'osName': 'Android',
+              'osVersion': '14',
+              'hl': hl,
+              'gl': 'ID',
+              if (effectiveVisitorData.isNotEmpty)
+                'visitorData': effectiveVisitorData,
+            },
+            userAgent: YouTubeVideoDetail.defaultAndroidStreamUserAgent,
+            clientNameId: '3',
+            clientVersion: _mobileClientVersion,
+          ),
+          (
+            client: {
+              'clientName': 'IOS',
+              'clientVersion': '20.10.4',
+              'deviceMake': 'Apple',
+              'deviceModel': 'iPhone16,2',
+              'osName': 'iPhone',
+              'osVersion': '18.2.1.22C161',
+              'hl': hl,
+              'gl': 'ID',
+              if (effectiveVisitorData.isNotEmpty)
+                'visitorData': effectiveVisitorData,
+            },
+            userAgent:
+                'com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_2_1 like Mac OS X;)',
+            clientNameId: '5',
+            clientVersion: '20.10.4',
+          ),
+          (
+            client: {
+              'clientName': 'ANDROID_VR',
+              'clientVersion': '1.60.19',
+              'deviceMake': 'Oculus',
+              'deviceModel': 'Quest 3',
+              'osName': 'Android',
+              'osVersion': '12L',
+              'androidSdkVersion': 32,
+              'hl': hl,
+              'gl': 'ID',
+              if (effectiveVisitorData.isNotEmpty)
+                'visitorData': effectiveVisitorData,
+            },
+            userAgent:
+                'com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip',
+            clientNameId: '28',
+            clientVersion: '1.60.19',
+          ),
+        ];
 
     for (final cfg in clients) {
       try {
@@ -814,7 +914,10 @@ class YouTubeInnerTubeService {
           options: Options(
             headers: {
               'User-Agent': cfg.userAgent,
-              if (visitorData.isNotEmpty) 'X-Goog-Visitor-Id': visitorData,
+              'X-YouTube-Client-Name': cfg.clientNameId,
+              'X-YouTube-Client-Version': cfg.clientVersion,
+              if (effectiveVisitorData.isNotEmpty)
+                'X-Goog-Visitor-Id': effectiveVisitorData,
             },
           ),
         );
@@ -880,12 +983,20 @@ class YouTubeInnerTubeService {
 
     String? muxedUrl;
     String? audioUrl;
+    int? audioContentLength;
     int bestAudioRank = -1;
     int bestAudioBitrate = -1;
     final hlsUrl = (sd['hlsManifestUrl'] as String?)?.trim();
     final bestByHeight =
-        <int, ({String url, int bitrate, int codecRank, bool isMuxed})>{};
+        <int, ({String url, int bitrate, int codecRank, bool isMuxed, int? contentLength})>{};
     final muxedQualities = <String>{};
+
+    int? parseContentLength(dynamic raw) {
+      if (raw == null) return null;
+      if (raw is int) return raw > 0 ? raw : null;
+      final parsed = int.tryParse(raw.toString().trim());
+      return (parsed != null && parsed > 0) ? parsed : null;
+    }
 
     final formats = sd['formats'];
     if (formats is List) {
@@ -899,6 +1010,7 @@ class YouTubeInnerTubeService {
             YouTubeVideoDetail.extractResolutionHeight(rawLabel);
         final normalizedHeight = height > 0 ? height : 360;
         final bitrate = (fmt['bitrate'] as num?)?.toInt() ?? 0;
+        final clen = parseContentLength(fmt['contentLength']);
         final mime = (fmt['mimeType'] ?? '').toString().toLowerCase();
         final codecRank = _videoCodecCompatibilityRank(mime);
         muxedUrl ??= url;
@@ -912,6 +1024,7 @@ class YouTubeInnerTubeService {
             bitrate: bitrate,
             codecRank: codecRank,
             isMuxed: true,
+            contentLength: clen,
           );
         }
       }
@@ -926,6 +1039,7 @@ class YouTubeInnerTubeService {
         final mime = (fmt['mimeType'] ?? '').toString().toLowerCase();
         final itag = fmt['itag'];
         final bitrate = (fmt['bitrate'] as num?)?.toInt() ?? 0;
+        final clen = parseContentLength(fmt['contentLength']);
 
         if (mime.startsWith('video/mp4') || mime.startsWith('video/webm')) {
           final rawLabel = (fmt['qualityLabel'] ?? '').toString().trim();
@@ -949,6 +1063,7 @@ class YouTubeInnerTubeService {
                 bitrate: bitrate,
                 codecRank: codecRank,
                 isMuxed: false,
+                contentLength: clen,
               );
             }
           }
@@ -959,6 +1074,7 @@ class YouTubeInnerTubeService {
             bestAudioRank = audioRank;
             bestAudioBitrate = bitrate;
             audioUrl = url;
+            audioContentLength = clen;
           }
         }
       }
@@ -970,12 +1086,19 @@ class YouTubeInnerTubeService {
     final qualityVideoUrls = <String, String>{
       for (final h in sortedHeights) '${h}p': bestByHeight[h]!.url,
     };
+    final qualityContentLengths = <String, int>{
+      for (final h in sortedHeights)
+        if (bestByHeight[h]!.contentLength != null)
+          '${h}p': bestByHeight[h]!.contentLength!,
+    };
 
     return YouTubeExtractedStreams(
       muxedUrl: muxedUrl,
       qualityVideoUrls: qualityVideoUrls,
+      qualityContentLengths: qualityContentLengths,
       muxedQualities: muxedQualities,
       audioUrl: audioUrl,
+      audioContentLength: audioContentLength,
       hlsUrl: (hlsUrl != null && hlsUrl.isNotEmpty) ? hlsUrl : null,
       streamUserAgent: streamUserAgent,
       isLiveContent: vd['isLiveContent'] == true,
@@ -1730,8 +1853,10 @@ class YouTubeInnerTubeService {
 class YouTubeExtractedStreams {
   final String? muxedUrl;
   final Map<String, String> qualityVideoUrls;
+  final Map<String, int> qualityContentLengths;
   final Set<String> muxedQualities;
   final String? audioUrl;
+  final int? audioContentLength;
   final String? hlsUrl;
   final String streamUserAgent;
   final bool isLiveContent;
@@ -1745,8 +1870,10 @@ class YouTubeExtractedStreams {
   const YouTubeExtractedStreams({
     this.muxedUrl,
     this.qualityVideoUrls = const {},
+    this.qualityContentLengths = const {},
     this.muxedQualities = const {},
     this.audioUrl,
+    this.audioContentLength,
     this.hlsUrl,
     this.streamUserAgent = YouTubeVideoDetail.defaultAndroidStreamUserAgent,
     this.isLiveContent = false,

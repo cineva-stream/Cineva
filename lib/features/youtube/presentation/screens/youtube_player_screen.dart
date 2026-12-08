@@ -15,6 +15,7 @@ import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/platform/device_form_factor.dart';
 import '../../../../core/platform/edge_to_edge.dart';
+import '../../data/services/youtube_chunked_stream_proxy.dart';
 import '../../data/services/youtube_media_notification_service.dart';
 import '../../domain/entities/youtube_models.dart';
 import '../providers/youtube_providers.dart';
@@ -88,6 +89,9 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
   bool _hasStartedInitialStream = false;
   bool _hasConfirmedVideoFrame = false;
   bool _hasTriedRefreshForSwitch = false;
+  bool _isRecovering = false;
+  int _recoveryFallbackCount = 0;
+  DateTime? _lastMidPlaybackRefreshAt;
   bool _isPlaying = true;
   bool _isBuffering = false;
   bool _isSwitchingQuality = false;
@@ -369,6 +373,47 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     _widthSub = null;
   }
 
+  /// Returns `true` ONLY for genuine pre-playback stream open errors.
+  /// Intentionally ignores benign `libmpv` runtime log messages (`codec`, `hwdec`,
+  /// `demuxer`, `io error`, `end of file`) that fire during normal playback/seeking
+  /// and previously caused an infinite auto-quality downgrade loop.
+  @visibleForTesting
+  static bool isFatalPrePlaybackError(String rawError) {
+    final msg = rawError.toLowerCase().trim();
+    if (msg.isEmpty) return false;
+    return msg.contains('failed to open') ||
+        msg.contains('could not open') ||
+        msg.contains('error opening') ||
+        msg.contains('http error 403') ||
+        msg.contains('403 forbidden') ||
+        msg.contains('http error 404') ||
+        msg.contains('404 not found') ||
+        msg.contains('http error 410') ||
+        msg.contains('410 gone') ||
+        msg.contains('unrecognized file format') ||
+        msg.contains('no video or audio streams selected');
+  }
+
+  /// Returns `true` ONLY when automatic quality fallback is permitted (i.e. the user
+  /// is in `'Auto'` mode). When the user explicitly selects a manual resolution
+  /// (`1080p`, `720p`, `1440p`, `2160p`, `480p`, `360p`, etc.), the player MUST
+  /// honor their choice and NEVER override it with an automatic downgrade.
+  @visibleForTesting
+  static bool shouldAllowAutoQualityFallback(String selectedQuality) {
+    final normalized = selectedQuality.trim().toLowerCase();
+    return normalized.isEmpty || normalized == 'auto';
+  }
+
+  /// Returns `true` for expired signed-URL HTTP errors (`403`/`410`) during long playback.
+  @visibleForTesting
+  static bool isExpiredUrlHttpError(String rawError) {
+    final msg = rawError.toLowerCase().trim();
+    return msg.contains('http error 403') ||
+        msg.contains('403 forbidden') ||
+        msg.contains('http error 410') ||
+        msg.contains('410 gone');
+  }
+
   void _attachPlayerListeners(Player? p) {
     if (p == null) return;
     _cancelPlayerListeners();
@@ -413,21 +458,33 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
       }
     });
     _errorSub = p.stream.error.listen((err) {
-      final msg = err.toLowerCase();
-      final isFatalStreamError =
-          msg.contains('403') ||
-          msg.contains('404') ||
-          msg.contains('410') ||
-          msg.contains('failed to open') ||
-          msg.contains('could not open') ||
-          msg.contains('error opening') ||
-          msg.contains('codec') ||
-          msg.contains('demuxer') ||
-          msg.contains('io error') ||
-          msg.contains('end of file');
-      if (!isFatalStreamError || !mounted) return;
+      if (!mounted || _isRecovering) return;
       final activeDetail = _currentActiveDetail();
       if (activeDetail == null) return;
+
+      // Once video frames are confirmed playing, NEVER automatically downgrade
+      // the user's chosen quality on transient libmpv/FFmpeg log messages!
+      if (_hasConfirmedVideoFrame) {
+        if (isExpiredUrlHttpError(err)) {
+          final now = DateTime.now();
+          final recentlyRefreshed =
+              _lastMidPlaybackRefreshAt != null &&
+              now.difference(_lastMidPlaybackRefreshAt!) <
+                  const Duration(seconds: 60);
+          if (!recentlyRefreshed) {
+            _lastMidPlaybackRefreshAt = now;
+            _refreshSameQualitySilently(
+              activeDetail,
+              resumePosition: _effectiveDisplayPosition(),
+              token: _streamSessionToken,
+            );
+          }
+        }
+        return;
+      }
+
+      // Pre-playback: only recover on genuinely fatal stream-open failures.
+      if (!isFatalPrePlaybackError(err)) return;
       _triggerPlaybackRecovery(
         activeDetail,
         failedQuality: _activeStreamQualityLabel ?? _selectedQuality,
@@ -513,12 +570,11 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
   }
 
   Future<void> _configurePlayerForYouTubeStreaming(
-    Player player,
-    String userAgent,
-  ) async {
+    Player player, {
+    String? directUserAgent,
+  }) async {
     final dynPlatform = player.platform as dynamic;
     final props = <String, String>{
-      'user-agent': userAgent,
       'cache': 'yes',
       'cache-pause': 'yes',
       'cache-pause-initial': 'yes',
@@ -533,8 +589,11 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
       'ytdl': 'no',
       // Explicitly clear legacy `audio-files` (which splits URLs on ':' in Linux/Android!)
       'audio-files': '',
-      'stream-lavf-o':
-          'reconnect=1,reconnect_streamed=1,reconnect_delay_max=5,reconnect_on_network_error=1',
+      if (directUserAgent != null && directUserAgent.isNotEmpty) ...{
+        'user-agent': directUserAgent,
+        'stream-lavf-o':
+            'reconnect=1,reconnect_streamed=1,reconnect_delay_max=5,reconnect_on_network_error=1',
+      },
     };
     for (final entry in props.entries) {
       try {
@@ -607,6 +666,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
 
     if (!isRecoveryAttempt) {
       _hasTriedRefreshForSwitch = false;
+      _recoveryFallbackCount = 0;
     }
 
     if (isTestEnv) {
@@ -664,29 +724,53 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
         _player = p;
         _videoController = VideoController(p);
         _attachPlayerListeners(p);
+        // Mount `Video(controller: _videoController!)` immediately so the native
+        // video surface/texture is ready before `open()` finishes decoding frame 0.
+        if (mounted) {
+          setState(() {});
+        }
       }
 
-      await _configurePlayerForYouTubeStreaming(_player!, target.userAgent);
+      // Route non-HLS googlevideo.com streams (144p–2160p adaptive + itag 140 audio)
+      // through our local bounded Range-chunk proxy so YouTube CDN never returns
+      // HTTP 403 on libmpv's unbounded GET / open-ended Range requests.
+      final String playVideoUrl;
+      String? playAudioUrl;
+      if (!target.isHls) {
+        playVideoUrl = await YouTubeChunkedStreamProxy.instance.registerStream(
+          target.videoUrl,
+          userAgent: target.userAgent,
+          knownContentLength: target.videoContentLength,
+          isAudio: false,
+        );
+        if (target.needsSeparateAudio) {
+          playAudioUrl = await YouTubeChunkedStreamProxy.instance.registerStream(
+            target.separateAudioUrl!,
+            userAgent: target.userAgent,
+            knownContentLength: target.audioContentLength,
+            isAudio: true,
+          );
+        }
+      } else {
+        playVideoUrl = target.videoUrl;
+        playAudioUrl = target.separateAudioUrl;
+      }
+      if (!mounted || token != _streamSessionToken) return;
+
+      await _configurePlayerForYouTubeStreaming(
+        _player!,
+        directUserAgent: target.isHls ? target.userAgent : null,
+      );
       if (!mounted || token != _streamSessionToken) return;
 
       final bool needsPostReadySetup =
-          target.needsSeparateAudio || resumePosition > Duration.zero;
-
-      // Start playback watchdog so a stalled or undecodable rendition NEVER leaves
-      // the user stuck on a black screen.
-      _startPlaybackWatchdog(
-        activeDetail,
-        attemptedQuality: target.resolvedQuality,
-        resumePosition: resumePosition,
-        shouldPlay: shouldPlay,
-        token: token,
-      );
+          (playAudioUrl != null && playAudioUrl.isNotEmpty) ||
+          resumePosition > Duration.zero;
 
       await _player!.open(
         Media(
-          target.videoUrl,
+          playVideoUrl,
           start: resumePosition > Duration.zero ? resumePosition : null,
-          httpHeaders: {'User-Agent': target.userAgent},
         ),
         play: needsPostReadySetup ? false : shouldPlay,
       );
@@ -706,11 +790,11 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
 
         // Attach paired adaptive M4A/Opus audio via `AudioTrack.uri` (`audio-add`),
         // which passes the URL as a single intact argument (fixing the ':' colon split bug!).
-        if (target.needsSeparateAudio) {
+        if (playAudioUrl != null && playAudioUrl.isNotEmpty) {
           try {
             await _player!.setAudioTrack(
               AudioTrack.uri(
-                target.separateAudioUrl!,
+                playAudioUrl,
                 title: 'YouTube Audio',
               ),
             );
@@ -771,6 +855,22 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
         }
       }
 
+      // Check if player already produced a valid video dimension during open()
+      final currentWidth = _player?.state.width ?? 0;
+      if (currentWidth > 0) {
+        _markVideoFrameConfirmed();
+      } else if (shouldPlay && !_hasConfirmedVideoFrame) {
+        // Start playback watchdog ONLY after open/audio-add/play have finished so
+        // normal startup buffering never triggers premature quality downgrades.
+        _startPlaybackWatchdog(
+          activeDetail,
+          attemptedQuality: target.resolvedQuality,
+          resumePosition: resumePosition,
+          shouldPlay: shouldPlay,
+          token: token,
+        );
+      }
+
       _scheduleHideControls();
     } catch (_) {
       if (mounted && token == _streamSessionToken) {
@@ -793,8 +893,21 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     required int token,
   }) {
     _playbackWatchdogTimer?.cancel();
-    _playbackWatchdogTimer = Timer(const Duration(seconds: 8), () {
-      if (!mounted || token != _streamSessionToken || _hasConfirmedVideoFrame) {
+    _playbackWatchdogTimer = Timer(const Duration(seconds: 18), () {
+      if (!mounted ||
+          token != _streamSessionToken ||
+          _hasConfirmedVideoFrame ||
+          _isRecovering) {
+        return;
+      }
+      // Double-check live player state before treating as stalled/black screen
+      final liveWidth = _player?.state.width ?? 0;
+      final livePos = _player?.state.position ?? Duration.zero;
+      final liveBuf = _player?.state.buffer ?? Duration.zero;
+      if (liveWidth > 0 ||
+          livePos > const Duration(milliseconds: 500) ||
+          liveBuf > resumePosition + const Duration(seconds: 2)) {
+        _markVideoFrameConfirmed();
         return;
       }
       _triggerPlaybackRecovery(
@@ -807,6 +920,36 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     });
   }
 
+  /// Silently refreshes expired signed URLs during multi-hour viewing at the
+  /// EXACT same quality chosen by the user (never downgrades resolution).
+  Future<void> _refreshSameQualitySilently(
+    YouTubeVideoDetail detail, {
+    required Duration resumePosition,
+    required int token,
+  }) async {
+    if (_isRecovering || !mounted || token != _streamSessionToken) return;
+    _isRecovering = true;
+    try {
+      final fresh = await ref
+          .read(youtubeInnerTubeServiceProvider)
+          .refreshStreamsOnly(
+            detail,
+            language: ref.read(appLanguageProvider),
+          );
+      if (!mounted || token != _streamSessionToken || fresh == null) return;
+      _refreshedDetail = fresh;
+      _loadedStreamUrl = null;
+      await _initOrSwitchStream(
+        fresh,
+        forceQuality: _selectedQuality,
+        explicitResumePosition: resumePosition,
+        isRecoveryAttempt: true,
+      );
+    } finally {
+      _isRecovering = false;
+    }
+  }
+
   Future<void> _triggerPlaybackRecovery(
     YouTubeVideoDetail detail, {
     required String failedQuality,
@@ -814,72 +957,100 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     required bool shouldPlay,
     required int token,
   }) async {
-    if (!mounted || token != _streamSessionToken) return;
+    if (!mounted || token != _streamSessionToken || _isRecovering) return;
+    _isRecovering = true;
     _playbackWatchdogTimer?.cancel();
 
-    // 1. First recovery pass: refresh signed googlevideo.com URLs (fixes 403 & multi-hour expiry)
-    if (!_hasTriedRefreshForSwitch) {
-      _hasTriedRefreshForSwitch = true;
-      final fresh = await ref
-          .read(youtubeInnerTubeServiceProvider)
-          .refreshStreamsOnly(
-            detail,
-            language: ref.read(appLanguageProvider),
+    try {
+      // 1. First recovery pass: refresh signed googlevideo.com URLs at the SAME quality
+      if (!_hasTriedRefreshForSwitch) {
+        _hasTriedRefreshForSwitch = true;
+        final fresh = await ref
+            .read(youtubeInnerTubeServiceProvider)
+            .refreshStreamsOnly(
+              detail,
+              language: ref.read(appLanguageProvider),
+            );
+        if (!mounted || token != _streamSessionToken) return;
+        if (fresh != null) {
+          _refreshedDetail = fresh;
+          _loadedStreamUrl = null;
+          _isRecovering = false;
+          await _initOrSwitchStream(
+            fresh,
+            forceQuality: _selectedQuality,
+            explicitResumePosition: resumePosition,
+            isRecoveryAttempt: true,
           );
-      if (!mounted || token != _streamSessionToken) return;
-      if (fresh != null) {
-        _refreshedDetail = fresh;
+          return;
+        }
+      }
+
+      // 2. Respect explicit user quality selections: NEVER auto-downgrade when the
+      //    user manually chose a resolution (`1080p`, `720p`, `2160p`, etc.).
+      //    Bounded single fallback pass is ONLY permitted in `'Auto'` mode!
+      if (!shouldAllowAutoQualityFallback(_selectedQuality) ||
+          _recoveryFallbackCount >= 1) {
+        if (mounted) {
+          setState(() {
+            _isBuffering = false;
+            _isSwitchingQuality = false;
+            _pendingQualitySeekPosition = null;
+          });
+        }
+        return;
+      }
+
+      final activeDetail = _refreshedDetail ?? detail;
+      final fallbacks = activeDetail.fallbackQualitiesAfter(failedQuality);
+      if (fallbacks.isNotEmpty) {
+        _recoveryFallbackCount++;
+        // Prefer guaranteed-playable muxed 360p or next lower quality in one clean step
+        final nextQuality =
+            (activeDetail.muxedStreamUrl != null &&
+                    activeDetail.muxedStreamUrl!.isNotEmpty &&
+                    fallbacks.contains('360p') &&
+                    YouTubeVideoDetail.extractResolutionHeight(failedQuality) <= 720)
+                ? '360p'
+                : fallbacks.first;
+        if (mounted) {
+          final s = ref.read(appStringsProvider);
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                backgroundColor: AppColors.surfaceElevated,
+                duration: const Duration(seconds: 2),
+                content: Text(
+                  s.ytQualityAdjustedNotice(nextQuality),
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+            );
+        }
         _loadedStreamUrl = null;
+        _isRecovering = false;
         await _initOrSwitchStream(
-          fresh,
-          forceQuality: _selectedQuality,
+          activeDetail,
+          forceQuality: nextQuality,
           explicitResumePosition: resumePosition,
           isRecoveryAttempt: true,
         );
         return;
       }
-    }
 
-    // 2. Second recovery pass: gracefully step down to the next compatible quality
-    //    at the exact same timestamp so the user NEVER sees a permanent black screen.
-    final activeDetail = _refreshedDetail ?? detail;
-    final fallbacks = activeDetail.fallbackQualitiesAfter(failedQuality);
-    if (fallbacks.isNotEmpty) {
-      final nextQuality = fallbacks.first;
       if (mounted) {
-        final s = ref.read(appStringsProvider);
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              backgroundColor: AppColors.surfaceElevated,
-              duration: const Duration(seconds: 2),
-              content: Text(
-                s.ytQualityAdjustedNotice(nextQuality),
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                ),
-              ),
-            ),
-          );
+        setState(() {
+          _isBuffering = false;
+          _isSwitchingQuality = false;
+          _pendingQualitySeekPosition = null;
+        });
       }
-      _loadedStreamUrl = null;
-      await _initOrSwitchStream(
-        activeDetail,
-        forceQuality: nextQuality,
-        explicitResumePosition: resumePosition,
-        isRecoveryAttempt: true,
-      );
-      return;
-    }
-
-    if (mounted) {
-      setState(() {
-        _isBuffering = false;
-        _isSwitchingQuality = false;
-        _pendingQualitySeekPosition = null;
-      });
+    } finally {
+      _isRecovering = false;
     }
   }
 
@@ -895,6 +1066,9 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
       _hasStartedInitialStream = false;
       _hasConfirmedVideoFrame = false;
       _hasTriedRefreshForSwitch = false;
+      _isRecovering = false;
+      _recoveryFallbackCount = 0;
+      _lastMidPlaybackRefreshAt = null;
       _selectedQuality = 'Auto';
       _effectiveAutoQuality = '';
       _activeStreamQualityLabel = null;

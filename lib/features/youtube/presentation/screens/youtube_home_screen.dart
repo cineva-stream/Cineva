@@ -14,6 +14,7 @@ import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/platform/device_form_factor.dart';
 import '../../../../core/platform/edge_to_edge.dart';
+import '../../data/services/youtube_chunked_stream_proxy.dart';
 import '../../data/services/youtube_voice_search_service.dart';
 import '../../domain/entities/youtube_models.dart';
 import '../providers/youtube_providers.dart';
@@ -135,30 +136,39 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
 
     try {
       final service = ref.read(youtubeInnerTubeServiceProvider);
-      final streamUrl = await service.fetchQuickInlineStreamUrl(video.videoId);
+      final target = await service.fetchQuickInlineStreamTarget(video.videoId);
       if (!mounted ||
           _inlinePlayingVideoId != video.videoId ||
-          streamUrl == null ||
-          streamUrl.isEmpty) {
+          target == null ||
+          target.url.isEmpty) {
         return;
       }
 
       await _posSub?.cancel();
       await _inlinePlayer?.dispose();
 
+      final isHls = target.url.contains('.m3u8');
+      final playUrl = isHls
+          ? target.url
+          : await YouTubeChunkedStreamProxy.instance.registerStream(
+              target.url,
+              userAgent: target.userAgent,
+              knownContentLength: target.contentLength,
+              isAudio: false,
+            );
+      if (!mounted || _inlinePlayingVideoId != video.videoId) return;
+
       final player = Player();
       final controller = VideoController(player);
       _inlinePlayer = player;
       _inlineVideoController = controller;
+      if (mounted) setState(() {});
 
       await player.setVolume(_isInlineMuted ? 0 : 100);
       await player.open(
         Media(
-          streamUrl,
-          httpHeaders: const {
-            'User-Agent':
-                'com.google.android.youtube/20.03.02 (Linux; U; Android 14) gzip',
-          },
+          playUrl,
+          httpHeaders: isHls ? {'User-Agent': target.userAgent} : null,
         ),
         play: true,
       );

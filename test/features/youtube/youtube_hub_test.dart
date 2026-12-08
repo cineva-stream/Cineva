@@ -1,9 +1,13 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cineva/core/localization/app_language.dart';
 import 'package:cineva/core/localization/app_language_provider.dart';
+import 'package:cineva/features/youtube/data/services/youtube_chunked_stream_proxy.dart';
 import 'package:cineva/features/youtube/data/services/youtube_innertube_service.dart';
 import 'package:cineva/features/youtube/data/services/youtube_media_notification_service.dart';
 import 'package:cineva/features/youtube/data/services/youtube_voice_search_service.dart';
@@ -1268,6 +1272,271 @@ void main() {
         expect(slimBuf.widthFactor, closeTo(0.45, 0.01));
         expect(slimPlayed.widthFactor, closeTo(0.25, 0.01));
         expect(slimBuf.widthFactor!, greaterThan(slimPlayed.widthFactor!));
+      },
+    );
+
+    test(
+      'isFatalPrePlaybackError ignores benign libmpv codec/demuxer/EOF warnings so playback never loops auto-downgrading quality',
+      () {
+        // Benign runtime messages that must NEVER trigger auto quality downgrade
+        expect(
+          YouTubePlayerScreenState.isFatalPrePlaybackError(
+            'lavc/codec: Hardware codec unavailable, falling back to software',
+          ),
+          isFalse,
+        );
+        expect(
+          YouTubePlayerScreenState.isFatalPrePlaybackError(
+            'ffmpeg/demuxer: mov,mp4: sample duration warning',
+          ),
+          isFalse,
+        );
+        expect(
+          YouTubePlayerScreenState.isFatalPrePlaybackError(
+            'stream: End of file reached on range request',
+          ),
+          isFalse,
+        );
+        expect(
+          YouTubePlayerScreenState.isFatalPrePlaybackError(
+            'ffmpeg: transient io error while reconnecting',
+          ),
+          isFalse,
+        );
+
+        // True fatal pre-playback stream open errors MUST be detected
+        expect(
+          YouTubePlayerScreenState.isFatalPrePlaybackError(
+            'Failed to open https://rr1.googlevideo.com/videoplayback',
+          ),
+          isTrue,
+        );
+        expect(
+          YouTubePlayerScreenState.isFatalPrePlaybackError(
+            'Server returned 403 Forbidden (access denied)',
+          ),
+          isTrue,
+        );
+        expect(
+          YouTubePlayerScreenState.isFatalPrePlaybackError(
+            'HTTP error 410 Gone',
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'parseStreamingData extracts exact contentLength for video qualities & audio and propagates to YouTubeResolvedPlaybackTarget',
+      () {
+        final playerJson = <String, dynamic>{
+          'videoDetails': {'title': 'Size Propagation Test', 'isLiveContent': false},
+          'streamingData': {
+            'adaptiveFormats': [
+              {
+                'itag': 137,
+                'qualityLabel': '1080p',
+                'height': 1080,
+                'bitrate': 4200000,
+                'contentLength': '125829120',
+                'mimeType': 'video/mp4; codecs="avc1.640028"',
+                'url': 'https://googlevideo.com/1080p_avc1',
+              },
+              {
+                'itag': 140,
+                'bitrate': 129500,
+                'contentLength': '10485760',
+                'mimeType': 'audio/mp4; codecs="mp4a.40.2"',
+                'url': 'https://googlevideo.com/audio_140',
+              },
+            ],
+          },
+        };
+
+        final parsed = YouTubeInnerTubeService.parseStreamingData(playerJson);
+        expect(parsed.qualityContentLengths['1080p'], 125829120);
+        expect(parsed.audioContentLength, 10485760);
+
+        final detail = YouTubeVideoDetail(
+          video: sampleVideo1,
+          description: 'Test',
+          qualityVideoUrls: parsed.qualityVideoUrls,
+          qualityContentLengths: parsed.qualityContentLengths,
+          audioStreamUrl: parsed.audioUrl,
+          audioContentLength: parsed.audioContentLength,
+        );
+        final target = detail.resolvePlaybackTarget('1080p');
+        expect(target, isNotNull);
+        expect(target!.videoContentLength, 125829120);
+        expect(target.audioContentLength, 10485760);
+      },
+    );
+
+    test(
+      'YouTubeChunkedStreamProxy translates unbounded GET & open-ended Range into bounded chunks, auto-steps down on 403, and forwards real expired-URL 403',
+      () async {
+        final previousOverrides = HttpOverrides.current;
+        HttpOverrides.global = null;
+        addTearDown(() async {
+          await YouTubeChunkedStreamProxy.instance.disposeForTest();
+          HttpOverrides.global = previousOverrides;
+        });
+
+        // Build deterministic 640 KiB binary payload
+        const totalSize = 640 * 1024;
+        final payload = Uint8List(totalSize);
+        for (int i = 0; i < totalSize; i++) {
+          payload[i] = (i * 31 + 17) & 0xFF;
+        }
+
+        // Mock strict YouTube CDN server:
+        // - /video: rejects unbounded GET, open-ended Range: bytes=X-, and chunks > 256 KiB with 403;
+        //           serves bounded chunks <= 256 KiB with 206 Partial Content.
+        // - /expired: always returns 403 Forbidden.
+        const maxAllowedChunk = 256 * 1024;
+        final observedRanges = <String>[];
+        final upstream = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => upstream.close(force: true));
+
+        upstream.listen((req) async {
+          if (req.uri.path == '/expired') {
+            req.response.statusCode = HttpStatus.forbidden;
+            await req.response.close();
+            return;
+          }
+
+          final range = req.headers.value(HttpHeaders.rangeHeader);
+          observedRanges.add(range ?? 'NONE');
+          if (range == null || !range.startsWith('bytes=')) {
+            req.response.statusCode = HttpStatus.forbidden;
+            await req.response.close();
+            return;
+          }
+          final parts = range.substring('bytes='.length).split('-');
+          final s = int.tryParse(parts[0]);
+          final e = int.tryParse(parts[1]);
+          if (s == null || e == null || (e - s + 1) > maxAllowedChunk) {
+            req.response.statusCode = HttpStatus.forbidden;
+            await req.response.close();
+            return;
+          }
+          final slice = payload.sublist(s, e + 1);
+          req.response.statusCode = HttpStatus.partialContent;
+          req.response.headers.set(HttpHeaders.contentTypeHeader, 'video/mp4');
+          req.response.headers.set(
+            HttpHeaders.contentRangeHeader,
+            'bytes $s-$e/$totalSize',
+          );
+          req.response.headers.set(HttpHeaders.contentLengthHeader, slice.length);
+          req.response.add(slice);
+          await req.response.close();
+        });
+
+        final upstreamVideoUrl =
+            'http://127.0.0.1:${upstream.port}/video';
+        final proxiedUrl = await YouTubeChunkedStreamProxy.instance.registerStream(
+          upstreamVideoUrl,
+          userAgent: 'TestYouTubeAndroid/20.03.02',
+          knownContentLength: totalSize,
+          isAudio: false,
+        );
+
+        final client = HttpClient();
+        addTearDown(() => client.close(force: true));
+
+        // 1. Plain unbounded GET (what libmpv sends on open) -> succeeds with 200 OK & exact payload!
+        final fullReq = await client.getUrl(Uri.parse(proxiedUrl));
+        final fullRes = await fullReq.close();
+        expect(fullRes.statusCode, HttpStatus.ok);
+        expect(fullRes.contentLength, totalSize);
+        expect(
+          fullRes.headers.value(HttpHeaders.acceptRangesHeader),
+          'bytes',
+        );
+        final fullBytes = BytesBuilder(copy: false);
+        await for (final chunk in fullRes) {
+          fullBytes.add(chunk);
+        }
+        expect(fullBytes.takeBytes(), orderedEquals(payload));
+        expect(observedRanges, isNot(contains('NONE')));
+
+        // 2. Open-ended Range seek (`bytes=300000-`, what libmpv sends on seek!) -> 206 Partial Content!
+        const seekOffset = 300000;
+        final seekReq = await client.getUrl(Uri.parse(proxiedUrl));
+        seekReq.headers.set(HttpHeaders.rangeHeader, 'bytes=$seekOffset-');
+        final seekRes = await seekReq.close();
+        expect(seekRes.statusCode, HttpStatus.partialContent);
+        expect(
+          seekRes.headers.value(HttpHeaders.contentRangeHeader),
+          'bytes $seekOffset-${totalSize - 1}/$totalSize',
+        );
+        final seekBytes = BytesBuilder(copy: false);
+        await for (final chunk in seekRes) {
+          seekBytes.add(chunk);
+        }
+        expect(
+          seekBytes.takeBytes(),
+          orderedEquals(payload.sublist(seekOffset)),
+        );
+
+        // 3. Truly expired upstream URL -> surfaces HTTP 403 cleanly so player can refresh!
+        final expiredProxyUrl =
+            await YouTubeChunkedStreamProxy.instance.registerStream(
+          'http://127.0.0.1:${upstream.port}/expired',
+          userAgent: 'TestYouTubeAndroid/20.03.02',
+          knownContentLength: totalSize,
+          isAudio: true,
+        );
+        final expReq = await client.getUrl(Uri.parse(expiredProxyUrl));
+        final expRes = await expReq.close();
+        await expRes.drain<void>();
+        expect(expRes.statusCode, HttpStatus.forbidden);
+      },
+    );
+
+    test(
+      'VISIONOS is primary InnerTube client (avoiding 10MB ~2min PO-Token wall) and manual quality selections NEVER allow auto quality override',
+      () {
+        expect(
+          YouTubeInnerTubeService.defaultPlayerClientOrder.first,
+          'VISIONOS',
+        );
+        expect(
+          YouTubeInnerTubeService.defaultPlayerClientOrder,
+          containsAllInOrder(['VISIONOS', 'ANDROID', 'IOS', 'ANDROID_VR']),
+        );
+
+        // Auto mode permits bounded fallback
+        expect(
+          YouTubePlayerScreenState.shouldAllowAutoQualityFallback('Auto'),
+          isTrue,
+        );
+        expect(
+          YouTubePlayerScreenState.shouldAllowAutoQualityFallback('auto'),
+          isTrue,
+        );
+        expect(
+          YouTubePlayerScreenState.shouldAllowAutoQualityFallback(''),
+          isTrue,
+        );
+
+        // Any manual quality chosen by user MUST NEVER be overridden by auto-change
+        for (final manual in const [
+          '2160p',
+          '1440p',
+          '1080p',
+          '720p',
+          '480p',
+          '360p',
+          '240p',
+          '144p',
+        ]) {
+          expect(
+            YouTubePlayerScreenState.shouldAllowAutoQualityFallback(manual),
+            isFalse,
+            reason: 'Manual selection $manual must never be auto-downgraded',
+          );
+        }
       },
     );
   });

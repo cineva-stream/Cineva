@@ -160,6 +160,8 @@ class YouTubeResolvedPlaybackTarget {
   final String? separateAudioUrl;
   final String resolvedQuality;
   final String userAgent;
+  final int? videoContentLength;
+  final int? audioContentLength;
   final bool isMuxed;
   final bool isHls;
 
@@ -168,6 +170,8 @@ class YouTubeResolvedPlaybackTarget {
     this.separateAudioUrl,
     required this.resolvedQuality,
     required this.userAgent,
+    this.videoContentLength,
+    this.audioContentLength,
     this.isMuxed = false,
     this.isHls = false,
   });
@@ -200,6 +204,10 @@ class YouTubeVideoDetail {
   /// to direct `googlevideo.com` codec-prioritized video stream URLs.
   final Map<String, String> qualityVideoUrls;
 
+  /// Optional exact byte lengths per quality label from InnerTube `contentLength`
+  /// so the local chunked Range proxy starts streaming with zero probe round-trip.
+  final Map<String, int> qualityContentLengths;
+
   /// Canonical quality labels whose URL in [qualityVideoUrls] already includes
   /// muxed audio (e.g. `{'360p'}` from `itag 18`), requiring no external audio track.
   final Set<String> muxedQualities;
@@ -207,6 +215,9 @@ class YouTubeVideoDetail {
   /// Direct high-quality audio stream URL (prioritizing `itag 140` 128kbps M4A)
   /// paired with adaptive HD/4K video streams.
   final String? audioStreamUrl;
+
+  /// Optional exact byte length of [audioStreamUrl] from InnerTube `contentLength`.
+  final int? audioContentLength;
 
   /// Direct HLS manifest URL if provided (e.g. for live streams or iOS VOD fallback).
   final String? hlsManifestUrl;
@@ -234,8 +245,10 @@ class YouTubeVideoDetail {
     this.subscriberCountText = '',
     this.muxedStreamUrl,
     this.qualityVideoUrls = const {},
+    this.qualityContentLengths = const {},
     this.muxedQualities = const {},
     this.audioStreamUrl,
+    this.audioContentLength,
     this.hlsManifestUrl,
     this.streamUserAgent = defaultAndroidStreamUserAgent,
     this.streamsFetchedAt,
@@ -250,8 +263,10 @@ class YouTubeVideoDetail {
   YouTubeVideoDetail copyWithStreams({
     String? muxedStreamUrl,
     Map<String, String>? qualityVideoUrls,
+    Map<String, int>? qualityContentLengths,
     Set<String>? muxedQualities,
     String? audioStreamUrl,
+    int? audioContentLength,
     String? hlsManifestUrl,
     String? streamUserAgent,
     DateTime? streamsFetchedAt,
@@ -263,8 +278,11 @@ class YouTubeVideoDetail {
       subscriberCountText: subscriberCountText,
       muxedStreamUrl: muxedStreamUrl ?? this.muxedStreamUrl,
       qualityVideoUrls: qualityVideoUrls ?? this.qualityVideoUrls,
+      qualityContentLengths:
+          qualityContentLengths ?? this.qualityContentLengths,
       muxedQualities: muxedQualities ?? this.muxedQualities,
       audioStreamUrl: audioStreamUrl ?? this.audioStreamUrl,
+      audioContentLength: audioContentLength ?? this.audioContentLength,
       hlsManifestUrl: hlsManifestUrl ?? this.hlsManifestUrl,
       streamUserAgent: streamUserAgent ?? this.streamUserAgent,
       streamsFetchedAt: streamsFetchedAt ?? this.streamsFetchedAt,
@@ -323,6 +341,8 @@ class YouTubeVideoDetail {
               separateAudioUrl: muxed ? null : audioStreamUrl,
               resolvedQuality: preferred,
               userAgent: streamUserAgent,
+              videoContentLength: qualityContentLengths[preferred],
+              audioContentLength: muxed ? null : audioContentLength,
               isMuxed: muxed,
             );
           }
@@ -334,6 +354,7 @@ class YouTubeVideoDetail {
           videoUrl: muxedStreamUrl!,
           resolvedQuality: '360p',
           userAgent: streamUserAgent,
+          videoContentLength: qualityContentLengths['360p'],
           isMuxed: true,
         );
       }
@@ -356,6 +377,8 @@ class YouTubeVideoDetail {
             separateAudioUrl: muxed ? null : audioStreamUrl,
             resolvedQuality: q,
             userAgent: streamUserAgent,
+            videoContentLength: qualityContentLengths[q],
+            audioContentLength: muxed ? null : audioContentLength,
             isMuxed: muxed,
           );
         }
@@ -374,6 +397,8 @@ class YouTubeVideoDetail {
         separateAudioUrl: muxed ? null : audioStreamUrl,
         resolvedQuality: canonical,
         userAgent: streamUserAgent,
+        videoContentLength: qualityContentLengths[canonical],
+        audioContentLength: muxed ? null : audioContentLength,
         isMuxed: muxed,
       );
     }
@@ -385,6 +410,7 @@ class YouTubeVideoDetail {
         videoUrl: muxedStreamUrl!,
         resolvedQuality: '360p',
         userAgent: streamUserAgent,
+        videoContentLength: qualityContentLengths['360p'],
         isMuxed: true,
       );
     }

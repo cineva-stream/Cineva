@@ -20,9 +20,21 @@ import 'exit_confirmation_bottom_sheet.dart';
 /// Automatically adapts to device form factor:
 /// - Smartphone: BottomNavigationBar with edge-to-edge system padding.
 /// - Android TV & Windows Desktop: Modern Left Navigation Rail with D-Pad focus & hover states.
-class MainShell extends ConsumerWidget {
+class MainShell extends ConsumerStatefulWidget {
   final Widget child;
   const MainShell({super.key, required this.child});
+
+  @override
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> {
+  static const double _hideScrollThresholdPx = 18.0;
+  static const double _showScrollThresholdPx = 12.0;
+
+  bool _isHomeBottomNavVisible = true;
+  double _homeScrollDeltaAccumulator = 0.0;
+  String _lastRouteLocation = '';
 
   int _currentIndex(BuildContext context) {
     final location = GoRouterState.of(context).uri.toString();
@@ -45,7 +57,67 @@ class MainShell extends ConsumerWidget {
     return 0;
   }
 
-  void _onTapBottomNav(BuildContext context, WidgetRef ref, int index) {
+  bool _handleHomeScrollNotification(ScrollNotification notification) {
+    // Only respond to Home's primary vertical scrollable (ignore horizontal carousels & nested lists).
+    if (notification.metrics.axis != Axis.vertical || notification.depth != 0) {
+      return false;
+    }
+
+    final metrics = notification.metrics;
+
+    // Always reveal the bottom nav when the user returns to the very top of Home.
+    if (metrics.pixels <= 0.0) {
+      _homeScrollDeltaAccumulator = 0.0;
+      if (!_isHomeBottomNavVisible) {
+        setState(() => _isHomeBottomNavVisible = true);
+      }
+      return false;
+    }
+
+    // Ignore rubber-band overscroll bounce at the bottom edge so it never falsely flickers.
+    if (metrics.maxScrollExtent > 0 &&
+        metrics.pixels >= metrics.maxScrollExtent) {
+      return false;
+    }
+
+    if (notification is ScrollUpdateNotification) {
+      final delta = notification.scrollDelta ?? 0.0;
+      if (delta == 0.0) return false;
+
+      if (delta > 0) {
+        // Finger swiping bottom -> top (scrolling down feed) => smooth slide down & hide
+        _homeScrollDeltaAccumulator = _homeScrollDeltaAccumulator < 0
+            ? delta
+            : _homeScrollDeltaAccumulator + delta;
+        if (_isHomeBottomNavVisible &&
+            _homeScrollDeltaAccumulator >= _hideScrollThresholdPx &&
+            metrics.pixels > 24.0) {
+          _homeScrollDeltaAccumulator = 0.0;
+          setState(() => _isHomeBottomNavVisible = false);
+        }
+      } else {
+        // Finger swiping top -> bottom (scrolling up feed) => smooth slide up & show
+        _homeScrollDeltaAccumulator = _homeScrollDeltaAccumulator > 0
+            ? delta
+            : _homeScrollDeltaAccumulator + delta;
+        if (!_isHomeBottomNavVisible &&
+            _homeScrollDeltaAccumulator <= -_showScrollThresholdPx) {
+          _homeScrollDeltaAccumulator = 0.0;
+          setState(() => _isHomeBottomNavVisible = true);
+        }
+      }
+    }
+
+    return false;
+  }
+
+  void _onTapBottomNav(BuildContext context, int index) {
+    if (!_isHomeBottomNavVisible) {
+      setState(() {
+        _isHomeBottomNavVisible = true;
+        _homeScrollDeltaAccumulator = 0.0;
+      });
+    }
     Navigator.of(context).popUntil((route) => route.isFirst);
     switch (index) {
       case 0:
@@ -71,7 +143,7 @@ class MainShell extends ConsumerWidget {
     }
   }
 
-  void _onTapRail(BuildContext context, WidgetRef ref, int index) {
+  void _onTapRail(BuildContext context, int index) {
     Navigator.of(context).popUntil((route) => route.isFirst);
     switch (index) {
       case 0:
@@ -101,12 +173,22 @@ class MainShell extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final s = ref.watch(appStringsProvider);
     final currentIndex = _currentIndex(context);
     final location = GoRouterState.of(context).uri.toString();
+    final isHome = currentIndex == 0;
     final isWatchlist = location.startsWith('/watchlist');
     final isLiveTv = location.startsWith('/live-tv');
+
+    // Reset Home scroll-hide state cleanly whenever navigating between routes
+    if (_lastRouteLocation != location) {
+      _lastRouteLocation = location;
+      if (!isHome) {
+        _isHomeBottomNavVisible = true;
+        _homeScrollDeltaAccumulator = 0.0;
+      }
+    }
     final isLiveTvPlaying = ref.watch(liveTvIsPlayingProvider);
     final isLiveTvFullscreen = ref.watch(liveTvFullscreenProvider);
     final mediaQuery = MediaQuery.of(context);
@@ -127,6 +209,8 @@ class MainShell extends ConsumerWidget {
     final bool shouldHideBottomNav =
         isWatchlist || (isLiveTv && (isLiveTvPlaying || isLiveTvFullscreen));
     final bool showMobileBottomNav = !isWideScreen && !shouldHideBottomNav;
+    final bool isBottomNavHiddenByScroll =
+        showMobileBottomNav && isHome && !_isHomeBottomNavVisible;
 
     const double bottomNavTopPad = 4.0;
     const double bottomNavTopBorder = 1.0;
@@ -137,6 +221,45 @@ class MainShell extends ConsumerWidget {
         bottomNavTopPad +
         bottomNavBottomPad +
         bottomNavTopBorder;
+
+    Widget mobileBody;
+    if (showMobileBottomNav && isHome) {
+      // On Home: extendBody is true so the bottom nav smoothly glides off-screen
+      // over the feed with zero viewport reflow or scroll jump.
+      mobileBody = NotificationListener<ScrollNotification>(
+        onNotification: _handleHomeScrollNotification,
+        child: widget.child,
+      );
+    } else if (showMobileBottomNav) {
+      mobileBody = Builder(
+        builder: (bodyContext) {
+          // MainShell's Scaffold has `resizeToAvoidBottomInset: false`
+          // and `extendBody: false`, so its body already stops above
+          // the docked bottomNavigationBar. Subtract the bottom nav
+          // height from `viewInsets.bottom` so nested Scaffolds
+          // (e.g. SearchScreen, LiveTvScreen) never double-subtract
+          // the bottom bar height and leave a black gap above the IME.
+          final bodyMq = MediaQuery.of(bodyContext);
+          final adjustedBottomInset = math.max(
+            0.0,
+            bodyMq.viewInsets.bottom - mobileBottomNavTotalHeight,
+          );
+          if (adjustedBottomInset == bodyMq.viewInsets.bottom) {
+            return widget.child;
+          }
+          return MediaQuery(
+            data: bodyMq.copyWith(
+              viewInsets: bodyMq.viewInsets.copyWith(
+                bottom: adjustedBottomInset,
+              ),
+            ),
+            child: widget.child,
+          );
+        },
+      );
+    } else {
+      mobileBody = widget.child;
+    }
 
     return PopScope(
       canPop: false,
@@ -175,13 +298,13 @@ class MainShell extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: showMobileBottomNav
+        backgroundColor: (showMobileBottomNav && !isHome)
             ? AppColors.chromeRail
             : AppColors.background,
-        // Keep body strictly above the opaque docked bottom navigation bar so
-        // scrolling content can never bleed underneath as a bottom hairline.
-        // Only extend behind system bottom bar when the nav bar is hidden.
-        extendBody: !isWideScreen && shouldHideBottomNav,
+        // Extend behind bottom bar on Home (for butter-smooth GPU slide-down/up
+        // with zero scroll reflow) or when the nav bar is hidden; keep non-Home
+        // tabs strictly above the docked bar so Search/LiveTV IME layout stays exact.
+        extendBody: !isWideScreen && (shouldHideBottomNav || isHome),
         extendBodyBehindAppBar: !isWideScreen,
         resizeToAvoidBottomInset: false,
         body: isWideScreen
@@ -194,12 +317,12 @@ class MainShell extends ConsumerWidget {
                         if (!(isLiveTv && isLiveTvFullscreen))
                           AdaptiveNavRail(
                             currentIndex: _currentRailIndex(context),
-                            onDestinationSelected: (idx) => _onTapRail(context, ref, idx),
+                            onDestinationSelected: (idx) => _onTapRail(context, idx),
                             isTv: isTv,
                           ),
                         Expanded(
                           child: FocusTraversalGroup(
-                            child: child,
+                            child: widget.child,
                           ),
                         ),
                       ],
@@ -207,97 +330,84 @@ class MainShell extends ConsumerWidget {
                   ),
                 ],
               )
-            : (showMobileBottomNav
-                  ? Builder(
-                      builder: (bodyContext) {
-                        // MainShell's Scaffold has `resizeToAvoidBottomInset: false`
-                        // and `extendBody: false`, so its body already stops above
-                        // the docked bottomNavigationBar. Subtract the bottom nav
-                        // height from `viewInsets.bottom` so nested Scaffolds
-                        // (e.g. SearchScreen, LiveTvScreen) never double-subtract
-                        // the bottom bar height and leave a black gap above the IME.
-                        final bodyMq = MediaQuery.of(bodyContext);
-                        final adjustedBottomInset = math.max(
-                          0.0,
-                          bodyMq.viewInsets.bottom - mobileBottomNavTotalHeight,
-                        );
-                        if (adjustedBottomInset == bodyMq.viewInsets.bottom) {
-                          return child;
-                        }
-                        return MediaQuery(
-                          data: bodyMq.copyWith(
-                            viewInsets: bodyMq.viewInsets.copyWith(
-                              bottom: adjustedBottomInset,
-                            ),
-                          ),
-                          child: child,
-                        );
-                      },
-                    )
-                  : child),
+            : mobileBody,
         bottomNavigationBar: !showMobileBottomNav
             ? null
-            : ColoredBox(
-                color: AppColors.chromeRail,
-                child: Container(
-                  padding: EdgeInsets.only(
-                    top: bottomNavTopPad,
-                    bottom: bottomNavBottomPad,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.chromeRail,
-                    border: Border(
-                      top: BorderSide(
-                        color: AppColors.hairline,
-                        width: bottomNavTopBorder,
+            : ClipRect(
+                child: AnimatedSlide(
+                  key: const Key('main_shell_bottom_nav_slide'),
+                  offset: isBottomNavHiddenByScroll
+                      ? const Offset(0, 1)
+                      : Offset.zero,
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeInOutCubic,
+                  child: IgnorePointer(
+                    key: const Key('main_shell_bottom_nav_ignore_pointer'),
+                    ignoring: isBottomNavHiddenByScroll,
+                    child: ColoredBox(
+                      color: AppColors.chromeRail,
+                      child: Container(
+                        padding: EdgeInsets.only(
+                          top: bottomNavTopPad,
+                          bottom: bottomNavBottomPad,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: AppColors.chromeRail,
+                          border: Border(
+                            top: BorderSide(
+                              color: AppColors.hairline,
+                              width: bottomNavTopBorder,
+                            ),
+                          ),
+                        ),
+                        child: SizedBox(
+                          height: bottomNavBarInnerHeight,
+                          child: Row(
+                            children: [
+                              _NavTab(
+                                icon: Icons.home_outlined,
+                                activeIcon: Icons.home_rounded,
+                                label: s.navHome,
+                                isActive: currentIndex == 0,
+                                isCompact: isCompact,
+                                onTap: () => _onTapBottomNav(context, 0),
+                              ),
+                              _NavTab(
+                                icon: Icons.live_tv_outlined,
+                                activeIcon: Icons.live_tv_rounded,
+                                label: s.navLiveTv,
+                                isActive: currentIndex == 1,
+                                isCompact: isCompact,
+                                onTap: () => _onTapBottomNav(context, 1),
+                              ),
+                              _NavTab(
+                                icon: Icons.search_rounded,
+                                activeIcon: Icons.search_rounded,
+                                label: s.navSearch,
+                                isActive: currentIndex == 2,
+                                isCompact: isCompact,
+                                onTap: () => _onTapBottomNav(context, 2),
+                              ),
+                              _NavTab(
+                                icon: Icons.history_rounded,
+                                activeIcon: Icons.history_rounded,
+                                label: s.navHistory,
+                                isActive: currentIndex == 3,
+                                isCompact: isCompact,
+                                onTap: () => _onTapBottomNav(context, 3),
+                              ),
+                              _NavTab(
+                                icon: Icons.settings_outlined,
+                                activeIcon: Icons.settings_rounded,
+                                label: s.navSettings,
+                                isActive: currentIndex == 4,
+                                isCompact: isCompact,
+                                onTap: () => _onTapBottomNav(context, 4),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  child: SizedBox(
-                    height: bottomNavBarInnerHeight,
-                    child: Row(
-                      children: [
-                        _NavTab(
-                          icon: Icons.home_outlined,
-                          activeIcon: Icons.home_rounded,
-                          label: s.navHome,
-                          isActive: currentIndex == 0,
-                          isCompact: isCompact,
-                          onTap: () => _onTapBottomNav(context, ref, 0),
-                        ),
-                        _NavTab(
-                          icon: Icons.live_tv_outlined,
-                          activeIcon: Icons.live_tv_rounded,
-                          label: s.navLiveTv,
-                          isActive: currentIndex == 1,
-                          isCompact: isCompact,
-                          onTap: () => _onTapBottomNav(context, ref, 1),
-                        ),
-                        _NavTab(
-                          icon: Icons.search_rounded,
-                          activeIcon: Icons.search_rounded,
-                          label: s.navSearch,
-                          isActive: currentIndex == 2,
-                          isCompact: isCompact,
-                          onTap: () => _onTapBottomNav(context, ref, 2),
-                        ),
-                        _NavTab(
-                          icon: Icons.history_rounded,
-                          activeIcon: Icons.history_rounded,
-                          label: s.navHistory,
-                          isActive: currentIndex == 3,
-                          isCompact: isCompact,
-                          onTap: () => _onTapBottomNav(context, ref, 3),
-                        ),
-                        _NavTab(
-                          icon: Icons.settings_outlined,
-                          activeIcon: Icons.settings_rounded,
-                          label: s.navSettings,
-                          isActive: currentIndex == 4,
-                          isCompact: isCompact,
-                          onTap: () => _onTapBottomNav(context, ref, 4),
-                        ),
-                      ],
                     ),
                   ),
                 ),
