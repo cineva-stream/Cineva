@@ -47,6 +47,8 @@ import '../../../download/presentation/providers/download_provider.dart';
 import '../providers/mini_player_provider.dart';
 import '../providers/player_providers.dart';
 import '../widgets/custom_subtitle_overlay.dart';
+import '../widgets/player_double_tap_feedback_overlay.dart';
+import '../widgets/player_gesture_tutorial_overlay.dart';
 import '../widgets/scene_bookmark_quote_sheet.dart';
 import '../widgets/timeline_mini_preview_bubble.dart';
 import '../../data/services/scene_bookmark_service.dart';
@@ -462,6 +464,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   int _subtitleSettingsTab = 0; // 0: Waktu (Sync), 1: Tampilan
   bool _isShowingSubtitleSettingsInPopup = false;
 
+  // ── 3-Zone Double-Tap Feedback HUD & Live Gesture Tutorial State ──
+  double? _lastDoubleTapLocalX;
+  PlayerDoubleTapZone? _activeDoubleTapZone;
+  int _accumulatedSeekSeconds = 0;
+  bool _lastDoubleTapPausedState = false;
+  int _doubleTapFeedbackNonce = 0;
+  Timer? _doubleTapFeedbackTimer;
+  bool _showGestureTutorial = false;
+  bool _wasPlayingBeforeTutorial = false;
+  bool _hasTriggeredAutoTutorial = false;
+
   // ── Desktop Mouse Cursor & Vibration Filter State ──
   static const double _mouseMoveThreshold = 14.0;
   Offset? _lastMousePosition;
@@ -472,6 +485,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           _isSidePanelOpen ||
           _isLoading ||
           _streamNotFound ||
+          _showGestureTutorial ||
           _activePopup != _PlayerMiniPopup.none;
     }
     return true;
@@ -1173,6 +1187,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
     // Cancel local stream listeners before transferring ownership to MiniPlayerNotifier
     _controlsTimer?.cancel();
+    _doubleTapFeedbackTimer?.cancel();
     _previewSeekDebounce?.cancel();
     _previewWidthSub?.cancel();
     _previewWidthSub = null;
@@ -1385,6 +1400,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     } catch (_) {}
 
     _controlsTimer?.cancel();
+    _doubleTapFeedbackTimer?.cancel();
     _previewSeekDebounce?.cancel();
     _previewWidthSub?.cancel();
     _previewWidthSub = null;
@@ -1752,6 +1768,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       if (mounted && _duration != dur) setState(() => _duration = dur);
     });
     _playingSub = _player.stream.playing.listen((playing) {
+      // Strictly keep playback paused while the Live Control Tutorial is open
+      // (catches async player.open(play: true) or late demuxer starts).
+      if (_showGestureTutorial && playing) {
+        try {
+          _player.pause();
+        } catch (_) {}
+        return;
+      }
       if (mounted && _isPlaying != playing) {
         setState(() {
           _isPlaying = playing;
@@ -3551,7 +3575,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   // ── Unified Custom Controls ──
 
-  void _togglePlayPause() {
+  void _togglePlayPause({bool showHudFeedback = false}) {
     _resetControlsTimer();
     final wp = ref.read(watchPartyProvider);
     if (wp.isInRoom && !wp.canControlVideo) {
@@ -3567,6 +3591,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       return;
     }
 
+    final willPause = _isPlaying;
+
     if (_useNativePlayer) {
       _player.playOrPause();
     } else {
@@ -3579,8 +3605,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       });
     }
 
+    if (showHudFeedback) {
+      _triggerDoubleTapHud(
+        zone: PlayerDoubleTapZone.center,
+        isPausedFeedback: willPause,
+      );
+    }
+
     if (wp.isInRoom && wp.canControlVideo) {
-      final nextPlaying = !_isPlaying;
+      final nextPlaying = !willPause;
       ref.read(watchPartyProvider.notifier).updatePlayback(
             isPlaying: nextPlaying,
             positionSeconds: _position.inMilliseconds / 1000.0,
@@ -3589,7 +3622,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
   }
 
-  void _seekRelative(int seconds) {
+  void _seekRelative(int seconds, {bool showHudFeedback = false}) {
     _resetControlsTimer();
     final wp = ref.read(watchPartyProvider);
     if (wp.isInRoom && !wp.canControlVideo) {
@@ -3617,12 +3650,145 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       );
     }
 
+    if (showHudFeedback) {
+      _triggerDoubleTapHud(
+        zone: seconds < 0
+            ? PlayerDoubleTapZone.left
+            : PlayerDoubleTapZone.right,
+        seekDeltaSeconds: seconds,
+      );
+    }
+
     if (wp.isInRoom && wp.canControlVideo) {
       ref.read(watchPartyProvider.notifier).updatePlayback(
             isPlaying: _isPlaying,
             positionSeconds: clamped.inMilliseconds / 1000.0,
             action: seconds > 0 ? 'forward' : 'rewind',
           );
+    }
+  }
+
+  void _triggerDoubleTapHud({
+    required PlayerDoubleTapZone zone,
+    int seekDeltaSeconds = 0,
+    bool isPausedFeedback = false,
+  }) {
+    _doubleTapFeedbackTimer?.cancel();
+    final isSameSeekDirection =
+        _activeDoubleTapZone == zone && zone != PlayerDoubleTapZone.center;
+    final nextAccumulated = zone == PlayerDoubleTapZone.center
+        ? 0
+        : (isSameSeekDirection
+              ? _accumulatedSeekSeconds + seekDeltaSeconds.abs()
+              : seekDeltaSeconds.abs());
+
+    setState(() {
+      _activeDoubleTapZone = zone;
+      _accumulatedSeekSeconds = nextAccumulated;
+      _lastDoubleTapPausedState = isPausedFeedback;
+      _doubleTapFeedbackNonce++;
+    });
+
+    _doubleTapFeedbackTimer = Timer(const Duration(milliseconds: 780), () {
+      if (!mounted) return;
+      setState(() {
+        _activeDoubleTapZone = null;
+        _accumulatedSeekSeconds = 0;
+      });
+    });
+  }
+
+  void _handleThreeZoneDoubleTap(double totalWidth) {
+    if (_isScreenLocked ||
+        _isLoading ||
+        _streamNotFound ||
+        _showGestureTutorial) {
+      return;
+    }
+    final localDx = _lastDoubleTapLocalX ?? (totalWidth / 2);
+    final zone = resolvePlayerDoubleTapZone(
+      localDx: localDx,
+      totalWidth: totalWidth,
+    );
+    switch (zone) {
+      case PlayerDoubleTapZone.left:
+        _seekRelative(-10, showHudFeedback: true);
+        break;
+      case PlayerDoubleTapZone.center:
+        if (!_isBuffering) {
+          _togglePlayPause(showHudFeedback: true);
+        }
+        break;
+      case PlayerDoubleTapZone.right:
+        _seekRelative(10, showHudFeedback: true);
+        break;
+    }
+  }
+
+  void _maybeShowFirstTimeGestureTutorial() {
+    if (!mounted ||
+        _isLoading ||
+        _streamNotFound ||
+        _isInNativePip ||
+        _isScreenLocked ||
+        _showGestureTutorial) {
+      return;
+    }
+    if (SettingsService.hasSeenPlayerGestureTutorial()) return;
+    _openGestureTutorial(fromAutoTrigger: true);
+  }
+
+  void _pauseActiveMediaForTutorial() {
+    if (_useNativePlayer) {
+      try {
+        _player.pause();
+      } catch (_) {}
+    } else {
+      _webViewController?.runJavaScript(
+        'var v = document.querySelector("video"); if (v && !v.paused) v.pause();',
+      );
+    }
+  }
+
+  void _openGestureTutorial({bool fromAutoTrigger = false}) {
+    if (!mounted || _showGestureTutorial) return;
+    // When auto-triggered on initial stream start, playback may still be starting
+    // asynchronously, so remember to resume playback when the tutorial closes AND
+    // pause unconditionally right now + after a short guard delay.
+    _wasPlayingBeforeTutorial = fromAutoTrigger ? true : _isPlaying;
+    setState(() {
+      _showGestureTutorial = true;
+      _isPlaying = false;
+      _showControls = false;
+      _isSidePanelOpen = false;
+      _activePopup = _PlayerMiniPopup.none;
+    });
+    _pauseActiveMediaForTutorial();
+    Future<void>.delayed(const Duration(milliseconds: 250), () {
+      if (mounted && _showGestureTutorial) {
+        _pauseActiveMediaForTutorial();
+      }
+    });
+  }
+
+  Future<void> _closeGestureTutorial(bool doNotShowAgain) async {
+    if (doNotShowAgain) {
+      await SettingsService.setHasSeenPlayerGestureTutorial(true);
+    }
+    if (!mounted) return;
+    setState(() {
+      _showGestureTutorial = false;
+    });
+    if (_wasPlayingBeforeTutorial) {
+      if (_useNativePlayer) {
+        try {
+          _player.play();
+        } catch (_) {}
+      } else {
+        _webViewController?.runJavaScript(
+          'var v = document.querySelector("video"); if (v && v.paused) v.play();',
+        );
+      }
     }
   }
 
@@ -6925,6 +7091,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               : '${_playbackSpeed}x',
           onTap: () => _navigateToSidePanelPage(_SidePanelPage.speed),
         ),
+
+        // 7. Interactive Control / Gesture Guide Replay
+        _buildSidePanelMenuItem(
+          icon: _isDesktopPlatform
+              ? Icons.keyboard_rounded
+              : Icons.touch_app_rounded,
+          title: s.playerGestureGuideTitle,
+          subtitle: _isDesktopPlatform
+              ? s.playerGestureGuideSubtitleDesktop
+              : s.playerGestureGuideSubtitleMobile,
+          onTap: _openGestureTutorial,
+        ),
       ],
     );
   }
@@ -8747,6 +8925,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       }
     });
 
+    // Trigger the first-time animated live control tutorial once playback is ready
+    if (!_isLoading &&
+        !_streamNotFound &&
+        !_hasTriggeredAutoTutorial &&
+        !_isInNativePip &&
+        !_isScreenLocked) {
+      _hasTriggeredAutoTutorial = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _maybeShowFirstTimeGestureTutorial();
+      });
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -8802,6 +8992,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               return KeyEventResult.handled;
             }
 
+            if (_showGestureTutorial) {
+              return KeyEventResult.ignored;
+            }
+
             if (key == LogicalKeyboardKey.escape) {
               if (_activePopup != _PlayerMiniPopup.none) {
                 setState(() => _activePopup = _PlayerMiniPopup.none);
@@ -8838,15 +9032,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             }
             if (key == LogicalKeyboardKey.space ||
                 key == LogicalKeyboardKey.keyK) {
-              _togglePlayPause();
+              _togglePlayPause(showHudFeedback: true);
               return KeyEventResult.handled;
             }
             if (key == LogicalKeyboardKey.keyJ) {
-              _seekRelative(-10);
+              _seekRelative(-10, showHudFeedback: true);
               return KeyEventResult.handled;
             }
             if (key == LogicalKeyboardKey.keyL) {
-              _seekRelative(10);
+              _seekRelative(10, showHudFeedback: true);
               return KeyEventResult.handled;
             }
             if (key == LogicalKeyboardKey.keyC) {
@@ -8880,10 +9074,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 _setVolume(_volume - 5.0);
                 return KeyEventResult.handled;
               } else if (key == LogicalKeyboardKey.arrowLeft) {
-                _seekRelative(-10);
+                _seekRelative(-10, showHudFeedback: true);
                 return KeyEventResult.handled;
               } else if (key == LogicalKeyboardKey.arrowRight) {
-                _seekRelative(10);
+                _seekRelative(10, showHudFeedback: true);
                 return KeyEventResult.handled;
               }
             }
@@ -8892,10 +9086,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             // and Select/Enter/Up/Down to reveal the player controls overlay.
             if (!_showControls) {
               if (key == LogicalKeyboardKey.arrowLeft) {
-                _seekRelative(-10);
+                _seekRelative(-10, showHudFeedback: true);
                 return KeyEventResult.handled;
               } else if (key == LogicalKeyboardKey.arrowRight) {
-                _seekRelative(10);
+                _seekRelative(10, showHudFeedback: true);
                 return KeyEventResult.handled;
               } else if (key == LogicalKeyboardKey.select ||
                   key == LogicalKeyboardKey.enter ||
@@ -8961,8 +9155,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: _toggleControls,
-                              onDoubleTap: _isDesktopPlatform && !_isScreenLocked
-                                  ? _toggleDesktopFullscreen
+                              onDoubleTapDown: !_isScreenLocked
+                                  ? (details) => _lastDoubleTapLocalX =
+                                        details.localPosition.dx
+                                  : null,
+                              onDoubleTap: !_isScreenLocked
+                                  ? (_isDesktopPlatform
+                                        ? _toggleDesktopFullscreen
+                                        : () => _handleThreeZoneDoubleTap(
+                                            videoWidth,
+                                          ))
                                   : null,
                               onLongPressStart: _isScreenLocked
                                   ? null
@@ -9010,9 +9212,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                   child: GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: _toggleControls,
-                                    onDoubleTap:
-                                        _isDesktopPlatform && !_isScreenLocked
-                                        ? _toggleDesktopFullscreen
+                                    onDoubleTapDown: !_isScreenLocked
+                                        ? (details) => _lastDoubleTapLocalX =
+                                              details.localPosition.dx
+                                        : null,
+                                    onDoubleTap: !_isScreenLocked
+                                        ? (_isDesktopPlatform
+                                              ? _toggleDesktopFullscreen
+                                              : () => _handleThreeZoneDoubleTap(
+                                                  videoWidth,
+                                                ))
                                         : null,
                                     onLongPressStart: _isScreenLocked
                                         ? null
@@ -9100,6 +9309,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             cues: activeCues,
                             positionListenable: _positionNotifier,
                             settings: subtitleStyle,
+                          ),
+
+                          // ── 2.5 3-Zone Double-Tap & Keyboard Seek/Play-Pause HUD Feedback ──
+                          PlayerDoubleTapFeedbackOverlay(
+                            activeZone: _activeDoubleTapZone,
+                            accumulatedSeconds: _accumulatedSeekSeconds,
+                            isPausedFeedback: _lastDoubleTapPausedState,
+                            feedbackNonce: _doubleTapFeedbackNonce,
                           ),
 
                           // ── 3. Quick Volume Indicator HUD Pill ──
@@ -9191,11 +9408,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           if (_isLoading)
                             _buildMinimalistLoadingOverlay(s),
 
-                          // Unified center buffering indicator when controls are hidden: pure orange spinner, no background box
+                          // Unified center buffering indicator (pure orange spinner, no background box)
                           if (_useNativePlayer &&
-                              !_showControls &&
                               _isBuffering &&
-                              !_isLoading)
+                              !_isLoading &&
+                              !_showGestureTutorial)
                             const IgnorePointer(
                               child: Center(
                                 child: SizedBox(
@@ -9247,82 +9464,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                           // ── Top Navigation & Quality Bar ──
                                           _buildTopBar(s),
 
-                                          // ── Center Controls (Play/Pause, Replay 10, Forward 10) ──
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Tooltip(
-                                                message: s.playerRewind10Tooltip,
-                                                child: TvFocusable(
-                                                  onTap: () => _seekRelative(-10),
-                                                  borderRadius:
-                                                      BorderRadius.circular(28),
-                                                  child: const Padding(
-                                                    padding: EdgeInsets.all(8),
-                                                    child: Icon(
-                                                      Icons.replay_10_rounded,
-                                                      color: Colors.white,
-                                                      size: 44,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 36),
-                                              TvFocusable(
-                                                onTap: _isBuffering
-                                                    ? null
-                                                    : _togglePlayPause,
-                                                borderRadius:
-                                                    BorderRadius.circular(36),
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 16,
-                                                        vertical: 8,
-                                                      ),
-                                                  child: _isBuffering
-                                                      ? const SizedBox(
-                                                          width: 54,
-                                                          height: 54,
-                                                          child:
-                                                              CircularProgressIndicator(
-                                                                color: AppColors
-                                                                    .primary,
-                                                                strokeWidth: 3.5,
-                                                              ),
-                                                        )
-                                                      : Icon(
-                                                          _isPlaying
-                                                              ? Icons
-                                                                    .pause_rounded
-                                                              : Icons
-                                                                    .play_arrow_rounded,
-                                                          color:
-                                                              AppColors.primary,
-                                                          size: 58,
-                                                        ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 36),
-                                              Tooltip(
-                                                message: s.playerForward10Tooltip,
-                                                child: TvFocusable(
-                                                  onTap: () => _seekRelative(10),
-                                                  borderRadius:
-                                                      BorderRadius.circular(28),
-                                                  child: const Padding(
-                                                    padding: EdgeInsets.all(8),
-                                                    child: Icon(
-                                                      Icons.forward_10_rounded,
-                                                      color: Colors.white,
-                                                      size: 44,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                          // Clean unobstructed center canvas:
+                                          // Mobile uses 3-zone double-tap (Left -10s, Center Play/Pause, Right +10s);
+                                          // Windows uses keyboard shortcuts (Left Arrow, Space, Right Arrow).
+                                          const Spacer(),
 
                                           // ── Bottom Timeline Scrubber ──
                                           Padding(
@@ -9749,6 +9894,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               );
                             },
                           ),
+
+                          // ── 9. Animated 3-Step Live Interactive Control Tutorial Overlay ──
+                          if (_showGestureTutorial && !_isInNativePip)
+                            Positioned.fill(
+                              child: PlayerGestureTutorialOverlay(
+                                strings: s,
+                                isDesktopMode: _isDesktopPlatform,
+                                onComplete: _closeGestureTutorial,
+                              ),
+                            ),
                         ],
                       ),
                     ),

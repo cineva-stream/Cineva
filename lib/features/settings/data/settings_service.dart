@@ -17,6 +17,8 @@ class SettingsService {
   static const String keyLastCloudSyncedAt = 'last_cloud_synced_at_ms';
   static const String keyLocalPreferencesUpdatedAt =
       'local_preferences_updated_at_ms';
+  static const String keyHasSeenPlayerGestureTutorial =
+      'has_seen_player_gesture_tutorial_v1';
 
   static Box get _box => Hive.box(AppConstants.settingsBox);
 
@@ -84,6 +86,25 @@ class SettingsService {
   static Future<void> setAppLanguage(String lang) async {
     await _box.put(keyAppLanguage, lang);
     await markLocalPreferencesUpdated();
+  }
+
+  /// Whether the user has ticked "I understand" on the PlayerScreen gesture/keyboard
+  /// live tutorial so it no longer auto-opens on every movie/TV playback.
+  static bool hasSeenPlayerGestureTutorial() {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return false;
+      return _box.get(keyHasSeenPlayerGestureTutorial, defaultValue: false)
+          as bool;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setHasSeenPlayerGestureTutorial(bool seen) async {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return;
+      await _box.put(keyHasSeenPlayerGestureTutorial, seen);
+    } catch (_) {}
   }
 
   /// Content preference: 'all', 'indonesia', 'anime', 'hollywood', 'korea', 'japan', 'bollywood'.

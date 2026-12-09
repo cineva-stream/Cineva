@@ -2984,5 +2984,120 @@ class AppStrings {
     'Switching quality...',
     'क्वालिटी बदल रही है...',
   );
+
+  // ── PlayerScreen 3-Zone Double-Tap & Keyboard Live Tutorial (ID / EN / HI) ──
+  String get playerGestureTutorialBadge => tr(
+    'Kontrol Baru',
+    'New Controls',
+    'नए कंट्रोल',
+  );
+  String get playerGestureStep1Title => tr(
+    'Ketuk 2× Sisi Kiri',
+    'Double-Tap Left Side',
+    'बाईं ओर 2× टैप करें',
+  );
+  String get playerGestureStep1Desc => tr(
+    'Ketuk dua kali area kiri layar untuk memundurkan video 10 detik dengan cepat.',
+    'Double-tap the left side of the screen to rewind 10 seconds instantly.',
+    'वीडियो को तुरंत 10 सेकंड पीछे करने के लिए स्क्रीन के बाईं ओर दो बार टैप करें।',
+  );
+  String get playerGestureStep2Title => tr(
+    'Ketuk 2× Bagian Tengah',
+    'Double-Tap Center',
+    'बीच में 2× टैप करें',
+  );
+  String get playerGestureStep2Desc => tr(
+    'Ketuk dua kali bagian tengah layar kapan saja untuk menjeda atau melanjutkan pemutaran.',
+    'Double-tap the center of the screen anytime to pause or resume playback.',
+    'प्लेबैक रोकने या फिर से शुरू करने के लिए कभी भी स्क्रीन के बीच में दो बार टैप करें।',
+  );
+  String get playerGestureStep3Title => tr(
+    'Ketuk 2× Sisi Kanan',
+    'Double-Tap Right Side',
+    'दाईं ओर 2× टैप करें',
+  );
+  String get playerGestureStep3Desc => tr(
+    'Ketuk dua kali area kanan layar untuk memajukan video 10 detik ke depan.',
+    'Double-tap the right side of the screen to skip forward 10 seconds.',
+    'वीडियो को 10 सेकंड आगे बढ़ाने के लिए स्क्रीन के दाईं ओर दो बार टैप करें।',
+  );
+  String get playerGestureTryHint => tr(
+    'Coba ketuk 2× di area sorotan, atau tekan Lanjut',
+    'Try double-tapping the highlighted zone, or tap Next',
+    'हाइलाइट क्षेत्र पर 2× टैप करें, या अगला दबाएँ',
+  );
+
+  // Desktop / Windows keyboard shortcut tutorial variants
+  String get playerDesktopStep1Title => tr(
+    'Tombol Panah Kiri (←)',
+    'Left Arrow Key (←)',
+    'बायाँ तीर कुंजी (←)',
+  );
+  String get playerDesktopStep1Desc => tr(
+    'Tekan tombol panah kiri pada keyboard untuk memundurkan video 10 detik.',
+    'Press the Left Arrow key on your keyboard to rewind the video by 10 seconds.',
+    'वीडियो को 10 सेकंड पीछे करने के लिए कीबोर्ड पर बायाँ तीर (←) दबाएँ।',
+  );
+  String get playerDesktopStep2Title => tr(
+    'Tombol Spasi (Space)',
+    'Spacebar (Space)',
+    'स्पेस बार (Space)',
+  );
+  String get playerDesktopStep2Desc => tr(
+    'Tekan tombol Space pada keyboard untuk menjeda atau melanjutkan pemutaran.',
+    'Press the Spacebar on your keyboard to pause or resume playback anytime.',
+    'प्लेबैक को रोकने या फिर से शुरू करने के लिए कीबोर्ड पर Space दबाएँ।',
+  );
+  String get playerDesktopStep3Title => tr(
+    'Tombol Panah Kanan (→)',
+    'Right Arrow Key (→)',
+    'दायाँ तीर कुंजी (→)',
+  );
+  String get playerDesktopStep3Desc => tr(
+    'Tekan tombol panah kanan pada keyboard untuk memajukan video 10 detik.',
+    'Press the Right Arrow key on your keyboard to skip forward by 10 seconds.',
+    'वीडियो को 10 सेकंड आगे बढ़ाने के लिए कीबोर्ड पर दायाँ तीर (→) दबाएँ।',
+  );
+  String get playerDesktopTryHint => tr(
+    'Coba tekan tombol pada keyboard, atau klik Lanjut',
+    'Try pressing the key on your keyboard, or click Next',
+    'कीबोर्ड पर यह कुंजी दबाकर देखें, या अगला क्लिक करें',
+  );
+
+  String get playerGestureNiceFeedback => tr(
+    'Bagus! Kontrol berhasil dicoba',
+    'Nice! Control tested',
+    'बढ़िया! कंट्रोल सफल रहा',
+  );
+  String get playerGestureUnderstandCheckbox => tr(
+    'Aku mengerti',
+    'I understand',
+    'मैं समझ गया',
+  );
+  String get playerGestureSkip => tr(
+    'Lewati',
+    'Skip',
+    'छोड़ें',
+  );
+  String get playerGestureNext => tr(
+    'Lanjut',
+    'Next',
+    'अगला',
+  );
+  String get playerGestureGuideTitle => tr(
+    'Panduan Kontrol',
+    'Control Guide',
+    'कंट्रोल गाइड',
+  );
+  String get playerGestureGuideSubtitleMobile => tr(
+    'Ketuk 2× Kiri (-10d), Tengah (Play/Pause), Kanan (+10d)',
+    'Double-tap Left (-10s), Center (Play/Pause), Right (+10s)',
+    'बाएँ (-10s), बीच (प्ले/पॉज़), दाएँ (+10s) 2× टैप करें',
+  );
+  String get playerGestureGuideSubtitleDesktop => tr(
+    'Panah Kiri (-10d), Space (Play/Pause), Panah Kanan (+10d)',
+    'Left Arrow (-10s), Space (Play/Pause), Right Arrow (+10s)',
+    'बायाँ तीर (-10s), Space (प्ले/पॉज़), दायाँ तीर (+10s)',
+  );
 }
 
