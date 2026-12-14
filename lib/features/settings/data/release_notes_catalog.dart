@@ -52,6 +52,39 @@ class ReleaseNotesCatalog {
 
   static const List<ReleaseNoteEntry> entries = [
     ReleaseNoteEntry(
+      version: '1.2.4',
+      dateId: 'Des 2026',
+      dateEn: 'Dec 2026',
+      dateHi: 'दिसंबर 2026',
+      featuresId: [
+        'Pengaturan Always On Display untuk halaman Unduhan & semua Pemutar',
+        'Playback offline & online anti-reset 00:00 dengan byte-range HLS',
+        'Failover server unduhan otomatis & re-sync subtitle CC/SDH cadangan',
+        'Kontrol double-tap 3 zona + live tutorial interaktif 3 bahasa',
+        'Kalkulasi ukuran unduhan akurat 99%–100% & preview seekbar bersih',
+        'YouTube Hub anti-stuck (VISIONOS proxy) & kunci kualitas manual',
+        'Auto-hide bottom navigation di Beranda & penyempurnaan tema hitam',
+      ],
+      featuresEn: [
+        'Always On Display toggle for active Downloads & all video players',
+        'Zero-reset offline & online playback via RFC 8216 byte-range HLS',
+        'Automatic backup-server download failover & CC/SDH subtitle re-sync',
+        '3-zone double-tap controls + minimalist 3-language live tutorial',
+        '99%–100% exact download size engine & clean real-time seekbar preview',
+        'YouTube Hub stall-free VISIONOS proxy & locked manual quality',
+        'Scroll-reactive Home bottom nav & unified pure-black minimalist UI',
+      ],
+      featuresHi: [
+        'डाउनलोड और सभी वीडियो प्लेयर के लिए Always On Display टॉगल',
+        'बाइट-रेंज HLS के साथ 00:00 रीसेट-मुक्त ऑफ़लाइन और ऑनलाइन प्लेबैक',
+        'ऑटोमैटिक बैकअप सर्वर डाउनलोड फेलओवर और CC/SDH सबटाइटल री-सिंक',
+        '3-ज़ोन डबल-टैप कंट्रोल और 3-भाषी लाइव इंटरैक्टिव ट्यूटोरियल',
+        '99%–100% सटीक डाउनलोड साइज इंजन और क्लीन सीकबार प्रीव्यू',
+        'YouTube हब स्टॉल-फ्री VISIONOS प्रॉक्सी और लॉक्ड मैनुअल क्वालिटी',
+        'होम पर ऑटो-हाइड बॉटम नेविगेशन और एकीकृत ब्लैक मिनिमलिस्ट UI',
+      ],
+    ),
+    ReleaseNoteEntry(
       version: '1.2.3',
       dateId: 'Des 2026',
       dateEn: 'Dec 2026',

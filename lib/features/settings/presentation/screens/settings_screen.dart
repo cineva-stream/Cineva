@@ -12,6 +12,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
 import '../../../../core/platform/edge_to_edge.dart';
+import '../../../../core/platform/screen_wakelock_service.dart';
 import '../../../../shared/widgets/modern_flag_badge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../../backup/data/auto_backup_service.dart';
@@ -47,6 +48,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _subtitleBg = 'Transparan';
   bool _hwAcceleration = true;
   bool _autoPlayNextEpisode = true;
+  bool _alwaysOnDisplay = false;
   double _cacheSizeMb = 38.4;
   String _appVersion = AppConstants.appVersion;
   String _buildNumber = AppConstants.appBuildNumber;
@@ -83,6 +85,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _subtitleBg = SettingsService.getSubtitleBackground();
       _hwAcceleration = SettingsService.getHardwareAcceleration();
       _autoPlayNextEpisode = SettingsService.getAutoPlayNextEpisode();
+      _alwaysOnDisplay = SettingsService.getAlwaysOnDisplay();
     });
   }
 
@@ -1199,6 +1202,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _loadSettings();
                     },
                   ),
+                  _buildCardDivider(),
+                  _SettingsToggleItem(
+                    key: const Key('settings_always_on_display_toggle'),
+                    icon: Icons.light_mode_rounded,
+                    title: s.settingsAlwaysOnDisplay,
+                    subtitle: s.settingsAlwaysOnDisplayDesc,
+                    value: _alwaysOnDisplay,
+                    onChanged: (v) async {
+                      await SettingsService.setAlwaysOnDisplay(v);
+                      await ScreenWakeLockService.syncWithSetting();
+                      _loadSettings();
+                    },
+                  ),
                 ]),
 
                 const SizedBox(height: 20),
@@ -1589,6 +1605,7 @@ class _SettingsToggleItem extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   const _SettingsToggleItem({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,

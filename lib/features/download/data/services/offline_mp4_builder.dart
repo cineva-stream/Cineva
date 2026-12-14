@@ -177,6 +177,159 @@ class OfflineMp4Builder {
     }
   }
 
+  /// Builds an RFC 8216 `#EXT-X-BYTERANGE` VOD media playlist over a single
+  /// concatenated media container (`video.ts` or `audio.ts`), preserving every
+  /// `#EXTINF` duration and `#EXT-X-DISCONTINUITY` boundary so `libmpv`/FFmpeg
+  /// gets O(1) instant seeking and zero mid-video PTS resets to `00:00`.
+  static String buildByteRangeMediaPlaylist({
+    required String mediaFileName,
+    required List<({int offset, int length, double duration, bool hasDiscontinuity})>
+        segments,
+    int initMapByteLength = 0,
+  }) {
+    double maxDur = 0;
+    for (final seg in segments) {
+      if (seg.duration > maxDur) maxDur = seg.duration;
+    }
+    final targetDur = (maxDur > 0 ? maxDur.ceil() : 6).clamp(1, 86400);
+    final version = initMapByteLength > 0 ? 7 : 4;
+
+    final sb = StringBuffer()
+      ..writeln('#EXTM3U')
+      ..writeln('#EXT-X-VERSION:$version')
+      ..writeln('#EXT-X-TARGETDURATION:$targetDur')
+      ..writeln('#EXT-X-MEDIA-SEQUENCE:0')
+      ..writeln('#EXT-X-PLAYLIST-TYPE:VOD');
+
+    if (initMapByteLength > 0) {
+      sb.writeln(
+        '#EXT-X-MAP:URI="$mediaFileName",BYTERANGE="$initMapByteLength@0"',
+      );
+    }
+
+    for (final seg in segments) {
+      if (seg.length <= 0) continue;
+      if (seg.hasDiscontinuity) {
+        sb.writeln('#EXT-X-DISCONTINUITY');
+      }
+      final safeDur = seg.duration > 0 ? seg.duration : 4.0;
+      sb.writeln('#EXTINF:${safeDur.toStringAsFixed(3)},');
+      sb.writeln('#EXT-X-BYTERANGE:${seg.length}@${seg.offset}');
+      sb.writeln(mediaFileName);
+    }
+    sb.writeln('#EXT-X-ENDLIST');
+    return sb.toString();
+  }
+
+  /// Writes `master.m3u8` (and `master.cineva` alias) referencing `video.m3u8`
+  /// and optional `audio.m3u8`.
+  static Future<void> writeByteRangeMasterManifest({
+    required Directory dir,
+    required bool hasAudio,
+  }) async {
+    final masterSb = StringBuffer()
+      ..writeln('#EXTM3U')
+      ..writeln('#EXT-X-VERSION:4')
+      ..writeln('#EXT-X-INDEPENDENT-SEGMENTS');
+    if (hasAudio) {
+      masterSb.writeln(
+        '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"',
+      );
+      masterSb.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000,AUDIO="audio"');
+    } else {
+      masterSb.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000');
+    }
+    masterSb.writeln('video.m3u8');
+    final masterContent = masterSb.toString();
+    await File('${dir.path}/master.m3u8').writeAsString(masterContent);
+    await File('${dir.path}/master.cineva').writeAsString(masterContent);
+  }
+
+  /// Returns `true` when [dir] contains a valid RFC 8216 `#EXT-X-BYTERANGE:`
+  /// offline VOD playlist (`video.m3u8`, AND `audio.m3u8` whenever `audio.ts`
+  /// is also present so audio segments are never orphaned).
+  static Future<bool> hasByteRangePlaylist(Directory dir) async {
+    try {
+      final f = File('${dir.path}/video.m3u8');
+      if (!await f.exists()) return false;
+      final content = await f.readAsString();
+      if (!content.contains('#EXT-X-BYTERANGE:')) return false;
+
+      final audioTs = File('${dir.path}/$audioTsName');
+      if (await audioTs.exists() && (await audioTs.length()) > 1000) {
+        final af = File('${dir.path}/audio.m3u8');
+        if (!await af.exists()) return false;
+        final aContent = await af.readAsString();
+        if (!aContent.contains('#EXT-X-BYTERANGE:')) return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Reads per-segment `#EXTINF` durations and `#EXT-X-DISCONTINUITY` flags from
+  /// an existing per-segment playlist so fallback concatenation can still emit a
+  /// byte-exact `#EXT-X-BYTERANGE` VOD playlist.
+  static Future<List<({double duration, bool hasDiscontinuity})>>
+      _readPerSegmentMetadata(File playlist) async {
+    final meta = <({double duration, bool hasDiscontinuity})>[];
+    try {
+      if (!await playlist.exists()) return meta;
+      final lines = await playlist.readAsLines();
+      bool pendingDisc = false;
+      for (final raw in lines) {
+        final line = raw.trim();
+        if (line == '#EXT-X-DISCONTINUITY') {
+          pendingDisc = true;
+        } else if (line.startsWith('#EXTINF:')) {
+          final m = RegExp(r'^#EXTINF:([0-9.]+)').firstMatch(line);
+          final dur = m != null ? (double.tryParse(m.group(1)!) ?? 4.0) : 4.0;
+          meta.add((duration: dur, hasDiscontinuity: pendingDisc));
+          pendingDisc = false;
+        }
+      }
+    } catch (_) {}
+    return meta;
+  }
+
+  /// Builds a byte-range media playlist from an ordered list of concatenated
+  /// segment files (with optional prepended fMP4 init file).
+  static Future<String> _buildByteRangeFromFiles({
+    required String mediaFileName,
+    required List<File> segmentFiles,
+    required File? initFile,
+    required File sourcePlaylist,
+  }) async {
+    final meta = await _readPerSegmentMetadata(sourcePlaylist);
+    int offset = 0;
+    int initLen = 0;
+    if (initFile != null && await initFile.exists()) {
+      initLen = await initFile.length();
+      offset = initLen;
+    }
+    final ranges =
+        <({int offset, int length, double duration, bool hasDiscontinuity})>[];
+    for (int i = 0; i < segmentFiles.length; i++) {
+      final len = await segmentFiles[i].length();
+      final m = i < meta.length
+          ? meta[i]
+          : (duration: 4.0, hasDiscontinuity: false);
+      ranges.add((
+        offset: offset,
+        length: len,
+        duration: m.duration,
+        hasDiscontinuity: m.hasDiscontinuity,
+      ));
+      offset += len;
+    }
+    return buildByteRangeMediaPlaylist(
+      mediaFileName: mediaFileName,
+      segments: ranges,
+      initMapByteLength: initLen,
+    );
+  }
+
   /// Writes unified offline HLS playlists (`master.m3u8`, `video.m3u8`, and optional `audio.m3u8`)
   /// referencing the single assembled `video.ts` (and `audio.ts`).
   static Future<void> _writeUnifiedHlsManifests({
@@ -415,11 +568,51 @@ class OfflineMp4Builder {
 
       if (validVideoTs && validAudioTs) {
         if (deleteSegmentsOnSuccess) {
-          await _writeUnifiedHlsManifests(
-            dir: dir,
-            hasAudio: hasAudio,
-            expectedDurationUs: expectedDurationUs,
-          );
+          // Preserve exact RFC 8216 #EXT-X-BYTERANGE playlist if progressive assembly
+          // already wrote BOTH video & audio playlists; otherwise build missing ones
+          // from segment sizes before cleanup!
+          final videoM3u8File = File('${dir.path}/video.m3u8');
+          final audioM3u8File = File('${dir.path}/audio.m3u8');
+          final videoHasBr = await videoM3u8File.exists() &&
+              (await videoM3u8File.readAsString()).contains('#EXT-X-BYTERANGE:');
+          final audioHasBr = !hasAudio ||
+              (await audioM3u8File.exists() &&
+                  (await audioM3u8File.readAsString())
+                      .contains('#EXT-X-BYTERANGE:'));
+
+          if (videoHasBr && audioHasBr) {
+            if (!await File('${dir.path}/master.m3u8').exists()) {
+              await writeByteRangeMasterManifest(dir: dir, hasAudio: hasAudio);
+            }
+          } else if (videoSegments.isNotEmpty) {
+            if (!videoHasBr) {
+              final videoBr = await _buildByteRangeFromFiles(
+                mediaFileName: videoTsName,
+                segmentFiles: videoSegments,
+                initFile: isFmp4 ? initVideo : null,
+                sourcePlaylist: videoM3u8File,
+              );
+              await videoM3u8File.writeAsString(videoBr);
+              await File('${dir.path}/video.cineva').writeAsString(videoBr);
+            }
+            if (hasAudio && !audioHasBr && audioSegments.isNotEmpty) {
+              final audioBr = await _buildByteRangeFromFiles(
+                mediaFileName: audioTsName,
+                segmentFiles: audioSegments,
+                initFile: (await initAudio.exists()) ? initAudio : null,
+                sourcePlaylist: audioM3u8File,
+              );
+              await audioM3u8File.writeAsString(audioBr);
+              await File('${dir.path}/audio.cineva').writeAsString(audioBr);
+            }
+            await writeByteRangeMasterManifest(dir: dir, hasAudio: hasAudio);
+          } else {
+            await _writeUnifiedHlsManifests(
+              dir: dir,
+              hasAudio: hasAudio,
+              expectedDurationUs: expectedDurationUs,
+            );
+          }
           final toDelete = <File>[
             ...videoSegments,
             ...audioSegments,
@@ -536,20 +729,35 @@ class OfflineMp4Builder {
     }
   }
 
-  /// Locates the best offline playable file in [dir] (MP4 -> TS fallback -> HLS playlist).
+  /// Locates the best offline playable file in [dir]:
+  /// 1. Standalone validated `video.mp4`
+  /// 2. RFC 8216 `#EXT-X-BYTERANGE` `master.m3u8` over unified `video.ts` + `audio.ts`
+  ///    (instant O(1) seeking + `#EXT-X-DISCONTINUITY` PTS continuity + unified A/V sync)
+  /// 3. Legacy unified `video.ts` (>50KB)
+  /// 4. Legacy multi-segment HLS playlist (`master.m3u8` / `master.cineva` / `video.m3u8`)
   static Future<File?> findPlayableOfflineFile(Directory dir) async {
     // 1. Standalone validated MP4
     final mp4 = File('${dir.path}/$mp4Name');
     if (await isValidMp4(mp4)) return mp4;
 
-    // 2. Unified TS container if present (>50KB)
     final videoTs = File('${dir.path}/$videoTsName');
-    if (await videoTs.exists() && (await videoTs.length()) > 50000) {
+    final hasValidVideoTs =
+        await videoTs.exists() && (await videoTs.length()) > 50000;
+
+    // 2. Byte-range VOD HLS manifest over unified video.ts (+ audio.ts)
+    final hls = File('${dir.path}/master.m3u8');
+    if (hasValidVideoTs &&
+        await hls.exists() &&
+        await hasByteRangePlaylist(dir)) {
+      return hls;
+    }
+
+    // 3. Legacy unified TS container if present (>50KB)
+    if (hasValidVideoTs) {
       return videoTs;
     }
 
-    // 3. Complete offline HLS package
-    final hls = File('${dir.path}/master.m3u8');
+    // 4. Legacy multi-segment offline HLS package
     if (await hls.exists()) {
       return hls;
     }

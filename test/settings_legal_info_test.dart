@@ -269,15 +269,15 @@ void main() {
 
   group('AppConstants Build Number & Version Normalization Tests', () {
     test('Normalizes Android ABI-split version codes to canonical pubspec build number', () {
-      expect(AppConstants.appVersion, '1.2.3');
-      expect(AppConstants.appBuildNumber, '24');
+      expect(AppConstants.appVersion, '1.2.4');
+      expect(AppConstants.appBuildNumber, '25');
 
       // Flutter ABI-split version codes
-      expect(AppConstants.normalizeBuildNumber('2024'), '24'); // arm64-v8a: 2000 + 24
-      expect(AppConstants.normalizeBuildNumber('1024'), '24'); // armeabi-v7a: 1000 + 24
-      expect(AppConstants.normalizeBuildNumber('3024'), '24'); // x86_64: 3000 + 24
-      expect(AppConstants.normalizeBuildNumber('24'), '24');   // Universal / Non-split
-      expect(AppConstants.normalizeBuildNumber(' 2024 '), '24');
+      expect(AppConstants.normalizeBuildNumber('2025'), '25'); // arm64-v8a: 2000 + 25
+      expect(AppConstants.normalizeBuildNumber('1025'), '25'); // armeabi-v7a: 1000 + 25
+      expect(AppConstants.normalizeBuildNumber('3025'), '25'); // x86_64: 3000 + 25
+      expect(AppConstants.normalizeBuildNumber('25'), '25');   // Universal / Non-split
+      expect(AppConstants.normalizeBuildNumber(' 2025 '), '25');
       expect(AppConstants.normalizeBuildNumber('dev'), 'dev');
     });
   });

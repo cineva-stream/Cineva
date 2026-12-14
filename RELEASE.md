@@ -1,62 +1,57 @@
-# Cineva v1.2.3 — Release Notes 🎬
+# Cineva v1.2.4 — Release Notes 🎬
 
-**Cineva v1.2.3 (Build 24)** introduces the built-in **Ad-Free YouTube Hub** with **Multi-Language Voice Search (85+ world languages)**, **Native Background Media Notification**, **Distraction-Free Fullscreen & Deduplicated Quality Sorting**, **PiP Mini-Player with Playback Resume**, and **Movie & TV Series Multi-Audio / Dubbing Discovery**, alongside a **Full-App Modern UI Redesign (*Graphite Screening Room*)** and **App-Wide Immersive Edge-to-Edge** across all 34 screens, modals, and bottom sheets on Android Mobile, Tablet, Windows Desktop, and Android TV.
+**Cineva v1.2.4 (Build 25)** delivers major reliability and playback upgrades across both **Offline Downloads** and **Online Streaming**, introducing **Always On Display** support, **RFC 8216 Byte-Range Offline HLS with Automatic Legacy Indexing**, **Mid-Download Healthy-Provider Failover with Synced Backup Subtitles**, **3-Zone Double-Tap Controls & Interactive 3-Language Tutorial**, **99%–100% Exact Download Size Estimation**, **Stall-Free YouTube Hub Playback**, and a **Unified Pure-Black Minimalist UI**.
 
 ---
 
-## Key Features & Enhancements (v1.2.3)
+## Key Features & Enhancements (v1.2.4)
 
-### 1. Ad-Free YouTube Hub & Curated FYP Discovery Feed
-* **True FYP Home Feed & 5-Second Dwell Inline Autoplay**:
-  * Upgraded YouTube InnerTube feed extraction (`lockupViewModel` support and smart duration filtering `<= 45 min`) so the Home feed delivers a rich, diverse **For You (FYP)** video stream instead of sparse multi-hour uploads.
-  * Resting on a video card for 5 seconds automatically triggers muted, ad-free inline preview playback with quick **Mute/Unmute**, **CC**, and progress scrubber controls.
-* **Multi-Language Voice Search (85+ World Languages)**:
-  * Wired the Search microphone button directly to native Android speech recognition (`MethodChannel` supporting `RecognizerIntent` + `SpeechRecognizer`) and Windows SAPI speech input, supporting automatic device language detection plus 85+ selectable languages worldwide.
+### 1. Always On Display (Keep Screen Awake)
+* **Native Zero-Dependency Screen WakeLock**:
+  * Added an **Always On Display** toggle (default **Off**) inside **Settings → Playback & Video Quality**, localized across Indonesian, English, and Hindi.
+  * Powered natively by Android `WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON` and Windows `SetThreadExecutionState` via a reference-counted `ScreenWakeLockService`.
+  * Automatically keeps the display awake during active downloads (`downloading`, `resolving`, `finalizing`) on the **Downloads** screen and throughout all video players (**Movie/TV Player**, **YouTube Player**, and **Live TV Players**) — even while paused — releasing automatically once downloads finish/pause or when exiting the screen.
 
-### 2. YouTube Player Controls, Background Media Notification & Multi-Device Ergonomics
-* **Real Channel Display Names & Bot-ID Filtering**:
-  * Updated YouTube metadata parsing to always display the channel's real human-readable name instead of `@handle` usernames or raw `/channel/UC...` bot-like channel IDs across Home, Related Videos, Search, and Player views.
-* **Deduplicated & Descending Quality Selector**:
-  * Normalized and deduplicated YouTube video quality streams (preventing duplicate resolutions such as repeated `360p` entries) and strictly sorted available qualities from highest resolution at the top (`2160p`/`1080p`) to lowest at the bottom.
-* **Distraction-Free Fullscreen Controls (5-Second Auto-Hide)**:
-  * Hid the persistent bottom progress seekbar during fullscreen playback so the frame remains unobstructed; tapping reveals the standard YouTube-style overlay with seekbar and action controls, automatically hiding again after 5 seconds.
-* **Native Android Background Media Notification**:
-  * Added a music-style native Android media playback notification (`MediaStyle` + `MediaSessionCompat` foreground service with Play/Pause and Close controls, safeguarded by R8/ProGuard keep rules) whenever a YouTube video continues playing in the background.
-* **Clean Player HUD & Adaptive Settings Panel**:
-  * Removed redundant clutter badges from the player surface and added a dedicated **Settings** icon that opens a **right-side panel in Fullscreen** and a **bottom sheet in Vertical/Portrait mode**, offering quick control over **Video Quality**, **Playback Speed (`0.25x`–`2.0x`)**, and native **YouTube Closed Captions (CC)**.
-* **Curved-Screen Safe Fullscreen Seekbar & Channel Avatars**:
-  * Applied horizontal display-cutout and safe-area insets to the fullscreen progress bar so scrubbing at the start and end of the timeline is never obstructed by curved mobile display edges.
-  * Fixed missing channel profile avatars in the vertical related-videos feed on mobile.
-* **PiP Mini-Player with Accurate Position Preservation**:
-  * Pressing the top-left chevron-down button now minimizes the active YouTube stream into a floating **Picture-in-Picture (PiP) Mini-Player** instead of closing playback, allowing uninterrupted watching while browsing or searching.
-  * Fixed a bug where re-expanding from PiP reset playback back to `0:00`—video streams now seamlessly resume from the exact current timestamp.
-* **Mobile Portrait Lock & Responsive Tablet/Windows Layouts**:
-  * Locked all YouTube Hub pages to portrait orientation on mobile smartphones while allowing landscape automatically when entering fullscreen video playback, and refined responsive split-pane layouts for Tablets and Windows Desktop.
+### 2. Offline Download Engine & Zero-Reset Playback
+* **RFC 8216 `#EXT-X-BYTERANGE` VOD Playlists & Instant Finalizing**:
+  * Preserves every `#EXTINF` duration and `#EXT-X-DISCONTINUITY` boundary inside an RFC 8216 `#EXT-X-BYTERANGE` VOD playlist over unified `video.ts` / `audio.ts` containers while keeping `< 10ms` instant finalizing, O(1) accurate seeking (forward/backward and progress-bar scrubbing), and rock-solid A/V sync.
+  * Added `OfflineTsIndexer` to automatically upgrade already-downloaded legacy `video.ts` / `audio.ts` (MPEG-TS and concatenated fMP4) bundles in a background isolate on first playback, eliminating ~30s–60s video resets to `00:00` on existing offline downloads as well.
+* **Automatic Healthy-Provider Failover & Synced Backup Subtitles**:
+  * If a primary CDN edge server fails mid-download (e.g. `HTTP 500` or broken placeholder chunks), `VideoDownloadService` automatically probes backup providers (2-segment health verification) and seamlessly completes the download from a healthy server.
+  * Automatically re-syncs offline subtitles to match the backup server's video timing — prioritizing the user's primary subtitle language or top `CC`/`SDH`/`Captions` track with automatic translation and generation-guarded atomic `.srt` replacement.
+* **99%–100% Exact Stream Size Estimator & Minimalist Download Modals**:
+  * Built a 4-tier `ExactStreamSizeEstimator` (Direct HTTP `Content-Length`/`Content-Range`, HLS `#EXT-X-BYTERANGE`, full segment sweep, and stratified duration-weighted probing) for highly accurate real download size reporting.
+  * Redesigned **Select Download Quality** and **Select Subtitle** bottom sheets into flat, borderless, single-tone Cineva black lists with smooth hairline dividers and radio selectors.
 
-### 3. Full-App UI Redesign — *Graphite Screening Room* (All 34 Screens)
-* **Matte Graphite Surface Ramp & Quiet Visual Hierarchy**:
-  * Redesigned all 34 screens, modals, and bottom sheets around a cohesive **Graphite Screening Room** palette (`#0C0C0D` chrome rail, `#111113` canvas, `#18181B` surface, `#1D1D20` variant, `#232327` elevated) with subtle `1px` hairlines (`8%`) and a single restrained **Tungsten Amber (`#F59E0B`)** accent dot.
-  * Eliminated colored glow shadows, ambient radial blobs, hue-to-hue chrome gradients, decorative sparkle icons, and stacked uppercase badge clutter across Home, Hero Billboard, Detail pages, Airing Calendar, Downloads, Insights, Updater, Watch Party, Settings, and Players.
-* **Unified Typography, Tabular Metrics & Motion System**:
-  * Standardized interface typography onto **`Plus Jakarta Sans`** (`w400`–`w600` max) paired with **`JetBrains Mono`** tabular figures (`tnum`) for all ratings, timestamps, file sizes, years, and counts.
-  * Replaced jumpy desktop hover scaling (`1.06x`–`1.08x`) in `TvFocusable` with calm hairline hover highlights (`140ms`) and crisp `1.5px` keyboard/D-Pad focus rings on a unified easing curve (`Cubic(0.22, 1, 0.36, 1)`).
-  * Refined interface copy across all 3 supported languages (**Indonesian, English, and Hindi**) to be clear and direct.
+### 3. Next-Gen Player Controls, A/V Sync Guard & Clean Seekbar Preview
+* **3-Zone Double-Tap Controls & Interactive 3-Language Live Tutorial**:
+  * Replaced center Play/Pause and ±10s overlay buttons with intuitive **3-zone double-tap** controls on mobile (`-10s` left, `Play/Pause` center, `+10s` right) — fully usable even while player controls are visible — while keeping dedicated keyboard controls (`←`, `Space`, `→`) on Windows.
+  * Added a minimalist, smooth **Live Control Tutorial** in Indonesian, English, and Hindi that keeps playback paused while open and includes a final-step **"I understand"** persistence checkbox.
+* **Online & Offline HLS A/V Sync Protection**:
+  * Aligned `libmpv` demuxer options (`ignore_editlist=1,fflags=+discardcorrupt+genpts`, balanced 30s readahead, `cache-pause-initial=yes`, `video-sync=audio`), debounced synced video-track recovery, and a periodic `avsync` drift monitor so video never jumps back to `00:00` behind audio.
+* **Clean Real-Time Seekbar Preview**:
+  * Simplified the timeline preview bubble during mobile touch scrubbing and Windows mouse hover to show only the real-time video frame and target timestamp below it.
 
-### 4. App-Wide Immersive Edge-to-Edge & Flush Navigation Shell
-* **End-to-End Edge-to-Edge Support (Android SDK 35+)**:
-  * Added a centralized `CinevaEdgeToEdge` utility (`StatusBarProtection`, `scrollBottomPadding`, `shellScrollBottomPadding`, `imeBottomPadding`, `horizontalSafePadding`), root `AnnotatedRegion<SystemUiOverlayStyle>`, and dark launch/normal Android window themes (`#111113`) with `compileSdk`/`targetSdk >= 35`.
-  * Converted all scrollable screens to `SafeArea(bottom: false)` with proper bottom `contentPadding` so lists scroll cleanly behind transparent navigation bars without clipping or IME keyboard double-padding.
-* **Pixel-Snapped Flush Mobile Bottom Navigation Bar**:
-  * Resolved a sub-pixel gap beneath the mobile bottom navigation bar where long scrolling pages could peek through as a thin line on fractional-DPR Android screens by docking the opaque `chromeRail` bar flush to physical pixel boundaries.
+### 4. YouTube Hub, Live TV & Cloud Sync Fixes
+* **Stall-Free YouTube Playback & Locked Manual Quality**:
+  * Upgraded YouTube InnerTube extraction to the `VISIONOS` primary client with `YouTubeChunkedStreamProxy` to eliminate ~2-minute / 10 MB PO-token playback stalls, added a 2-color buffered seekbar with zero-reset quality switching, and locked manual quality selection against unwanted auto-downgrades.
+* **Live TV, IME & Sync Hardening**:
+  * Improved Live TV stream stability & HD quality locking, fixed Android keyboard IME bottom insets, resolved YouTube Search UI edge cases, and hardened `ContentPreference` Google Cloud Sync against stale reverts.
 
-### 5. Movie & TV Series Multi-Audio & Dubbing Discovery
-* **Embedded HLS Multi-Audio Preservation & Cross-Provider Dubbing Search**:
-  * Preserved master HLS `#EXT-X-MEDIA:TYPE=AUDIO` renditions when selecting video resolutions and added a background multi-provider dubbing discovery engine for Movies and TV Series.
-  * Playback always starts with the **Original** audio track and presents all detected stream audio tracks and alternate dubbed audio sources inside **Settings → Audio & Volume** (with instant switching or timestamp-preserving stream switching), fully localized in **Indonesian, English, and Hindi**.
+### 5. Pure-Black Minimalist UI & Scroll-Reactive Navigation
+* **Smooth Auto-Hide Home Bottom Navigation**:
+  * The Home screen bottom navigation bar now smoothly slides down on scroll down and slides back up on scroll up.
+* **Unified Pure-Black Theme & Cleaner Visuals**:
+  * Unified app backgrounds with pure Cineva black (`#0C0C0D`), removed outer borders from the bottom navigation bar and all bottom sheets, refined Watch Statistics rank titles to natural English milestones (`Newcomer`, `Casual Viewer`, `Film Enthusiast`, `Cinephile`, `Cinema Legend`), and simplified onboarding sign-in buttons into clean border-only actions.
 
 ---
 
 ## Previous Releases
+
+### Cineva v1.2.3
+* **Ad-Free YouTube Hub & Curated FYP Discovery**: Built-in YouTube Hub with FYP feed, 5-second inline autoplay, 85+ language native Voice Search, background media notification (`MediaStyle` + `MediaSessionCompat`), deduplicated descending quality selector, and PiP Mini-Player with timestamp resume.
+* **Full-App *Graphite Screening Room* Redesign & Edge-to-Edge**: Unified typography (`Plus Jakarta Sans` + `JetBrains Mono`), calm hover/focus transitions, and Android SDK 35+ edge-to-edge support across all 34 screens.
+* **Movie & TV Series Multi-Audio & Dubbing Discovery**: Preserved embedded HLS multi-audio renditions and added background cross-provider dubbing discovery.
 
 ### Cineva v1.2.2
 * **Real-Time EPG Football Match Detection & Tournament Modal**: Cross-verified live XMLTV EPG schedules against ESPN Soccer Scoreboard with a redesigned tournament matchday modal and live broadcaster mapping.
@@ -68,7 +63,7 @@
 * **Full Trilingual Localization (`id`, `en`, `hi`)**: Complete user interface localization across Indonesian, English, and Hindi (हिन्दी), paired with automatic `en-US` episode metadata enrichment.
 * **Personalized *"Because You Watched..."* Recommendations**: Dynamic home screen rails curated from your most recently watched movies and TV series.
 * **Cineva Insights & Member Card Studio**: Visual watch-time analytics, genre distribution, and milestone tracking in the Profile tab, complete with shareable ID-style and ATM-style Cineva Member Cards.
-* **High-Speed Background Isolate Download Engine**: Offloaded HLS segment fetching, 16-worker parallel `AES-128-CBC` decryption, and MPEG-TS packet alignment to a dedicated background `Isolate` with instant (`< 0.5s`) progressive finalization and a Smart Concurrent Download Queue.
+* **High-Speed Background Isolate Download Engine**: Offloaded HLS segment fetching, parallel `AES-128-CBC` decryption, and MPEG-TS packet alignment to a dedicated background `Isolate` with instant progressive finalization and a Smart Concurrent Download Queue.
 * **5 New Regional Catalogs & Unified Smart Filter Bar**: Added **Anime, K-Drama, Indonesian, Hollywood, and Bollywood** home sections with full infinite-scroll *See All* pages, smart *"Coming Soon"* release guards, newest-first search sorting, and official Telegram channel integration (`https://t.me/cineva_platform`).
 
 ### Cineva v1.2.0
@@ -94,13 +89,13 @@
 
 ## Release Information
 
-* **App Version**: 1.2.3
-* **Build Number**: 24
+* **App Version**: 1.2.4
+* **Build Number**: 25
 * **Supported Platforms**: Android 5.0 (API 21)+ (Smartphones, Tablets & Android TV / Google TV), Windows 10/11 (64-bit)
 * **Release Assets**:
-  * `Cineva_setup_v1.2.3.exe` (Official Windows Desktop Installer)
-  * `Cineva_v1.2.3-android-tv.apk` (Dedicated Android TV & Smart TV Build — **Recommended for TV**)
-  * `Cineva_v1.2.3-arm64-v8a.apk` (Modern 64-bit Android Phones & Tablets)
-  * `Cineva_v1.2.3-armeabi-v7a.apk` (Legacy 32-bit Android Devices)
-  * `Cineva_v1.2.3-x86_64.apk` (PC Emulators & x86_64 Android Devices)
-  * `Cineva_v1.2.3.apk` (Universal APK — All CPU Architectures)
+  * `Cineva_setup_v1.2.4.exe` (Official Windows Desktop Installer)
+  * `Cineva_v1.2.4-android-tv.apk` (Dedicated Android TV & Smart TV Build — **Recommended for TV**)
+  * `Cineva_v1.2.4-arm64-v8a.apk` (Modern 64-bit Android Phones & Tablets)
+  * `Cineva_v1.2.4-armeabi-v7a.apk` (Legacy 32-bit Android Devices)
+  * `Cineva_v1.2.4-x86_64.apk` (PC Emulators & x86_64 Android Devices)
+  * `Cineva_v1.2.4.apk` (Universal APK — All CPU Architectures)

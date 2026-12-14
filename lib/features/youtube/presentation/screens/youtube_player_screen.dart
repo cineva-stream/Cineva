@@ -15,6 +15,7 @@ import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/platform/device_form_factor.dart';
 import '../../../../core/platform/edge_to_edge.dart';
+import '../../../../core/platform/screen_wakelock_service.dart';
 import '../../data/services/youtube_chunked_stream_proxy.dart';
 import '../../data/services/youtube_media_notification_service.dart';
 import '../../domain/entities/youtube_models.dart';
@@ -167,6 +168,9 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
   @override
   void initState() {
     super.initState();
+    unawaited(
+      ScreenWakeLockService.acquire(ScreenWakeLockService.holderYouTubePlayer),
+    );
     WidgetsBinding.instance.addObserver(this);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(youtubeEdgeToEdgeOverlayStyle);
@@ -520,6 +524,9 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
 
   @override
   void dispose() {
+    unawaited(
+      ScreenWakeLockService.release(ScreenWakeLockService.holderYouTubePlayer),
+    );
     WidgetsBinding.instance.removeObserver(this);
     _hideControlsTimer?.cancel();
     _playbackWatchdogTimer?.cancel();

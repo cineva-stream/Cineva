@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,6 +15,7 @@ import '../../data/repositories/download_repository.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
+import '../../../../core/platform/screen_wakelock_service.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../../detail/presentation/screens/tv_detail_screen.dart';
 
@@ -31,6 +33,14 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
   int _completedFilter = 0; // 0 = Semua, 1 = Film, 2 = Serial TV
   final Set<String> _expandedSeries = {};
 
+  @override
+  void dispose() {
+    unawaited(
+      ScreenWakeLockService.release(ScreenWakeLockService.holderDownloadScreen),
+    );
+    super.dispose();
+  }
+
   String _formatBytes(int b) {
     if (b >= 1073741824) return '${(b / 1073741824).toStringAsFixed(2)} GB';
     if (b >= 1048576) return '${(b / 1048576).toStringAsFixed(1)} MB';
@@ -42,6 +52,18 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(appStringsProvider);
     final allDownloads = ref.watch(downloadManagerProvider);
+    final hasActiveDownload = allDownloads.any(
+      (i) =>
+          i.status == DownloadStatus.downloading ||
+          i.status == DownloadStatus.finalizing ||
+          i.status == DownloadStatus.resolving,
+    );
+    unawaited(
+      ScreenWakeLockService.setHolderActive(
+        ScreenWakeLockService.holderDownloadScreen,
+        hasActiveDownload,
+      ),
+    );
     final inProgress = allDownloads.where((i) => !i.isCompleted).toList();
     final completed = allDownloads.where((i) => i.isCompleted).toList();
     final repo = ref.watch(downloadRepositoryProvider);
@@ -620,6 +642,12 @@ class _InProgressCard extends ConsumerWidget {
         return s.tr('Melanjutkan...', 'Resuming...', 'जारी किया जा रहा है...');
       case 'Dalam antrean...':
         return s.tr('Dalam antrean...', 'In queue...', 'कतार में...');
+      case 'Beralih ke server cadangan...':
+        return s.tr(
+          'Beralih ke server cadangan...',
+          'Switching to backup server...',
+          'बैकअप सर्वर पर स्विच किया जा रहा है...',
+        );
       case 'Menyelesaikan unduhan...':
       case 'Menyelesaikan berkas...':
         return s.tr('Menyelesaikan unduhan...', 'Finalizing package...', 'डाउनलोड पूर्ण किया जा रहा है...');

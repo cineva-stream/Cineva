@@ -32,10 +32,11 @@ void main() {
   });
 
   group('AppColors Graphite Screening Room alignment tests', () {
-    test('Primary color is Tungsten Amber and canvas uses Graphite neutral ramp', () {
+    test('Primary color is Tungsten Amber and background matches black chromeRail seamlessly', () {
       expect(AppColors.primary, equals(const Color(0xFFF59E0B)));
       expect(AppColors.chromeRail, equals(const Color(0xFF0C0C0D)));
-      expect(AppColors.background, equals(const Color(0xFF111113)));
+      expect(AppColors.background, equals(const Color(0xFF0C0C0D)));
+      expect(AppColors.background, equals(AppColors.chromeRail));
       expect(AppColors.surface, equals(const Color(0xFF18181B)));
       expect(AppColors.primaryActionBg, equals(const Color(0xFFF2F0EC)));
     });

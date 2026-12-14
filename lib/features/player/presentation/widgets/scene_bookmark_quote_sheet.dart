@@ -189,10 +189,6 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
             decoration: BoxDecoration(
               color: const Color(0xFF101014),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.1),
-                width: 1,
-              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.7),

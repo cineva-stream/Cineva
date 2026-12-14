@@ -31,6 +31,88 @@ class DownloadSubtitlePipeline {
   }) : _subtitleService = subtitleService ?? SubtitleService(),
        _translatorService = translatorService ?? SubtitleTranslatorService();
 
+  /// Selects the best synced subtitle track from a backup provider's native
+  /// subtitle list after a mid-download server failover.
+  ///
+  /// Priority:
+  /// 1. Exact [preferredLang] / [targetTranslateLang] match (user's primary
+  ///    subtitle language from Settings — prefers `CC`/`SDH`/`Captions` first
+  ///    for frame-accurate A/V sync, avoiding partial `Forced`-only tracks).
+  /// 2. English (`en` / `eng`) — **prioritizing top `CC`/`SDH`/`Captions`**
+  ///    (which are 100% synced with the backup server's video & audio with zero
+  ///    delay) so auto-translation produces a perfectly synced primary subtitle.
+  /// 3. Any top `CC`/`SDH`/`Captions` track, then first available full track.
+  static SubtitleInfo? pickBestSubtitleForBackup(
+    List<SubtitleInfo> candidates, {
+    required String preferredLang,
+    String targetTranslateLang = 'id',
+  }) {
+    if (candidates.isEmpty) return null;
+
+    String normLang(String raw) {
+      final v = raw.trim().toLowerCase();
+      if (v == 'ind' || v == 'in' || v.startsWith('id-') || v.contains('indones')) {
+        return 'id';
+      }
+      if (v == 'eng' || v.startsWith('en-') || v.contains('english')) {
+        return 'en';
+      }
+      if (v == 'hin' || v.startsWith('hi-') || v.contains('hindi')) {
+        return 'hi';
+      }
+      return v.length > 2 ? v.substring(0, 2) : v;
+    }
+
+    bool isForcedOnly(SubtitleInfo s) {
+      final combined = '${s.languageName} ${s.fileName}'.toLowerCase();
+      return combined.contains('forced');
+    }
+
+    bool isCcOrSdh(SubtitleInfo s) {
+      final combined = '${s.languageName} ${s.fileName}'.toLowerCase();
+      return combined.contains('cc') ||
+          combined.contains('sdh') ||
+          combined.contains('caption');
+    }
+
+    SubtitleInfo? pickForLang(String target) {
+      final normTarget = normLang(target);
+      if (normTarget.isEmpty || normTarget == 'none' || normTarget == 'off') {
+        return null;
+      }
+      final matches = candidates
+          .where((s) => normLang(s.language) == normTarget)
+          .toList();
+      if (matches.isEmpty) return null;
+      // 1. Prefer top CC/SDH/Captions track (highest sync accuracy, full dialogue)
+      for (final m in matches) {
+        if (isCcOrSdh(m) && !isForcedOnly(m)) return m;
+      }
+      // 2. Otherwise prefer first non-forced full track
+      for (final m in matches) {
+        if (!isForcedOnly(m)) return m;
+      }
+      // 3. Last resort: forced track
+      return matches.first;
+    }
+
+    final primaryPick =
+        pickForLang(preferredLang) ?? pickForLang(targetTranslateLang);
+    if (primaryPick != null) return primaryPick;
+
+    final englishPick = pickForLang('en');
+    if (englishPick != null) return englishPick;
+
+    // Fallback: top CC/SDH track in any language, then first non-forced, then first overall
+    for (final c in candidates) {
+      if (isCcOrSdh(c) && !isForcedOnly(c)) return c;
+    }
+    for (final c in candidates) {
+      if (!isForcedOnly(c)) return c;
+    }
+    return candidates.first;
+  }
+
   /// Converts a list of SubtitleCues back to standard SRT format.
   static String cuesToSrt(List<SubtitleCue> cues) {
     final sb = StringBuffer();

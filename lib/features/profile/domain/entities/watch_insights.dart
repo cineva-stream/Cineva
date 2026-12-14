@@ -206,31 +206,21 @@ class WatchInsights {
     return '$h Hours $m Mins';
   }
 
-  /// Localized humorous/prestigious Persona Rank Title.
+  /// Natural, timeless English Watch Rank Title (always displayed in English
+  /// regardless of the active app interface language).
   String personaTitle(AppLanguage lang) {
     switch (personaLevel) {
       case 1:
-        if (lang.isHindi) return 'सिनेमा नवागंतुक';
-        return lang.isIndonesian ? 'Warga Baru Bioskop' : 'Cinema Newcomer';
+        return 'Newcomer';
       case 2:
-        if (lang.isHindi) return 'सोफ़ा सुपरस्टार';
-        return lang.isIndonesian ? 'Pahlawan Rebahan' : 'Couch Potato Hero';
+        return 'Casual Viewer';
       case 3:
-        if (lang.isHindi) return 'मिडनाइट बिंज एंबेसडर';
-        return lang.isIndonesian
-            ? 'Duta Maraton Malam'
-            : 'Midnight Binge Ambassador';
+        return 'Film Enthusiast';
       case 4:
-        if (lang.isHindi) return 'प्राइवेट सिनेमा सुल्तान';
-        return lang.isIndonesian
-            ? 'Sultan Bioskop Pribadi'
-            : 'Private Cinema Sultan';
+        return 'Cinephile';
       case 5:
       default:
-        if (lang.isHindi) return '4K सिनेमा ग्रैंडमास्टर';
-        return lang.isIndonesian
-            ? 'Menteri Perrebahan & Sinema 4K'
-            : 'Grandmaster of 4K Cinema';
+        return 'Cinema Legend';
     }
   }
 

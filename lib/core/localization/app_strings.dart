@@ -889,6 +889,12 @@ class AppStrings {
     'Automatically advance to the next TV series episode with a 5-second countdown',
     '5-सेकंड की उल्टी गिनती के साथ स्वचालित रूप से अगले टीवी एपिसोड पर जाएं',
   );
+  String get settingsAlwaysOnDisplay => 'Always On Display';
+  String get settingsAlwaysOnDisplayDesc => tr(
+    'Jaga layar tetap menyala saat mengunduh di halaman Unduhan dan selama di pemutar video (termasuk saat dijeda)',
+    'Keep screen awake during active downloads on the Downloads screen and while in any video player (even when paused)',
+    'डाउनलोड पेज पर सक्रिय डाउनलोड के दौरान और वीडियो प्लेयर में (पॉज़ होने पर भी) स्क्रीन को हमेशा चालू रखें',
+  );
   String get settingsWifiOnly => tr(
     'Streaming Hemat Kuota (Wi-Fi Saja)',
     'Data Saver Streaming (Wi-Fi Only)',

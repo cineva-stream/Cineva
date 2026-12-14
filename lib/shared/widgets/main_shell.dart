@@ -213,7 +213,7 @@ class _MainShellState extends ConsumerState<MainShell> {
         showMobileBottomNav && isHome && !_isHomeBottomNavVisible;
 
     const double bottomNavTopPad = 4.0;
-    const double bottomNavTopBorder = 1.0;
+    const double bottomNavTopBorder = 0.0;
     final double bottomNavBottomPad = bottomPadding > 0 ? bottomPadding : 4.0;
     final double bottomNavBarInnerHeight = isCompact ? 54.0 : 56.0;
     final double mobileBottomNavTotalHeight =
@@ -353,12 +353,6 @@ class _MainShellState extends ConsumerState<MainShell> {
                         ),
                         decoration: const BoxDecoration(
                           color: AppColors.chromeRail,
-                          border: Border(
-                            top: BorderSide(
-                              color: AppColors.hairline,
-                              width: bottomNavTopBorder,
-                            ),
-                          ),
                         ),
                         child: SizedBox(
                           height: bottomNavBarInnerHeight,

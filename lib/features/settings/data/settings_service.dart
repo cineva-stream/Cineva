@@ -197,6 +197,7 @@ class SettingsService {
   static const String keySubtitleTextColor = 'subtitle_text_color';
   static const String keyHardwareAcceleration = 'hardware_acceleration';
   static const String keyAutoPlayNextEpisode = 'auto_play_next_episode';
+  static const String keyAlwaysOnDisplay = 'always_on_display';
   static const String keyDownloadLimit = 'download_limit';
   static const String keyUploadLimit = 'upload_limit';
 
@@ -291,6 +292,26 @@ class SettingsService {
 
   static Future<void> setAutoPlayNextEpisode(bool enabled) async {
     await _box.put(keyAutoPlayNextEpisode, enabled);
+  }
+
+  /// Whether to keep the device display awake during active downloads on the
+  /// Downloads screen and while inside any video player screen (playing or paused).
+  /// Defaults to false.
+  static bool getAlwaysOnDisplay() {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return false;
+      return _box.get(keyAlwaysOnDisplay, defaultValue: false) as bool;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setAlwaysOnDisplay(bool enabled) async {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return;
+      await _box.put(keyAlwaysOnDisplay, enabled);
+      await markLocalPreferencesUpdated();
+    } catch (_) {}
   }
 
   static String getDownloadLimit() {

@@ -206,13 +206,13 @@ void main() {
       await tester.pumpWidget(buildSubject(surfaceSize: const Size(390, 844)));
       await advancePastIntro(tester);
 
-      // Verify Indonesian labels after transition
+      // Verify Indonesian labels after transition (minimalist buttons without descriptions)
       expect(find.text('Pilih Bahasa'), findsOneWidget);
       expect(find.text('Indonesia'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
       expect(find.text('Masuk dengan Google'), findsOneWidget);
       expect(find.text('Pulihkan dari File Cadangan'), findsOneWidget);
-      expect(find.text('Mulai Menonton (Tanpa Akun)'), findsOneWidget);
+      expect(find.text('Masuk sebagai Tamu'), findsOneWidget);
 
       // Switch to English and verify reactive UI update
       await tester.tap(find.text('English'));
@@ -221,7 +221,7 @@ void main() {
       expect(find.text('Select Language'), findsOneWidget);
       expect(find.text('Sign in with Google'), findsOneWidget);
       expect(find.text('Restore from Backup File'), findsOneWidget);
-      expect(find.text('Start Watching (Guest Mode)'), findsOneWidget);
+      expect(find.text('Continue as Guest'), findsOneWidget);
     });
 
     testWidgets('Renders without layout overflow on compact mobile (320x568) and desktop/TV widescreen (1280x720)', (tester) async {

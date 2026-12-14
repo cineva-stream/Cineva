@@ -163,12 +163,6 @@ class _MediaFilterBottomSheetState
           decoration: BoxDecoration(
             color: AppColors.background,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(
-              top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.14),
-                width: 1.0,
-              ),
-            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.7),

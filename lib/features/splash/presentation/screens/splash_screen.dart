@@ -564,74 +564,55 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         ),
         const SizedBox(height: 14),
 
-        // ── Option 1: Masuk dengan Google ──
+        // ── Option 1: Masuk dengan Google (Minimalist, same background + smooth border, no description) ──
         Container(
           width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 54),
+          constraints: const BoxConstraints(minHeight: 50),
           decoration: BoxDecoration(
-            color: AppColors.surfaceVariant,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withValues(alpha: 0.16),
               width: 1.0,
             ),
           ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
+              key: const Key('splash_google_sign_in_btn'),
               onTap: _isGoogleSigningIn ? null : _handleGoogleSignIn,
               borderRadius: BorderRadius.circular(14),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  horizontal: 16,
+                  vertical: 13,
                 ),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (_isGoogleSigningIn)
                       const SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 19,
+                        height: 19,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.primary,
                         ),
                       )
                     else
-                      const GoogleBrandIcon(size: 20),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.googleSignInTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            s.googleSignInSubtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10.5,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
+                      const GoogleBrandIcon(size: 19),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        s.googleSignInTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: AppColors.textMuted,
-                      size: 13,
                     ),
                   ],
                 ),
@@ -640,36 +621,38 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           ),
         ),
 
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
 
-        // ── Option 2: Pulihkan dari File Cadangan ──
+        // ── Option 2: Pulihkan dari File Cadangan (Minimalist, same background + smooth border, no description) ──
         Container(
           width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 54),
+          constraints: const BoxConstraints(minHeight: 50),
           decoration: BoxDecoration(
-            color: AppColors.surfaceVariant,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withValues(alpha: 0.16),
               width: 1.0,
             ),
           ),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
+              key: const Key('splash_restore_backup_btn'),
               onTap: _isRestoringFile ? null : _handleFileRestore,
               borderRadius: BorderRadius.circular(14),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  horizontal: 16,
+                  vertical: 13,
                 ),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (_isRestoringFile)
                       const SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 19,
+                        height: 19,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.primary,
@@ -678,42 +661,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     else
                       const Icon(
                         Iconsax.import_1,
-                        color: AppColors.primary,
-                        size: 20,
+                        color: AppColors.textPrimary,
+                        size: 19,
                       ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.onboardingRestoreFromFile,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            s.onboardingRestoreFromFileDesc,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10.5,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        s.onboardingRestoreFromFile,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    const Icon(
-                      Icons.folder_open_rounded,
-                      color: AppColors.textMuted,
-                      size: 16,
                     ),
                   ],
                 ),
@@ -755,53 +717,53 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
         const SizedBox(height: 12),
 
-        // ── Primary Action: Mulai Menonton (Tanpa Akun) ──
+        // ── Option 3: Masuk sebagai Tamu (Minimalist, same background + smooth border, no description) ──
         Container(
           width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: 50),
           decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(14),
-          ),
-          child: ElevatedButton(
-            onPressed: _onStartWatching,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.16),
+              width: 1.0,
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.play_arrow_rounded,
-                  color: Colors.black,
-                  size: 20,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const Key('splash_guest_continue_btn'),
+              onTap: _onStartWatching,
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
                 ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    s.onboardingContinueWithoutAccount,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                      letterSpacing: 0.2,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.person_outline_rounded,
+                      color: AppColors.textPrimary,
+                      size: 19,
                     ),
-                  ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        s.tvSyncContinueGuest,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  color: Colors.black,
-                  size: 17,
-                ),
-              ],
+              ),
             ),
           ),
         ),

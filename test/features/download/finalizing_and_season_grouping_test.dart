@@ -215,16 +215,18 @@ void main() {
           expect(await seg.exists(), isFalse);
         }
 
-        // Unified manifests must exist and point to video.ts for 100% offline playback compatibility
+        // Unified byte-range manifests must exist and point to video.ts for O(1) seek & discontinuity-safe offline playback
         final videoM3u8 = File('${bundleDir.path}/video.m3u8');
         final masterM3u8 = File('${bundleDir.path}/master.m3u8');
         expect(await videoM3u8.exists(), isTrue);
         expect(await masterM3u8.exists(), isTrue);
-        expect(await videoM3u8.readAsString(), contains('video.ts'));
+        final videoM3u8Text = await videoM3u8.readAsString();
+        expect(videoM3u8Text, contains('#EXT-X-BYTERANGE:'));
+        expect(videoM3u8Text, contains('video.ts'));
 
-        // findPlayableOfflineFile returns unified video.ts directly
+        // findPlayableOfflineFile prefers byte-range master.m3u8 over raw video.ts
         final playable = await OfflineMp4Builder.findPlayableOfflineFile(bundleDir);
-        expect(playable?.path, equals(videoTs.path));
+        expect(playable?.path, equals(masterM3u8.path));
       } finally {
         await tempDir.delete(recursive: true);
       }

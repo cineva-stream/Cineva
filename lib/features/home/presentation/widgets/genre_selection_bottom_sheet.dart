@@ -45,12 +45,6 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(CinevaTokens.radiusSheet),
             ),
-            border: Border(
-              top: BorderSide(
-                color: AppColors.hairline,
-                width: 1,
-              ),
-            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

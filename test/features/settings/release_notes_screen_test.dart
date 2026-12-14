@@ -49,16 +49,18 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Indonesian title & v1.2.3 core feature
+        // Indonesian title & v1.2.4 core feature
         expect(find.text('Catatan Rilis'), findsOneWidget);
-        expect(find.text('v1.2.3'), findsOneWidget);
+        expect(find.text('v1.2.4'), findsOneWidget);
         expect(
-          find.text('YouTube Hub bebas iklan dengan feed FYP & autoplay 5 detik'),
+          find.text(
+            'Pengaturan Always On Display untuk halaman Unduhan & semua Pemutar',
+          ),
           findsOneWidget,
         );
 
         // Latest version header uses Cineva Orange
-        final latestVersionText = tester.widget<Text>(find.text('v1.2.3'));
+        final latestVersionText = tester.widget<Text>(find.text('v1.2.4'));
         expect(latestVersionText.style?.color, AppColors.primary);
 
         // Switch to English
@@ -69,7 +71,9 @@ void main() {
 
         expect(find.text('Release Notes'), findsOneWidget);
         expect(
-          find.text('Ad-free YouTube Hub with FYP feed & 5-second inline autoplay'),
+          find.text(
+            'Always On Display toggle for active Downloads & all video players',
+          ),
           findsOneWidget,
         );
 
@@ -81,7 +85,9 @@ void main() {
 
         expect(find.text('रिलीज़ नोट्स'), findsOneWidget);
         expect(
-          find.text('विज्ञापन-मुक्त YouTube हब, FYP फ़ीड और 5-सेकंड ऑटोप्ले'),
+          find.text(
+            'डाउनलोड और सभी वीडियो प्लेयर के लिए Always On Display टॉगल',
+          ),
           findsOneWidget,
         );
       },

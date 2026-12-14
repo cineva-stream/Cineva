@@ -17,6 +17,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/platform/device_form_factor.dart';
+import '../../../../core/platform/screen_wakelock_service.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../data/datasources/live_tv_channels_data.dart';
 import '../../data/services/live_tv_stream_helper.dart';
@@ -124,6 +125,9 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(
+      ScreenWakeLockService.acquire(ScreenWakeLockService.holderLiveTvPlayer),
+    );
     _currentChannel =
         widget.initialChannel ?? LiveTvChannelsData.defaultChannels.first;
     _playChannel(_currentChannel);
@@ -894,6 +898,9 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
 
   @override
   void dispose() {
+    unawaited(
+      ScreenWakeLockService.release(ScreenWakeLockService.holderLiveTvPlayer),
+    );
     _hideControlsTimer?.cancel();
     _fallbackWatchdogTimer?.cancel();
     _dashBridgeServer?.close(force: true);

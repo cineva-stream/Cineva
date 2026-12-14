@@ -254,6 +254,29 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        val wakelockChannel = "com.cinevagroup.cinevastream/wakelock"
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, wakelockChannel).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setKeepScreenOn" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    runOnUiThread {
+                        try {
+                            if (enabled) {
+                                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                            } else {
+                                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                            }
+                            result.success(true)
+                        } catch (t: Throwable) {
+                            Log.w(TAG, "Failed to update FLAG_KEEP_SCREEN_ON: ${t.message}")
+                            result.success(false)
+                        }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+
         val shareChannel = "com.cinevagroup.cinevastream/share"
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, shareChannel).setMethodCallHandler { call, result ->
             when (call.method) {

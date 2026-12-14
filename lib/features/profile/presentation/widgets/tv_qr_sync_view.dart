@@ -335,10 +335,10 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                   vertical: isShortScreen ? 10 : 12,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
+                  color: AppColors.background,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.borderFocused,
+                    color: Colors.white.withValues(alpha: 0.16),
                     width: 1,
                   ),
                 ),

@@ -24,11 +24,11 @@ class AppColors {
 
   // ── Quiet High-Contrast Primary Button on Dark (Off-White + Matte Dark Ink) ──
   static const Color primaryActionBg = Color(0xFFF2F0EC);
-  static const Color primaryActionFg = Color(0xFF111113);
+  static const Color primaryActionFg = Color(0xFF0C0C0D);
 
-  // ── Graphite Neutral Surface Ramp (Screening Room) ──
+  // ── Graphite Neutral Surface Ramp (Screening Room — Unified Pure Black) ──
   static const Color chromeRail = Color(0xFF0C0C0D);      // Deepest surface (nav rail / bottom bar)
-  static const Color background = Color(0xFF111113);      // Page background
+  static const Color background = Color(0xFF0C0C0D);      // Page background (matched with bottom nav)
   static const Color canvas = Color(0xFF0C0C0D);          // Deepest canvas
   static const Color surface = Color(0xFF18181B);         // Card surface
   static const Color surfaceVariant = Color(0xFF1D1D20);  // Secondary card / container
@@ -67,7 +67,7 @@ class AppColors {
   );
 
   static const LinearGradient heroOverlay = LinearGradient(
-    colors: [Colors.transparent, Color(0x99111113), Color(0xFF111113)],
+    colors: [Colors.transparent, Color(0x990C0C0D), Color(0xFF0C0C0D)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     stops: [0.0, 0.65, 1.0],

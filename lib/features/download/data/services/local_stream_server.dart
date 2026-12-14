@@ -179,13 +179,14 @@ class LocalStreamServer {
           return;
         }
 
-        if (start < fileSize && end < fileSize && start <= end) {
-          final length = end - start + 1;
+        final clampedEnd = end >= fileSize ? (fileSize - 1) : end;
+        if (start < fileSize && start <= clampedEnd) {
+          final length = clampedEnd - start + 1;
           response.statusCode = HttpStatus.partialContent;
-          response.headers.set('content-range', 'bytes $start-$end/$fileSize');
+          response.headers.set('content-range', 'bytes $start-$clampedEnd/$fileSize');
           response.contentLength = length;
           if (request.method != 'HEAD') {
-            await response.addStream(file.openRead(start, end + 1));
+            await response.addStream(file.openRead(start, clampedEnd + 1));
           }
           await response.close();
           return;

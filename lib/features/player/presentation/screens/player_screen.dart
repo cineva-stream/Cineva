@@ -20,11 +20,13 @@ import 'package:file_picker/file_picker.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/platform/screen_wakelock_service.dart';
 import '../../data/models/subtitle_cue.dart';
 import '../../data/services/subtitle_service.dart';
 import '../../data/services/subtitle_translator_service.dart';
 import '../../data/services/vixsrc_stream_service.dart';
 import '../../data/services/smart_stream_service.dart';
+import '../../data/services/player_av_sync_config.dart';
 import '../../data/services/provider_loader_service.dart';
 import '../../data/models/audio_dubbing_models.dart';
 import '../../data/models/provider_stream_models.dart';
@@ -475,6 +477,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   bool _wasPlayingBeforeTutorial = false;
   bool _hasTriggeredAutoTutorial = false;
 
+  // ── Lazy Preview Media & HLS A/V Desync Self-Healing State ──
+  Media? _pendingPreviewMedia;
+  Timer? _videoTrackRecoveryDebounce;
+  Timer? _avSyncMonitorTimer;
+  DateTime? _lastAvDesyncResyncAt;
+  bool _isResyncingAvDrift = false;
+
   // ── Desktop Mouse Cursor & Vibration Filter State ──
   static const double _mouseMoveThreshold = 14.0;
   Offset? _lastMousePosition;
@@ -580,6 +589,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(
+      ScreenWakeLockService.acquire(ScreenWakeLockService.holderPlayer),
+    );
     _fetchOverviewIfNeeded();
     // Immersive landscape cinema mode covering status bar and notch area
     SystemChrome.setPreferredOrientations([
@@ -632,7 +644,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       _player = reclaimed.player;
       _videoController = reclaimed.videoController;
       _useNativePlayer = true;
-      _initPreviewPlayer();
       final reclaimedMedias = _player.state.playlist.medias;
       if (reclaimedMedias.isNotEmpty) {
         unawaited(_syncPreviewMedia(reclaimedMedias.first));
@@ -686,7 +697,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             true, // Hardware MediaCodec decoding on Android GPU
       ),
     );
-    _initPreviewPlayer();
 
     // Ensure subtitle styling is freshly synchronized from user preferences
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -784,8 +794,26 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
   }
 
-  /// Synchronizes the preview player with the currently loaded media source.
+  /// Lazily records the active media source for seekbar preview without opening
+  /// a duplicate concurrent HLS connection during normal playback startup.
   Future<void> _syncPreviewMedia(Media media) async {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    _pendingPreviewMedia = media;
+    if (_lastPreviewMediaUri == media.uri) return;
+    _lastPreviewMediaUri = null;
+    if (_previewHasVideoFrame && mounted) {
+      setState(() => _previewHasVideoFrame = false);
+    } else {
+      _previewHasVideoFrame = false;
+    }
+    // If preview player was already initialized (user already hovered/scrubbed),
+    // update it in place; otherwise defer until the user touches/hovers the seekbar.
+    if (_previewPlayer != null) {
+      await _loadPreviewMediaNow(media);
+    }
+  }
+
+  Future<void> _loadPreviewMediaNow(Media media) async {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
     if (_previewPlayer == null) {
       _initPreviewPlayer();
@@ -822,11 +850,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
     if (_previewPlayer == null) return;
 
-    // Self-heal if preview media wasn't synced yet (e.g. restored session)
+    // Lazily load active media into preview player on first seekbar hover/scrub
     if (_lastPreviewMediaUri == null) {
-      final activeMedias = _player.state.playlist.medias;
-      if (activeMedias.isNotEmpty) {
-        unawaited(_syncPreviewMedia(activeMedias.first));
+      final candidate = _pendingPreviewMedia ??
+          (_player.state.playlist.medias.isNotEmpty
+              ? _player.state.playlist.medias.first
+              : null);
+      if (candidate != null) {
+        unawaited(_loadPreviewMediaNow(candidate));
       }
     }
 
@@ -854,74 +885,71 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     });
   }
 
-  /// Sets up smooth, zero-latency offline playback options for mpv.
+  /// Sets up rock-solid offline HLS & container playback options in mpv, aligned
+  /// with the proven online HLS sync profile (`ignore_editlist=1,fflags=+discardcorrupt+genpts`,
+  /// NO `+igndts`, `cache-pause-initial=yes`, balanced 30s readahead, and `hr-seek=yes`).
   Future<void> _setupMpvOfflineOptions() async {
     try {
       final mpv = (_player.platform as dynamic);
-      await mpv?.command(['set', 'cache', 'yes']);
-      await mpv?.command(['set', 'cache-pause', 'no']);
-      await mpv?.command(['set', 'cache-pause-initial', 'no']);
-      await mpv?.command(['set', 'cache-secs', '60']);
-      await mpv?.command(['set', 'demuxer-readahead-secs', '60']);
-      await mpv?.command(['set', 'demuxer-max-bytes', '67108864']); // 64 MB
-      await mpv?.command(['set', 'hr-seek', 'yes']);
-      await mpv?.command(['set', 'network-timeout', '10']);
+      const offlineProps = <String, String>{
+        'demuxer-lavf-analyzeduration': '2.0',
+        'demuxer-lavf-o': 'ignore_editlist=1,fflags=+discardcorrupt+genpts',
+        'cache': 'yes',
+        'cache-pause': 'yes',
+        'cache-pause-initial': 'yes',
+        'cache-pause-wait': '1.0',
+        'cache-secs': '30',
+        'demuxer-readahead-secs': '30',
+        'demuxer-max-bytes': '67108864', // 64 MB
+        'demuxer-max-back-bytes': '16777216', // 16 MB
+        'stream-buffer-size': '524288', // 512 KB
+        'initial-audio-sync': 'yes',
+        'video-sync': 'audio',
+        'autosync': '30',
+        'framedrop': 'vo',
+        'hr-seek': 'yes',
+        'hr-seek-framedrop': 'yes',
+        'force-seekable': 'yes',
+        'network-timeout': '10',
+      };
+      for (final entry in offlineProps.entries) {
+        try {
+          await mpv?.setProperty(entry.key, entry.value);
+        } catch (_) {
+          try {
+            await mpv?.command(['set', entry.key, entry.value]);
+          } catch (_) {}
+        }
+      }
     } catch (e) {
       debugPrint('[PlayerScreen] mpv offline options setup error: $e');
     }
   }
 
-  /// Sets up low-latency fast-start probing and progressive 3-minute background caching in mpv
+  /// Sets up balanced HLS demuxer buffering, PTS stability, reconnect, and A/V sync
+  /// options in mpv so audio never buffers minutes ahead of video or resets video PTS to 00:00.
   Future<void> _setupMpvFastBufferOptions() async {
     try {
       final mpv = (_player.platform as dynamic);
-      // Fast start: initial buffer within ~3-7 seconds
-      // Avoid setting demuxer-lavf-probesize to a small value (256KB) because HLS master playlists
-      // and variant MPEG-TS chunks need adequate probe size to discover video codecs and streams.
-      await mpv?.command([
-        'set',
-        'demuxer-lavf-analyzeduration',
-        '2.0',
-      ]); // 2s analyze duration
-      await mpv?.command([
-        'set',
-        'cache-pause-initial',
-        'no',
-      ]); // Start playing immediately without waiting
-      await mpv?.command([
-        'set',
-        'cache-pause-wait',
-        '3',
-      ]); // Low 3s re-buffer threshold on stalls
-
-      // Progressive 3-minute background cache:
-      await mpv?.command(['set', 'cache', 'yes']);
-      await mpv?.command([
-        'set',
-        'demuxer-readahead-secs',
-        '180',
-      ]); // Buffer up to 180s (3 minutes) ahead while watching!
-      await mpv?.command([
-        'set',
-        'cache-secs',
-        '180',
-      ]); // 180s forward cache in memory
-      await mpv?.command([
-        'set',
-        'demuxer-max-bytes',
-        '134217728',
-      ]); // 128 MB RAM max
-      await mpv?.command([
-        'set',
-        'demuxer-max-back-bytes',
-        '33554432',
-      ]); // 32 MB backward buffer for instant rewind
-      await mpv?.command([
-        'set',
-        'stream-buffer-size',
-        '524288',
-      ]); // 512 KB chunk reads
-      await mpv?.command(['set', 'network-timeout', '30']);
+      for (final entry in PlayerAvSyncConfig.onlineHlsMpvProperties.entries) {
+        try {
+          await mpv?.setProperty(entry.key, entry.value);
+        } catch (_) {
+          try {
+            await mpv?.command(['set', entry.key, entry.value]);
+          } catch (_) {}
+        }
+      }
+      final preferredQuality =
+          _currentQuality.isNotEmpty && _currentQuality != 'Offline'
+              ? _currentQuality
+              : SettingsService.getDefaultQuality();
+      final hlsBitrate = PlayerAvSyncConfig.hlsBitrateForQuality(
+        preferredQuality,
+      );
+      try {
+        await mpv?.setProperty('hls-bitrate', hlsBitrate);
+      } catch (_) {}
     } catch (e) {
       debugPrint('[PlayerScreen] mpv buffer setup error: $e');
     }
@@ -1188,6 +1216,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     // Cancel local stream listeners before transferring ownership to MiniPlayerNotifier
     _controlsTimer?.cancel();
     _doubleTapFeedbackTimer?.cancel();
+    _videoTrackRecoveryDebounce?.cancel();
+    _avSyncMonitorTimer?.cancel();
     _previewSeekDebounce?.cancel();
     _previewWidthSub?.cancel();
     _previewWidthSub = null;
@@ -1380,6 +1410,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   @override
   void dispose() {
+    unawaited(
+      ScreenWakeLockService.release(ScreenWakeLockService.holderPlayer),
+    );
     _dubbingScanGeneration++;
     _setNativeAutoPip(false);
     if (!_isExiting) {
@@ -1401,6 +1434,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
     _controlsTimer?.cancel();
     _doubleTapFeedbackTimer?.cancel();
+    _videoTrackRecoveryDebounce?.cancel();
+    _avSyncMonitorTimer?.cancel();
     _previewSeekDebounce?.cancel();
     _previewWidthSub?.cancel();
     _previewWidthSub = null;
@@ -1808,13 +1843,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       if (track.subtitle != SubtitleTrack.no()) {
         _player.setSubtitleTrack(SubtitleTrack.no());
       }
-      // Ensure video track remains active and does not drop to 'no'
+      // Debounced video track recovery: brief HLS segment transitions can transiently
+      // report VideoTrack.no(); re-selecting immediately without a sync seek resets
+      // ONLY video to 00:00 while audio keeps playing.
       if (track.video == VideoTrack.no() &&
           _player.state.tracks.video.isNotEmpty) {
-        debugPrint(
-          '[PlayerScreen] Video track was none, restoring auto video track',
-        );
-        _player.setVideoTrack(VideoTrack.auto());
+        _scheduleVideoTrackRecovery();
+      } else {
+        _videoTrackRecoveryDebounce?.cancel();
       }
       if (mounted) {
         setState(() {});
@@ -1822,25 +1858,124 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     });
     _tracksSub = _player.stream.tracks.listen((tracks) {
       if (tracks.video.isNotEmpty) {
+        final isOfflinePlayback = _currentQuality == 'Offline' ||
+            (_currentLocalVideoPath != null &&
+                _currentLocalVideoPath!.isNotEmpty) ||
+            (widget.localVideoPath != null && widget.localVideoPath!.isNotEmpty);
         if (!_hasAppliedDefaultQuality) {
           _hasAppliedDefaultQuality = true;
-          final targetQuality =
-              _currentQuality.isNotEmpty && _currentQuality != 'Offline'
-              ? _currentQuality
-              : SettingsService.getDefaultQuality();
-          if (targetQuality != 'Auto') {
-            _selectQualityTrack(targetQuality);
+          if (!isOfflinePlayback) {
+            final targetQuality =
+                _currentQuality.isNotEmpty && _currentQuality != 'Offline'
+                    ? _currentQuality
+                    : SettingsService.getDefaultQuality();
+            if (targetQuality != 'Auto') {
+              _selectQualityTrack(targetQuality);
+            } else if (_player.state.track.video == VideoTrack.no()) {
+              _scheduleVideoTrackRecovery();
+            }
           } else if (_player.state.track.video == VideoTrack.no()) {
-            _player.setVideoTrack(VideoTrack.auto());
+            _scheduleVideoTrackRecovery();
           }
         } else if (_player.state.track.video == VideoTrack.no()) {
-          _player.setVideoTrack(VideoTrack.auto());
+          _scheduleVideoTrackRecovery();
         }
       }
       if (tracks.audio.isNotEmpty) {
         _refreshEmbeddedAudioOptions();
       }
     });
+    _startAvSyncMonitor();
+  }
+
+  /// Debounced video-track recovery that ALWAYS re-syncs both video & audio
+  /// demuxers back to `_position` so video never restarts at 00:00 behind audio.
+  void _scheduleVideoTrackRecovery() {
+    _videoTrackRecoveryDebounce?.cancel();
+    _videoTrackRecoveryDebounce = Timer(const Duration(milliseconds: 350), () async {
+      if (!mounted ||
+          _isExiting ||
+          _isSwitchingQuality ||
+          _isSwitchingAudioStream ||
+          !_useNativePlayer) {
+        return;
+      }
+      if (_player.state.track.video != VideoTrack.no() ||
+          _player.state.tracks.video.isEmpty) {
+        return;
+      }
+      final savedPos = _position;
+      final wasPlaying = _isPlaying;
+      debugPrint(
+        '[PlayerScreen] Restoring dropped video track at ${savedPos.inSeconds}s',
+      );
+      try {
+        await _player.setVideoTrack(VideoTrack.auto());
+        if (savedPos > const Duration(seconds: 1)) {
+          await Future.delayed(const Duration(milliseconds: 140));
+          if (!mounted || _isExiting) return;
+          await _player.seek(savedPos);
+          if (wasPlaying) {
+            await _player.play();
+          }
+        }
+      } catch (e) {
+        debugPrint('[PlayerScreen] Video track recovery error: $e');
+      }
+    });
+  }
+
+  /// Lightweight periodic `avsync` drift guard: if a broken upstream HLS server
+  /// causes video PTS to split >= 2.5s away from audio PTS (e.g. video resetting
+  /// to 00:00 and fast-forwarding at ~1.25x), immediately snaps both tracks back
+  /// into 0.00s lockstep via a single seek.
+  void _startAvSyncMonitor() {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    _avSyncMonitorTimer?.cancel();
+    _avSyncMonitorTimer = Timer.periodic(
+      const Duration(milliseconds: 2500),
+      (_) async {
+        if (!mounted ||
+            _isExiting ||
+            !_useNativePlayer ||
+            _isLoading ||
+            _showGestureTutorial ||
+            _isResyncingAvDrift) {
+          return;
+        }
+        try {
+          final mpv = (_player.platform as dynamic);
+          final rawSync = await mpv?.getProperty('avsync');
+          final avSyncSecs = double.tryParse('${rawSync ?? ''}');
+          final now = DateTime.now();
+          if (PlayerAvSyncConfig.shouldTriggerAvDesyncResync(
+            avSyncSeconds: avSyncSecs,
+            isPlaying: _isPlaying,
+            isBuffering: _isBuffering,
+            isSwitchingQuality: _isSwitchingQuality,
+            isSwitchingAudio: _isSwitchingAudioStream,
+            isScrubbing: _isScrubbingTouch,
+            position: _position,
+            lastResyncAt: _lastAvDesyncResyncAt,
+            now: now,
+          )) {
+            _isResyncingAvDrift = true;
+            _lastAvDesyncResyncAt = now;
+            final targetPos = _position;
+            debugPrint(
+              '[PlayerScreen] Detected HLS A/V drift (${avSyncSecs?.toStringAsFixed(2)}s) -> snapping back to ${targetPos.inSeconds}s',
+            );
+            try {
+              await _player.seek(targetPos);
+            } finally {
+              _isResyncingAvDrift = false;
+            }
+          }
+        } catch (_) {
+          _isResyncingAvDrift = false;
+        }
+      },
+    );
   }
 
   Future<void> _loadSubtitles() async {
@@ -2335,6 +2470,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       final ext = path.split('.').last.toLowerCase();
       debugPrint('[PlayerScreen] Resolved offline playable: $path (ext: $ext)');
 
+      bool attachedExternalOfflineAudio = false;
       if (ext == 'mp4' || ext == 'mkv') {
         // Direct standalone hardware container
         try {
@@ -2345,8 +2481,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         await _player.open(media);
         unawaited(_syncPreviewMedia(media));
       } else if (ext == 'ts') {
-        // Unified MPEG-TS container (`video.ts`) with optional secondary `audio.ts`.
-        // Opened directly by libmpv for instant startup, accurate duration, and smooth seeking.
+        // Legacy unified MPEG-TS container (`video.ts`) with optional secondary `audio.ts`.
+        // Always clear `audio-files` first and attach external `audio.ts` ONCE cleanly via
+        // `AudioTrack.uri` (never double-loading via both `audio-files` and `audio-add`!).
         final secondaryAudio = await OfflineMp4Builder.getSecondaryAudioFile(
           mediaDir,
         );
@@ -2354,29 +2491,39 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             secondaryAudio != null && await secondaryAudio.exists();
         try {
           final mpv = (_player.platform as dynamic);
-          await mpv?.setProperty(
-            'audio-files',
-            hasSecondaryAudio ? secondaryAudio.path : '',
-          );
+          await mpv?.setProperty('audio-files', '');
         } catch (_) {}
 
         final media = Media(path);
-        await _player.open(media);
+        await _player.open(media, play: !hasSecondaryAudio);
         unawaited(_syncPreviewMedia(media));
 
         if (hasSecondaryAudio) {
           try {
-            final mpv = (_player.platform as dynamic);
-            await mpv?.command([
-              'audio-add',
-              secondaryAudio.path,
-              'select',
-              'Audio',
-            ]);
-          } catch (_) {}
+            await _player.setAudioTrack(
+              AudioTrack.uri(secondaryAudio.path, title: 'Audio'),
+            );
+            attachedExternalOfflineAudio = true;
+          } catch (_) {
+            try {
+              final mpv = (_player.platform as dynamic);
+              await mpv?.command([
+                'audio-add',
+                secondaryAudio.path,
+                'select',
+                'Audio',
+              ]);
+              attachedExternalOfflineAudio = true;
+            } catch (_) {}
+          }
         }
       } else {
-        // Legacy multi-segment HLS bundle (`master.m3u8` / `master.cineva` / `video.m3u8`) via LocalStreamServer
+        // Offline HLS bundle (RFC 8216 #EXT-X-BYTERANGE over unified video.ts/audio.ts
+        // OR legacy multi-segment bundle) served via LocalStreamServer (127.0.0.1 HTTP Range)
+        try {
+          final mpv = (_player.platform as dynamic);
+          await mpv?.setProperty('audio-files', '');
+        } catch (_) {}
         final masterFile = File('${mediaDir.path}/master.m3u8');
         final masterCineva = File('${mediaDir.path}/master.cineva');
         final videoM3u8File = File('${mediaDir.path}/video.m3u8');
@@ -2418,19 +2565,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           );
           if (secondaryAudio != null && await secondaryAudio.exists()) {
             try {
-              final mpv = (_player.platform as dynamic);
-              await mpv?.command([
-                'audio-add',
-                secondaryAudio.path,
-                'auto',
-                'Audio',
-              ]);
+              await _player.setAudioTrack(
+                AudioTrack.uri(secondaryAudio.path, title: 'Audio'),
+              );
+              attachedExternalOfflineAudio = true;
             } catch (_) {}
           }
         }
       }
 
-      await _player.setAudioTrack(AudioTrack.auto());
+      if (!attachedExternalOfflineAudio) {
+        await _player.setAudioTrack(AudioTrack.auto());
+      }
       await _player.setSubtitleTrack(SubtitleTrack.no());
       await _player.setVolume(_volume);
       await _player.play();
@@ -3696,6 +3842,19 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _accumulatedSeekSeconds = 0;
       });
     });
+  }
+
+  void _handlePlayerVerticalDrag(DragUpdateDetails details, double videoWidth) {
+    if (_isScreenLocked || _showGestureTutorial) return;
+    final primaryDelta = details.primaryDelta;
+    if (primaryDelta == null) return;
+    if (details.localPosition.dx > videoWidth / 2) {
+      final delta = -primaryDelta * 0.5;
+      _setVolume(_volume + delta);
+    } else {
+      final delta = -primaryDelta / 250.0;
+      _setBrightness(_brightness + delta);
+    }
   }
 
   void _handleThreeZoneDoubleTap(double totalWidth) {
@@ -9176,20 +9335,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               // Vertical swipe gesture on right half of video to adjust volume, left half to adjust brightness
                               onVerticalDragUpdate: _isScreenLocked
                                   ? null
-                                  : (details) {
-                                      if (details.localPosition.dx >
-                                          videoWidth / 2) {
-                                        // Drag up increases volume, drag down decreases volume
-                                        final delta =
-                                            -details.primaryDelta! * 0.5;
-                                        _setVolume(_volume + delta);
-                                      } else {
-                                        // Drag up increases brightness, drag down decreases brightness
-                                        final delta =
-                                            -details.primaryDelta! / 250.0;
-                                        _setBrightness(_brightness + delta);
-                                      }
-                                    },
+                                  : (details) => _handlePlayerVerticalDrag(
+                                        details,
+                                        videoWidth,
+                                      ),
                               child: Video(
                                 controller: _videoController,
                                 controls:
@@ -9232,21 +9381,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                     onLongPressCancel: _stopHold2xSpeed,
                                     onVerticalDragUpdate: _isScreenLocked
                                         ? null
-                                        : (details) {
-                                            if (details.localPosition.dx >
-                                                videoWidth / 2) {
-                                              final delta =
-                                                  -details.primaryDelta! * 0.5;
-                                              _setVolume(_volume + delta);
-                                            } else {
-                                              final delta =
-                                                  -details.primaryDelta! /
-                                                  250.0;
-                                              _setBrightness(
-                                                _brightness + delta,
-                                              );
-                                            }
-                                          },
+                                        : (details) =>
+                                              _handlePlayerVerticalDrag(
+                                                details,
+                                                videoWidth,
+                                              ),
                                     child: Container(color: Colors.transparent),
                                   ),
                                 ),
@@ -9309,14 +9448,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             cues: activeCues,
                             positionListenable: _positionNotifier,
                             settings: subtitleStyle,
-                          ),
-
-                          // ── 2.5 3-Zone Double-Tap & Keyboard Seek/Play-Pause HUD Feedback ──
-                          PlayerDoubleTapFeedbackOverlay(
-                            activeZone: _activeDoubleTapZone,
-                            accumulatedSeconds: _accumulatedSeekSeconds,
-                            isPausedFeedback: _lastDoubleTapPausedState,
-                            feedbackNonce: _doubleTapFeedbackNonce,
                           ),
 
                           // ── 3. Quick Volume Indicator HUD Pill ──
@@ -9464,10 +9595,41 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                           // ── Top Navigation & Quality Bar ──
                                           _buildTopBar(s),
 
-                                          // Clean unobstructed center canvas:
-                                          // Mobile uses 3-zone double-tap (Left -10s, Center Play/Pause, Right +10s);
-                                          // Windows uses keyboard shortcuts (Left Arrow, Space, Right Arrow).
-                                          const Spacer(),
+                                          // Explicit interactive center gesture canvas while controls are visible:
+                                          // - Single-tap toggles controls cleanly
+                                          // - Mobile: 3-zone double-tap (Left -10s, Center Play/Pause, Right +10s)
+                                          //   works seamlessly even while controls are visible without hiding them!
+                                          // - Windows/Desktop: double-click toggles fullscreen (seek & play/pause remain keyboard-only)
+                                          Expanded(
+                                            child: GestureDetector(
+                                              key: const Key(
+                                                'player_controls_overlay_gesture_surface',
+                                              ),
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: _toggleControls,
+                                              onDoubleTapDown: (details) =>
+                                                  _lastDoubleTapLocalX =
+                                                      details.localPosition.dx,
+                                              onDoubleTap: _isDesktopPlatform
+                                                  ? _toggleDesktopFullscreen
+                                                  : () =>
+                                                        _handleThreeZoneDoubleTap(
+                                                          videoWidth,
+                                                        ),
+                                              onLongPressStart: (_) =>
+                                                  _startHold2xSpeed(),
+                                              onLongPressEnd: (_) =>
+                                                  _stopHold2xSpeed(),
+                                              onLongPressCancel:
+                                                  _stopHold2xSpeed,
+                                              onVerticalDragUpdate: (details) =>
+                                                  _handlePlayerVerticalDrag(
+                                                    details,
+                                                    videoWidth,
+                                                  ),
+                                              child: const SizedBox.expand(),
+                                            ),
+                                          ),
 
                                           // ── Bottom Timeline Scrubber ──
                                           Padding(
@@ -9709,6 +9871,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                 ),
                               ),
                             ),
+
+                          // ── 5.1 3-Zone Double-Tap & Keyboard Seek/Play-Pause HUD Feedback (Rendered ABOVE Controls) ──
+                          PlayerDoubleTapFeedbackOverlay(
+                            activeZone: _activeDoubleTapZone,
+                            accumulatedSeconds: _accumulatedSeekSeconds,
+                            isPausedFeedback: _lastDoubleTapPausedState,
+                            feedbackNonce: _doubleTapFeedbackNonce,
+                          ),
 
                           // ── 5.2 Screen Lock Overlay (Tap to reveal floating Unlock button) ──
                           if (!_isLoading &&

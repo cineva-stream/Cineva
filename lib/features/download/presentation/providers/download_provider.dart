@@ -287,28 +287,75 @@ class DownloadNotifier extends StateNotifier<List<DownloadItem>> {
 
       // Start Subtitle pipeline concurrently in the background (slightly deferred so initial
       // video playlist & encryption keys take 100% network priority).
+      // Uses a monotonic generation counter + per-generation temp file so that if
+      // video fails over to a backup server, the backup server's synced subtitles
+      // cleanly replace the failed primary server's subtitles and a late-finishing
+      // primary translation can NEVER overwrite them!
       bool videoCompleted = false;
-      final subtitleFuture = Future<void>(() async {
-        if (item.selectedSubtitleLang != 'none') {
+      int subtitleGeneration = 0;
+      Future<void> activeSubtitleFuture = Future<void>.value();
+
+      void launchSubtitlePipeline({
+        required int generation,
+        required SubtitleInfo? candidateSubtitle,
+        required String effectiveMasterUrl,
+        required Duration initialDelay,
+        bool forceAutoTranslate = false,
+      }) {
+        if (item.selectedSubtitleLang == 'none' || item.subtitlePath == null) {
+          return;
+        }
+        final finalSubPath = item.subtitlePath!;
+        final tempSubPath = '$finalSubPath.gen$generation.tmp';
+
+        activeSubtitleFuture = Future<void>(() async {
           try {
-            await Future<void>.delayed(const Duration(milliseconds: 600));
-            if (cancelToken.isCancelled) return;
+            if (initialDelay > Duration.zero) {
+              await Future<void>.delayed(initialDelay);
+            }
+            if (cancelToken.isCancelled || generation != subtitleGeneration) {
+              return;
+            }
             final subResult = await _subtitlePipeline.processSubtitle(
-              targetFilePath: item.subtitlePath!,
+              targetFilePath: tempSubPath,
               title: item.title,
               imdbId: imdbId,
               tmdbId: item.tmdbId,
               season: item.seasonNumber,
               episode: item.episodeNumber,
               preferredLang: item.selectedSubtitleLang,
-              selectedSubtitle: selectedSubtitle,
-              autoTranslate: autoTranslate,
+              selectedSubtitle: candidateSubtitle,
+              autoTranslate: autoTranslate || forceAutoTranslate,
               targetTranslateLang: targetTranslateLang,
-              masterPlaylistUrl: targetMasterUrl,
+              masterPlaylistUrl: effectiveMasterUrl,
             );
+
+            // Discard result if a newer server failover superseded this generation.
+            if (cancelToken.isCancelled || generation != subtitleGeneration) {
+              try {
+                final staleTmp = File(tempSubPath);
+                if (await staleTmp.exists()) await staleTmp.delete();
+              } catch (_) {}
+              return;
+            }
+
+            String? committedPath;
+            if (subResult.subtitlePath != null) {
+              final tmpFile = File(subResult.subtitlePath!);
+              if (await tmpFile.exists()) {
+                final destFile = File(finalSubPath);
+                await destFile.parent.create(recursive: true);
+                if (await destFile.exists()) {
+                  await destFile.delete();
+                }
+                await tmpFile.rename(finalSubPath);
+                committedPath = finalSubPath;
+              }
+            }
+
             currentItem = currentItem.copyWith(
               subtitleStatus: subResult.status,
-              subtitlePath: subResult.subtitlePath,
+              subtitlePath: committedPath ?? currentItem.subtitlePath,
             );
             // If video already completed while subtitle was translating, persist the updated subtitle immediately
             if (videoCompleted && mounted) {
@@ -316,10 +363,23 @@ class DownloadNotifier extends StateNotifier<List<DownloadItem>> {
               _updateItemInState(currentItem);
             }
           } catch (e) {
-            debugPrint('[DownloadNotifier] Subtitle pipeline error: $e');
+            debugPrint(
+              '[DownloadNotifier] Subtitle pipeline (gen $generation) error: $e',
+            );
+            try {
+              final staleTmp = File(tempSubPath);
+              if (await staleTmp.exists()) await staleTmp.delete();
+            } catch (_) {}
           }
-        }
-      });
+        });
+      }
+
+      launchSubtitlePipeline(
+        generation: subtitleGeneration,
+        candidateSubtitle: selectedSubtitle,
+        effectiveMasterUrl: targetMasterUrl,
+        initialDelay: const Duration(milliseconds: 600),
+      );
 
       int lastHiveSaveMs = 0;
 
@@ -336,6 +396,28 @@ class DownloadNotifier extends StateNotifier<List<DownloadItem>> {
         season: item.seasonNumber,
         episode: item.episodeNumber,
         cancelToken: cancelToken,
+        onFailoverSourceSelected: (failoverInfo) {
+          if (item.selectedSubtitleLang == 'none') return;
+          subtitleGeneration++;
+          final backupSub = DownloadSubtitlePipeline.pickBestSubtitleForBackup(
+            failoverInfo.streamSubtitles,
+            preferredLang: item.selectedSubtitleLang,
+            targetTranslateLang: targetTranslateLang,
+          );
+          debugPrint(
+            '[DownloadNotifier] Video failed over to ${failoverInfo.providerName} -> '
+            're-syncing offline subtitle (gen $subtitleGeneration, '
+            'matched=${backupSub?.languageName ?? 'playlist/OpenSubtitles fallback'})',
+          );
+          launchSubtitlePipeline(
+            generation: subtitleGeneration,
+            candidateSubtitle: backupSub,
+            effectiveMasterUrl: failoverInfo.masterPlaylistUrl,
+            initialDelay: Duration.zero,
+            forceAutoTranslate:
+                targetTranslateLang.isNotEmpty && targetTranslateLang != 'off',
+          );
+        },
         onProgress:
             ({
               required int downloadedBytes,
@@ -442,7 +524,20 @@ class DownloadNotifier extends StateNotifier<List<DownloadItem>> {
       int actualTotalBytes = 0;
       if (mp4Built && playableFile != null) {
         try {
-          actualTotalBytes = await playableFile.length();
+          final playableExt = playableFile.path.split('.').last.toLowerCase();
+          if (playableExt == 'mp4' || playableExt == 'mkv' || playableExt == 'ts') {
+            actualTotalBytes = await playableFile.length();
+          } else {
+            // Byte-range master.m3u8 points into unified video.ts (+ audio.ts)
+            final unifiedVideo = File(
+              '${parentDir.path}/${OfflineMp4Builder.videoTsName}',
+            );
+            if (await unifiedVideo.exists()) {
+              actualTotalBytes = await unifiedVideo.length();
+            } else {
+              actualTotalBytes = await playableFile.length();
+            }
+          }
           final secondaryAudio = await OfflineMp4Builder.getSecondaryAudioFile(
             parentDir,
           );
@@ -488,7 +583,7 @@ class DownloadNotifier extends StateNotifier<List<DownloadItem>> {
       _updateItemInState(currentItem);
 
       // Allow any ongoing background subtitle translation to finish and update the completed record
-      unawaited(subtitleFuture);
+      unawaited(activeSubtitleFuture);
     } catch (e) {
       if (cancelToken.isCancelled) {
         debugPrint('[DownloadNotifier] Download cancelled: $id');

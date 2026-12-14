@@ -171,10 +171,10 @@ void main() {
       expect(insights.topWatchedTitles.first.totalWatchedMs, greaterThan(20 * 3600 * 1000));
       expect(insights.topWatchedTitles.first.episodesCount, greaterThanOrEqualTo(33));
 
-      // Persona titles in all 3 languages
-      expect(insights.personaTitle(AppLanguage.id), 'Duta Maraton Malam');
-      expect(insights.personaTitle(AppLanguage.en), 'Midnight Binge Ambassador');
-      expect(insights.personaTitle(AppLanguage.hi), 'मिडनाइट बिंज एंबेसडर');
+      // Watch Statistics rank titles are ALWAYS natural English across all app languages
+      expect(insights.personaTitle(AppLanguage.id), 'Film Enthusiast');
+      expect(insights.personaTitle(AppLanguage.en), 'Film Enthusiast');
+      expect(insights.personaTitle(AppLanguage.hi), 'Film Enthusiast');
 
       // Card numbers formatted properly
       expect(insights.idCardNumber.startsWith('3273 • '), isTrue);

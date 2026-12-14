@@ -10,6 +10,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/screen_wakelock_service.dart';
 import '../../data/datasources/live_tv_channels_data.dart';
 import '../../domain/entities/live_tv_channel.dart';
 import '../providers/live_tv_providers.dart';
@@ -89,6 +90,9 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(
+      ScreenWakeLockService.acquire(ScreenWakeLockService.holderLivePlayer),
+    );
     _currentChannel = widget.channel;
 
     _player = Player(
@@ -198,7 +202,6 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
       backgroundColor: AppColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: Colors.white12, width: 0.8),
       ),
       builder: (context) {
         final channels = LiveTvChannelsData.defaultChannels;
@@ -307,6 +310,9 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
 
   @override
   void dispose() {
+    unawaited(
+      ScreenWakeLockService.release(ScreenWakeLockService.holderLivePlayer),
+    );
     _hideControlsTimer?.cancel();
     _player.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

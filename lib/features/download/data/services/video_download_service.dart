@@ -18,6 +18,7 @@ import 'download_speed_meter.dart';
 import 'exact_stream_size_estimator.dart';
 import 'hls_url_resolver.dart';
 import 'offline_mp4_builder.dart';
+import 'offline_ts_indexer.dart';
 import 'ts_segment_utils.dart';
 
 class ResolutionOption {
@@ -42,6 +43,22 @@ class ResolutionOption {
     required this.streamUrl,
     this.masterPlaylistUrl = '',
     this.headers,
+    this.streamSubtitles = const [],
+  });
+}
+
+/// Metadata emitted when [VideoDownloadService] automatically switches from a
+/// failing primary server (e.g. HTTP 500 edge) to a healthy backup provider,
+/// allowing [DownloadNotifier] to immediately re-download synced subtitles that
+/// match the backup server's video timing.
+class DownloadFailoverSourceInfo {
+  final String providerName;
+  final String masterPlaylistUrl;
+  final List<SubtitleInfo> streamSubtitles;
+
+  const DownloadFailoverSourceInfo({
+    required this.providerName,
+    required this.masterPlaylistUrl,
     this.streamSubtitles = const [],
   });
 }
@@ -290,6 +307,7 @@ class _HlsSegmentTask {
   String? keyUrl;
   String? ivHex;
   final String? byteRangeHeader;
+  final bool hasDiscontinuity;
 
   _HlsSegmentTask({
     required this.index,
@@ -301,6 +319,7 @@ class _HlsSegmentTask {
     this.keyUrl,
     this.ivHex,
     this.byteRangeHeader,
+    this.hasDiscontinuity = false,
   });
 }
 
@@ -340,10 +359,20 @@ class _ProgressiveTrackAssembler {
   RandomAccessFile? _outRaf;
   int _nextIndex = 0;
   int _totalBytesWritten = 0;
+  int _initByteLength = 0;
+  final List<({int offset, int length, double duration, bool hasDiscontinuity})>
+      _assembledRanges = [];
   bool _pumping = false;
   bool _initWritten = false;
   bool _failed = false;
+  bool _isFinalizedComplete = false;
   Completer<void>? _idleCompleter;
+
+  int get initByteLength => _initByteLength;
+  List<({int offset, int length, double duration, bool hasDiscontinuity})>
+      get assembledRanges => List.unmodifiable(_assembledRanges);
+  bool get isComplete =>
+      _isFinalizedComplete && _assembledRanges.length == tasks.length;
 
   static const int _maxInMemoryWindow = 32;
 
@@ -386,18 +415,28 @@ class _ProgressiveTrackAssembler {
             _outRaf = await _buildingFile.open(mode: FileMode.write);
             _totalBytesWritten = 0;
             if (!_initWritten && initFile != null && await initFile!.exists()) {
+              final initStart = _totalBytesWritten;
               await _appendFileToOut(initFile!);
+              _initByteLength = _totalBytesWritten - initStart;
               _initWritten = true;
             }
           }
+          final segStart = _totalBytesWritten;
+          final task = tasks[_nextIndex];
           final memBytes = _inMemorySegments.remove(_nextIndex);
           if (memBytes != null) {
             await _outRaf!.writeFrom(memBytes);
             _totalBytesWritten += memBytes.length;
           } else {
-            final segFile = File('${targetDir.path}/${tasks[_nextIndex].fileName}');
+            final segFile = File('${targetDir.path}/${task.fileName}');
             await _appendFileToOut(segFile);
           }
+          _assembledRanges.add((
+            offset: segStart,
+            length: _totalBytesWritten - segStart,
+            duration: task.duration,
+            hasDiscontinuity: task.hasDiscontinuity,
+          ));
           _nextIndex++;
         }
       } catch (e) {
@@ -448,18 +487,28 @@ class _ProgressiveTrackAssembler {
             _outRaf = await _buildingFile.open(mode: FileMode.write);
             _totalBytesWritten = 0;
             if (!_initWritten && initFile != null && await initFile!.exists()) {
+              final initStart = _totalBytesWritten;
               await _appendFileToOut(initFile!);
+              _initByteLength = _totalBytesWritten - initStart;
               _initWritten = true;
             }
           }
+          final segStart = _totalBytesWritten;
+          final task = tasks[_nextIndex];
           final memBytes = _inMemorySegments.remove(_nextIndex);
           if (memBytes != null) {
             await _outRaf!.writeFrom(memBytes);
             _totalBytesWritten += memBytes.length;
           } else {
-            final segFile = File('${targetDir.path}/${tasks[_nextIndex].fileName}');
+            final segFile = File('${targetDir.path}/${task.fileName}');
             await _appendFileToOut(segFile);
           }
+          _assembledRanges.add((
+            offset: segStart,
+            length: _totalBytesWritten - segStart,
+            duration: task.duration,
+            hasDiscontinuity: task.hasDiscontinuity,
+          ));
           _nextIndex++;
         }
         if (_outRaf != null) {
@@ -473,6 +522,7 @@ class _ProgressiveTrackAssembler {
             await finalOutputFile.delete();
           }
           await _buildingFile.rename(finalOutputFile.path);
+          _isFinalizedComplete = true;
           final expectedParts = tasks.length + (initFile != null ? 1 : 0);
           try {
             await _assembledMarkerFile.writeAsString(
@@ -566,6 +616,25 @@ Future<void> _downloadIsolateEntryPoint(_IsolateDownloadConfig config) async {
           'speed': speed,
         });
       },
+      onFailoverSourceSelected: (info) {
+        config.mainSendPort.send(<String, Object>{
+          'type': 'failover_source',
+          'providerName': info.providerName,
+          'masterPlaylistUrl': info.masterPlaylistUrl,
+          'subtitles': info.streamSubtitles
+              .map(
+                (s) => <String, Object>{
+                  'id': s.id,
+                  'language': s.language,
+                  'languageName': s.languageName,
+                  'fileName': s.fileName,
+                  'downloadCount': s.downloadCount,
+                  'downloadUrl': s.downloadUrl ?? '',
+                },
+              )
+              .toList(),
+        });
+      },
     );
     config.mainSendPort.send(const <String, Object>{'type': 'done'});
   } catch (e) {
@@ -601,8 +670,8 @@ class VideoDownloadService {
         _dio = dio ??
             Dio(
               BaseOptions(
-                connectTimeout: const Duration(seconds: 15),
-                receiveTimeout: const Duration(seconds: 25),
+                connectTimeout: const Duration(seconds: 20),
+                receiveTimeout: const Duration(seconds: 45),
                 headers: {
                   'User-Agent':
                       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
@@ -757,35 +826,53 @@ class VideoDownloadService {
         await masterM3u8.writeAsString(sb.toString());
       }
 
-      // 5. If video.ts exists and is valid, ensure unified HLS manifests exist and clean up any leftover raw segments
+      // 5. If video.ts exists and is valid, ensure HLS manifests exist (preserving any
+      //    exact RFC 8216 #EXT-X-BYTERANGE playlist!) and clean up leftover raw segments.
       final videoTs = File('${dir.path}/video.ts');
       final audioTs = File('${dir.path}/audio.ts');
       if (await videoTs.exists() && (await videoTs.length()) > 50000) {
         if (await isStoredSegmentUsable(videoTs, allowRawAudio: false)) {
           final hasAudio =
               await audioTs.exists() && (await audioTs.length()) > 1000;
-          await videoM3u8.writeAsString(
-            '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:7200\n#EXTINF:7200.0,\nvideo.ts\n#EXT-X-ENDLIST\n',
-          );
-          if (hasAudio) {
-            await audioM3u8.writeAsString(
-              '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:7200\n#EXTINF:7200.0,\naudio.ts\n#EXT-X-ENDLIST\n',
+          final alreadyHasByteRange =
+              await OfflineMp4Builder.hasByteRangePlaylist(dir);
+          if (!alreadyHasByteRange) {
+            // Upgrade already-downloaded legacy `video.ts` (+ `audio.ts`) into
+            // an exact RFC 8216 `#EXT-X-BYTERANGE` VOD playlist in a single
+            // streaming isolate pass so libmpv plays it through the unified
+            // single-demuxer HLS path (eliminating 30s/60s video resets to 00:00!).
+            final upgraded =
+                await OfflineTsIndexer.ensureByteRangeIndexForDirectory(dir);
+            if (!upgraded) {
+              await videoM3u8.writeAsString(
+                '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:7200\n#EXTINF:7200.0,\nvideo.ts\n#EXT-X-ENDLIST\n',
+              );
+              if (hasAudio) {
+                await audioM3u8.writeAsString(
+                  '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:7200\n#EXTINF:7200.0,\naudio.ts\n#EXT-X-ENDLIST\n',
+                );
+              }
+              final sb = StringBuffer()
+                ..writeln('#EXTM3U')
+                ..writeln('#EXT-X-VERSION:3')
+                ..writeln('#EXT-X-INDEPENDENT-SEGMENTS');
+              if (hasAudio) {
+                sb.writeln(
+                  '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"',
+                );
+                sb.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000,AUDIO="audio"');
+              } else {
+                sb.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000');
+              }
+              sb.writeln('video.m3u8');
+              await masterM3u8.writeAsString(sb.toString());
+            }
+          } else if (!await masterM3u8.exists()) {
+            await OfflineMp4Builder.writeByteRangeMasterManifest(
+              dir: dir,
+              hasAudio: hasAudio,
             );
           }
-          final sb = StringBuffer()
-            ..writeln('#EXTM3U')
-            ..writeln('#EXT-X-VERSION:3')
-            ..writeln('#EXT-X-INDEPENDENT-SEGMENTS');
-          if (hasAudio) {
-            sb.writeln(
-              '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"',
-            );
-            sb.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000,AUDIO="audio"');
-          } else {
-            sb.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000');
-          }
-          sb.writeln('video.m3u8');
-          await masterM3u8.writeAsString(sb.toString());
 
           final leftoverSegments = <File>[
             ...(await OfflineMp4Builder.listSegments(dir, 'v_')),
@@ -1449,6 +1536,8 @@ class VideoDownloadService {
       required double progress,
       required String speed,
     })? onProgress,
+    void Function(DownloadFailoverSourceInfo failoverInfo)?
+        onFailoverSourceSelected,
   }) async {
     if (_useBackgroundIsolate) {
       await _downloadInBackgroundIsolate(
@@ -1464,6 +1553,7 @@ class VideoDownloadService {
         episode: episode,
         cancelToken: cancelToken,
         onProgress: onProgress,
+        onFailoverSourceSelected: onFailoverSourceSelected,
       );
       return;
     }
@@ -1481,6 +1571,7 @@ class VideoDownloadService {
       episode: episode,
       cancelToken: cancelToken,
       onProgress: onProgress,
+      onFailoverSourceSelected: onFailoverSourceSelected,
     );
   }
 
@@ -1502,6 +1593,8 @@ class VideoDownloadService {
       required double progress,
       required String speed,
     })? onProgress,
+    void Function(DownloadFailoverSourceInfo failoverInfo)?
+        onFailoverSourceSelected,
   }) async {
     if (cancelToken?.isCancelled ?? false) {
       throw DioException(
@@ -1536,6 +1629,31 @@ class VideoDownloadService {
             totalBytes: (message['totalBytes'] as num?)?.toInt() ?? 0,
             progress: (message['progress'] as num?)?.toDouble() ?? 0.0,
             speed: (message['speed'] as String?) ?? '0 KB/s',
+          );
+        } else if (type == 'failover_source') {
+          final rawSubs = message['subtitles'] as List? ?? const [];
+          final parsedSubs = <SubtitleInfo>[];
+          for (final item in rawSubs) {
+            if (item is Map) {
+              final dlUrl = (item['downloadUrl'] as String?) ?? '';
+              parsedSubs.add(
+                SubtitleInfo(
+                  id: (item['id'] as String?) ?? '',
+                  language: (item['language'] as String?) ?? 'en',
+                  languageName: (item['languageName'] as String?) ?? 'English',
+                  fileName: (item['fileName'] as String?) ?? 'subtitle.vtt',
+                  downloadCount: (item['downloadCount'] as num?)?.toInt() ?? 0,
+                  downloadUrl: dlUrl.isNotEmpty ? dlUrl : null,
+                ),
+              );
+            }
+          }
+          onFailoverSourceSelected?.call(
+            DownloadFailoverSourceInfo(
+              providerName: (message['providerName'] as String?) ?? 'Backup',
+              masterPlaylistUrl: (message['masterPlaylistUrl'] as String?) ?? '',
+              streamSubtitles: parsedSubs,
+            ),
           );
         } else if (type == 'done') {
           if (!completer.isCompleted) {
@@ -1627,6 +1745,315 @@ class VideoDownloadService {
       required double progress,
       required String speed,
     })? onProgress,
+    void Function(DownloadFailoverSourceInfo failoverInfo)?
+        onFailoverSourceSelected,
+  }) async {
+    final triedProviderCodes = <String>{};
+    final initialProbe = '$streamUrl $masterPlaylistUrl'.toLowerCase();
+    if (initialProbe.contains('vixsrc') ||
+        initialProbe.contains('vix-content') ||
+        initialProbe.contains('vixcloud')) {
+      triedProviderCodes.add(VideoProvider.directVixSrc.codeName);
+    }
+
+    try {
+      await _downloadStreamFromSingleSource(
+        streamUrl: streamUrl,
+        masterPlaylistUrl: masterPlaylistUrl,
+        headers: headers,
+        targetFilePath: targetFilePath,
+        estimatedSizeBytes: estimatedSizeBytes,
+        preferredQuality: preferredQuality,
+        tmdbId: tmdbId,
+        imdbId: imdbId,
+        season: season,
+        episode: episode,
+        cancelToken: cancelToken,
+        onProgress: onProgress,
+      );
+      return;
+    } catch (primaryError) {
+      final isCancelled = (cancelToken?.isCancelled ?? false) ||
+          (primaryError is DioException &&
+              primaryError.type == DioExceptionType.cancel);
+      if (isCancelled || tmdbId == null || tmdbId <= 0) {
+        rethrow;
+      }
+
+      debugPrint(
+        '[VideoDownloadService] Primary download source failed ($primaryError). '
+        'Starting automatic healthy-provider failover for tmdbId=$tmdbId...',
+      );
+
+      Object lastError = primaryError;
+      int backupAttempts = 0;
+      const int maxBackupAttempts = 3;
+
+      while (backupAttempts < maxBackupAttempts) {
+        if (cancelToken?.isCancelled ?? false) {
+          throw DioException(
+            requestOptions: RequestOptions(path: streamUrl),
+            type: DioExceptionType.cancel,
+          );
+        }
+
+        onProgress?.call(
+          downloadedBytes: 0,
+          totalBytes: estimatedSizeBytes,
+          progress: 0.0,
+          speed: 'Beralih ke server cadangan...',
+        );
+
+        final backup = await _findNextHealthyBackupSource(
+          tmdbId: tmdbId,
+          season: season,
+          episode: episode,
+          preferredQuality: preferredQuality,
+          triedProviderCodes: triedProviderCodes,
+          cancelToken: cancelToken,
+        );
+        if (backup == null) break;
+
+        backupAttempts++;
+        debugPrint(
+          '[VideoDownloadService] Failover attempt #$backupAttempts using '
+          '${backup.providerName}: ${backup.streamUrl} '
+          '(${backup.streamSubtitles.length} backup subtitles)',
+        );
+        // Notify DownloadNotifier immediately so subtitles re-sync to the
+        // healthy backup server's timing in parallel with video download!
+        onFailoverSourceSelected?.call(
+          DownloadFailoverSourceInfo(
+            providerName: backup.providerName,
+            masterPlaylistUrl: backup.masterPlaylistUrl,
+            streamSubtitles: backup.streamSubtitles,
+          ),
+        );
+        try {
+          await _downloadStreamFromSingleSource(
+            streamUrl: backup.streamUrl,
+            masterPlaylistUrl: backup.masterPlaylistUrl,
+            headers: backup.headers,
+            targetFilePath: targetFilePath,
+            estimatedSizeBytes: estimatedSizeBytes,
+            preferredQuality: preferredQuality,
+            tmdbId: tmdbId,
+            imdbId: imdbId,
+            season: season,
+            episode: episode,
+            cancelToken: cancelToken,
+            onProgress: onProgress,
+          );
+          return;
+        } catch (backupError) {
+          final backupCancelled = (cancelToken?.isCancelled ?? false) ||
+              (backupError is DioException &&
+                  backupError.type == DioExceptionType.cancel);
+          if (backupCancelled) rethrow;
+          debugPrint(
+            '[VideoDownloadService] Backup provider ${backup.providerName} failed: $backupError',
+          );
+          lastError = backupError;
+        }
+      }
+
+      throw lastError;
+    }
+  }
+
+  /// Finds the next untried provider from [_providerLoader] whose stream passes
+  /// a fast 2-segment media health check (rejecting HTTP 500 broken edge servers
+  /// and fake-image placeholder streams before starting a full download).
+  Future<({
+    String providerName,
+    String streamUrl,
+    String masterPlaylistUrl,
+    Map<String, String>? headers,
+    List<SubtitleInfo> streamSubtitles,
+  })?> _findNextHealthyBackupSource({
+    required int tmdbId,
+    int? season,
+    int? episode,
+    String? preferredQuality,
+    required Set<String> triedProviderCodes,
+    CancelToken? cancelToken,
+  }) async {
+    const animeOnlyIds = {'animekai', 'animepahe', 'anikoto', 'animeyy'};
+    List<VideoProvider> providers;
+    try {
+      providers = await _providerLoader.getAvailableProviders();
+    } catch (_) {
+      providers = ProviderLoaderService.fallbackScraperProviders;
+    }
+
+    for (final provider in providers) {
+      if (cancelToken?.isCancelled ?? false) return null;
+      if (triedProviderCodes.contains(provider.codeName)) continue;
+      if (provider.apiId == 'moviepire') continue;
+      if (provider.apiId != null && animeOnlyIds.contains(provider.apiId)) {
+        continue;
+      }
+      triedProviderCodes.add(provider.codeName);
+
+      ProviderLoadResult result;
+      try {
+        result = await _providerLoader.loadFromProvider(
+          provider: provider,
+          tmdbId: tmdbId,
+          season: season,
+          episode: episode,
+        );
+      } catch (_) {
+        continue;
+      }
+
+      if (!result.hasPlayableStreams) continue;
+      final links = result.videoLinks!;
+      final bestLink = _pickLinkForQuality(links, preferredQuality);
+      final candidateUrl = bestLink.url ?? '';
+      if (candidateUrl.isEmpty) continue;
+
+      final candidateHeaders = ScraperApiService.inferVideoHeaders(
+        candidateUrl,
+        bestLink.headers,
+      );
+
+      final healthy = await _probeCandidateDownloadSource(
+        url: candidateUrl,
+        headers: candidateHeaders ?? const {},
+        preferredQuality: preferredQuality,
+        cancelToken: cancelToken,
+      );
+      if (!healthy) {
+        debugPrint(
+          '[VideoDownloadService] Skipping unhealthy backup provider ${provider.displayName}',
+        );
+        continue;
+      }
+
+      final backupSubs = <SubtitleInfo>[
+        if (result.subtitleLinks != null)
+          for (final sub in result.subtitleLinks!) sub.toSubtitleInfo(),
+      ];
+
+      return (
+        providerName: provider.displayName,
+        streamUrl: candidateUrl,
+        masterPlaylistUrl: candidateUrl,
+        headers: candidateHeaders,
+        streamSubtitles: backupSubs,
+      );
+    }
+    return null;
+  }
+
+  RegularVideoLinks _pickLinkForQuality(
+    List<RegularVideoLinks> links,
+    String? preferredQuality,
+  ) {
+    if (links.length == 1 || preferredQuality == null || preferredQuality.isEmpty) {
+      return links.first;
+    }
+    final target = preferredQuality.toLowerCase();
+    for (final link in links) {
+      final q = (link.quality ?? '').toLowerCase();
+      if (q.contains(target)) return link;
+    }
+    return links.first;
+  }
+
+  /// Fast 2-segment pre-flight check (first + middle segment) ensuring a backup
+  /// stream actually returns HTTP 200 and genuine media data (not HTTP 500 or
+  /// tiny 72-byte fake image placeholders).
+  Future<bool> _probeCandidateDownloadSource({
+    required String url,
+    required Map<String, String> headers,
+    String? preferredQuality,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final cleanPath = Uri.tryParse(url)?.path.toLowerCase() ?? url.toLowerCase();
+      if ((cleanPath.endsWith('.mp4') || cleanPath.endsWith('.mkv')) &&
+          !cleanPath.endsWith('.m3u8')) {
+        final res = await _dio.get<List<int>>(
+          url,
+          options: Options(
+            responseType: ResponseType.bytes,
+            headers: {...headers, 'Range': 'bytes=0-1023', 'Accept-Encoding': 'identity'},
+            receiveTimeout: const Duration(seconds: 10),
+          ),
+          cancelToken: cancelToken,
+        );
+        final bytes = res.data ?? const <int>[];
+        return bytes.length >= 16 && !TsSegmentUtils.looksLikeErrorDocument(bytes);
+      }
+
+      final fetched = await _fetchPlaylistOrDetectBinary(url, headers, cancelToken);
+      if (fetched == null) return false;
+      if (fetched.isDirectBinary) return true;
+
+      final resolved = await _resolveVideoAndAudioPlaylists(
+        initialText: fetched.text,
+        initialFinalUrl: fetched.finalUrl,
+        requestedStreamUrl: url,
+        preferredQuality: preferredQuality,
+        headers: headers,
+        cancelToken: cancelToken,
+      );
+      final tasks = resolved.video.tasks;
+      if (tasks.isEmpty) return false;
+
+      final sampleIndices = <int>{0, tasks.length ~/ 2};
+      for (final idx in sampleIndices) {
+        final t = tasks[idx];
+        final res = await _dio.get<List<int>>(
+          t.url,
+          options: Options(
+            responseType: ResponseType.bytes,
+            headers: {
+              ...headers,
+              'Accept-Encoding': 'identity',
+              if (t.byteRangeHeader != null) 'Range': t.byteRangeHeader!,
+            },
+            receiveTimeout: const Duration(seconds: 12),
+          ),
+          cancelToken: cancelToken,
+        );
+        final data = res.data;
+        if (data == null || data.length < 512) return false;
+        if (TsSegmentUtils.looksLikeErrorDocument(data)) return false;
+        // For unencrypted segments, validate genuine media immediately (rejects fake WebP/PNG placeholders)
+        if (t.keyUrl == null || t.keyUrl!.isEmpty) {
+          final cleaned = TsSegmentUtils.stripPaddingAndAlign(data, isEncrypted: false);
+          if (!TsSegmentUtils.isValidMediaSegment(cleaned, allowRawAudio: false)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _downloadStreamFromSingleSource({
+    required String streamUrl,
+    String masterPlaylistUrl = '',
+    Map<String, String>? headers,
+    required String targetFilePath,
+    required int estimatedSizeBytes,
+    String? preferredQuality,
+    int? tmdbId,
+    String? imdbId,
+    int? season,
+    int? episode,
+    CancelToken? cancelToken,
+    void Function({
+      required int downloadedBytes,
+      required int totalBytes,
+      required double progress,
+      required String speed,
+    })? onProgress,
   }) async {
     final targetFile = File(targetFilePath);
     final targetDir = targetFile.parent;
@@ -1649,35 +2076,66 @@ class VideoDownloadService {
       }
     } catch (_) {}
 
-    // Helper to dynamically refresh expired stream URLs using TMDB/IMDb metadata
-    Future<bool> refreshExpiredSource() async {
+    // Helper to dynamically refresh expired stream URLs using TMDB/IMDb metadata,
+    // with automatic multi-provider failover if the primary provider returns 403/empty.
+    Future<bool> refreshExpiredSource({bool skipPrimaryVixSrc = false}) async {
       if (tmdbId == null || tmdbId <= 0) return false;
       try {
         debugPrint(
-          '[VideoDownloadService] Refreshing expired stream URL for tmdbId=$tmdbId ($preferredQuality)...',
+          '[VideoDownloadService] Refreshing stream URL for tmdbId=$tmdbId ($preferredQuality, skipVix=$skipPrimaryVixSrc)...',
         );
-        final options = await resolveResolutionOptions(
+        if (!skipPrimaryVixSrc) {
+          final options = await resolveResolutionOptions(
+            tmdbId: tmdbId,
+            imdbId: imdbId,
+            season: season,
+            episode: episode,
+          );
+          if (options.isNotEmpty) {
+            final matched = preferredQuality != null
+                ? options.firstWhere(
+                    (o) => o.label == preferredQuality,
+                    orElse: () => options.first,
+                  )
+                : options.first;
+            currentStreamUrl = matched.streamUrl;
+            currentMasterUrl = matched.masterPlaylistUrl;
+            effectiveHeaders = <String, String>{
+              ...?ScraperApiService.inferVideoHeaders(
+                currentStreamUrl,
+                matched.headers,
+              ),
+            };
+            if (currentStreamUrl.isNotEmpty) return true;
+          }
+        }
+
+        // Fallback directly to multi-provider cluster (Cinejoy, Movy, etc.)
+        final selection = await _providerLoader.loadFirstSuccessful(
           tmdbId: tmdbId,
-          imdbId: imdbId,
           season: season,
           episode: episode,
         );
-        if (options.isEmpty) return false;
-        final matched = preferredQuality != null
-            ? options.firstWhere(
-                (o) => o.label == preferredQuality,
-                orElse: () => options.first,
-              )
-            : options.first;
-        currentStreamUrl = matched.streamUrl;
-        currentMasterUrl = matched.masterPlaylistUrl;
-        effectiveHeaders = <String, String>{
-          ...?ScraperApiService.inferVideoHeaders(
-            currentStreamUrl,
-            matched.headers,
-          ),
-        };
-        return currentStreamUrl.isNotEmpty;
+        if (selection != null && selection.result.hasPlayableStreams) {
+          final links = selection.result.videoLinks!;
+          final first = links.first;
+          final fallbackUrl = first.url ?? '';
+          if (fallbackUrl.isNotEmpty) {
+            currentStreamUrl = fallbackUrl;
+            currentMasterUrl = fallbackUrl;
+            effectiveHeaders = <String, String>{
+              ...?ScraperApiService.inferVideoHeaders(
+                fallbackUrl,
+                first.headers,
+              ),
+            };
+            debugPrint(
+              '[VideoDownloadService] Switched download to fallback provider: ${selection.provider.displayName}',
+            );
+            return true;
+          }
+        }
+        return false;
       } catch (e) {
         debugPrint('[VideoDownloadService] refreshExpiredSource error: $e');
         return false;
@@ -1711,60 +2169,81 @@ class VideoDownloadService {
     }
 
     // 2. Fetch and inspect initial playlist (or detect binary direct MP4 without .mp4 extension)
-    final masterUrlToInspect =
-        currentMasterUrl.isNotEmpty ? currentMasterUrl : currentStreamUrl;
+    //    and 3. Resolve Video & Audio Media Playlists, with automatic refresh + provider fallback
+    //    if an upstream token expired (403) or a rendition playlist is unreachable.
+    ({
+      _ParsedMediaPlaylist video,
+      _ParsedMediaPlaylist? audio,
+    })? resolvedPlaylists;
+    Object? lastResolveError;
 
-    ({String text, String finalUrl, bool isDirectBinary})? initialFetch =
-        await _fetchPlaylistOrDetectBinary(
-          masterUrlToInspect,
-          effectiveHeaders,
-          cancelToken,
-        );
+    for (int sourceAttempt = 0; sourceAttempt < 3; sourceAttempt++) {
+      if (sourceAttempt == 1) {
+        if (tmdbId == null || tmdbId <= 0) break;
+        if (!await refreshExpiredSource(skipPrimaryVixSrc: false)) continue;
+      } else if (sourceAttempt == 2) {
+        if (tmdbId == null || tmdbId <= 0) break;
+        if (!await refreshExpiredSource(skipPrimaryVixSrc: true)) break;
+      }
 
-    if (initialFetch == null && tmdbId != null && tmdbId > 0) {
-      if (await refreshExpiredSource()) {
-        final refreshedUrl =
-            currentMasterUrl.isNotEmpty ? currentMasterUrl : currentStreamUrl;
-        initialFetch = await _fetchPlaylistOrDetectBinary(
-          refreshedUrl,
-          effectiveHeaders,
-          cancelToken,
+      final masterUrlToInspect =
+          currentMasterUrl.isNotEmpty ? currentMasterUrl : currentStreamUrl;
+      final initialFetch = await _fetchPlaylistOrDetectBinary(
+        masterUrlToInspect,
+        effectiveHeaders,
+        cancelToken,
+      );
+      if (initialFetch == null) {
+        lastResolveError = Exception(
+          'Gagal mengambil manifest stream untuk diunduh.',
         );
+        continue;
+      }
+
+      if (initialFetch.isDirectBinary) {
+        await _downloadDirectMp4File(
+          url: currentStreamUrl,
+          targetDir: targetDir,
+          headers: effectiveHeaders,
+          estimatedSizeBytes: estimatedSizeBytes,
+          cancelToken: cancelToken,
+          onProgress: onProgress,
+        );
+        return;
+      }
+
+      try {
+        final candidate = await _resolveVideoAndAudioPlaylists(
+          initialText: initialFetch.text,
+          initialFinalUrl: initialFetch.finalUrl,
+          requestedStreamUrl: currentStreamUrl,
+          preferredQuality: preferredQuality,
+          headers: effectiveHeaders,
+          cancelToken: cancelToken,
+        );
+        if (candidate.video.tasks.isNotEmpty) {
+          resolvedPlaylists = candidate;
+          break;
+        }
+        lastResolveError = Exception(
+          'Tidak ada segmen video yang ditemukan dalam stream.',
+        );
+      } catch (e) {
+        if (cancelToken?.isCancelled ?? false) rethrow;
+        debugPrint(
+          '[VideoDownloadService] Playlist resolve attempt ${sourceAttempt + 1} failed: $e',
+        );
+        lastResolveError = e;
       }
     }
 
-    if (initialFetch == null) {
-      throw Exception('Gagal mengambil manifest stream untuk diunduh.');
+    if (resolvedPlaylists == null || resolvedPlaylists.video.tasks.isEmpty) {
+      throw lastResolveError ??
+          Exception('Gagal mengambil manifest stream untuk diunduh.');
     }
-
-    if (initialFetch.isDirectBinary) {
-      await _downloadDirectMp4File(
-        url: currentStreamUrl,
-        targetDir: targetDir,
-        headers: effectiveHeaders,
-        estimatedSizeBytes: estimatedSizeBytes,
-        cancelToken: cancelToken,
-        onProgress: onProgress,
-      );
-      return;
-    }
-
-    // 3. Resolve Video & Audio Media Playlists from Master or Media Playlist
-    var resolvedPlaylists = await _resolveVideoAndAudioPlaylists(
-      initialText: initialFetch.text,
-      initialFinalUrl: initialFetch.finalUrl,
-      requestedStreamUrl: currentStreamUrl,
-      preferredQuality: preferredQuality,
-      headers: effectiveHeaders,
-      cancelToken: cancelToken,
-    );
 
     final videoMedia = resolvedPlaylists.video;
     final audioMedia = resolvedPlaylists.audio;
-
-    if (videoMedia.tasks.isEmpty) {
-      throw Exception('Tidak ada segmen video yang ditemukan dalam stream.');
-    }
 
     // Guard against stale/foreign files from an earlier (possibly broken) attempt:
     // re-using them used to make a "download" finish instantly with garbage and
@@ -1863,22 +2342,40 @@ class VideoDownloadService {
         continue;
       }
 
-      final res = await _dio.get<List<int>>(
-        initInfo.url,
-        options: Options(
-          responseType: ResponseType.bytes,
-          headers: {
-            ...effectiveHeaders,
-            'Accept-Encoding': 'identity',
-            if (initInfo.byteRangeHeader != null)
-              'Range': initInfo.byteRangeHeader!,
-          },
-        ),
-        cancelToken: cancelToken,
-      );
-      var initBytes = res.data ?? const <int>[];
+      List<int> initBytes = const <int>[];
+      Object? lastInitErr;
+      for (int attempt = 0; attempt < 3; attempt++) {
+        try {
+          final res = await _dio.get<List<int>>(
+            initInfo.url,
+            options: Options(
+              responseType: ResponseType.bytes,
+              headers: {
+                ...effectiveHeaders,
+                'Accept-Encoding': 'identity',
+                if (initInfo.byteRangeHeader != null)
+                  'Range': initInfo.byteRangeHeader!,
+              },
+            ),
+            cancelToken: cancelToken,
+          );
+          final data = res.data ?? const <int>[];
+          if (data.isNotEmpty) {
+            initBytes = data;
+            break;
+          }
+          lastInitErr = Exception('Segmen inisialisasi fMP4 kosong.');
+        } catch (e) {
+          if (cancelToken?.isCancelled ?? false) rethrow;
+          lastInitErr = e;
+          if (attempt < 2) {
+            await Future.delayed(Duration(milliseconds: 350 * (attempt + 1)));
+          }
+        }
+      }
       if (initBytes.isEmpty) {
-        throw Exception('Gagal mengunduh segmen inisialisasi fMP4.');
+        throw lastInitErr ??
+            Exception('Gagal mengunduh segmen inisialisasi fMP4.');
       }
       if (initInfo.keyUrl != null && initInfo.keyUrl!.isNotEmpty) {
         if (!TsSegmentUtils.isFmp4Segment(initBytes)) {
@@ -1926,13 +2423,17 @@ class VideoDownloadService {
     int lastEmitMs = 0;
     String currentSpeed = '0 KB/s (0.0 Mbps)';
 
-    const int concurrency = 16; // High-speed 16 parallel pipelined connection workers in background isolate
+    // Adaptive concurrency: large fMP4 segments (2–8 MB each from Cinejoy/Movy)
+    // run cleanly at 6 parallel workers without triggering 429/timeout starvation;
+    // MPEG-TS segments run at 8 parallel workers for fast, Cloudflare-friendly throughput.
+    final int concurrency = videoMedia.initMap != null ? 6 : 8;
     int nextClaimIndex = 0;
     int completedSegments = 0;
     bool hasError = false;
     Object? errorObj;
     Completer<bool>? refreshCompleter;
-    bool hasAttemptedRefresh = false;
+    int refreshAttempts = 0;
+    DateTime? lastRefreshAt;
 
     final isSingleTrackFmp4 = videoMedia.initMap != null && !hasAudioTrack;
     final videoAssembler = _ProgressiveTrackAssembler(
@@ -1971,15 +2472,21 @@ class VideoDownloadService {
       if (refreshCompleter != null) {
         return refreshCompleter!.future;
       }
-      if (hasAttemptedRefresh || tmdbId == null || tmdbId <= 0) {
+      if (refreshAttempts >= 2 || tmdbId == null || tmdbId <= 0) {
         return false;
       }
-      hasAttemptedRefresh = true;
-      refreshCompleter = Completer<bool>();
+      if (lastRefreshAt != null &&
+          DateTime.now().difference(lastRefreshAt!) < const Duration(seconds: 25)) {
+        return false;
+      }
+      refreshAttempts++;
+      lastRefreshAt = DateTime.now();
+      final currentCompleter = Completer<bool>();
+      refreshCompleter = currentCompleter;
       try {
         final ok = await refreshExpiredSource();
         if (!ok) {
-          refreshCompleter!.complete(false);
+          currentCompleter.complete(false);
           return false;
         }
         final refreshedUrl =
@@ -1990,7 +2497,7 @@ class VideoDownloadService {
           cancelToken,
         );
         if (fetched == null || fetched.isDirectBinary) {
-          refreshCompleter!.complete(false);
+          currentCompleter.complete(false);
           return false;
         }
         final refreshedPlaylists = await _resolveVideoAndAudioPlaylists(
@@ -2001,6 +2508,7 @@ class VideoDownloadService {
           headers: effectiveHeaders,
           cancelToken: cancelToken,
         );
+        keyCache.clear();
         if (refreshedPlaylists.video.tasks.length == videoTasks.length) {
           for (int i = 0; i < videoTasks.length; i++) {
             videoTasks[i].url = refreshedPlaylists.video.tasks[i].url;
@@ -2016,11 +2524,15 @@ class VideoDownloadService {
             audioTasks[i].ivHex = refreshedPlaylists.audio!.tasks[i].ivHex;
           }
         }
-        refreshCompleter!.complete(true);
+        currentCompleter.complete(true);
         return true;
       } catch (_) {
-        refreshCompleter!.complete(false);
+        currentCompleter.complete(false);
         return false;
+      } finally {
+        if (identical(refreshCompleter, currentCompleter)) {
+          refreshCompleter = null;
+        }
       }
     }
 
@@ -2153,7 +2665,7 @@ class VideoDownloadService {
         List<int>? outputBytes;
         int retries = 0;
 
-        while (retries < 5 && outputBytes == null) {
+        while (retries < 6 && outputBytes == null) {
           if (cancelToken?.isCancelled ?? false) break;
           try {
             final segHeaders = <String, String>{
@@ -2191,27 +2703,36 @@ class VideoDownloadService {
 
             outputBytes = await processSegmentBytes(task, data);
           } catch (e) {
+            int? status;
             if (e is DioException) {
-              final status = e.response?.statusCode;
+              status = e.response?.statusCode;
               if (status == 401 || status == 403 || status == 410) {
                 await triggerMidDownloadUrlRefresh();
               }
             }
             retries++;
-            if (retries >= 5) {
+            if (retries >= 6) {
               if (!hasError) {
                 hasError = true;
                 errorObj = e;
               }
               return;
             }
-            await Future.delayed(Duration(milliseconds: 250 * (1 << retries)));
+            final baseDelayMs =
+                (status == 429 || status == 503) ? 600 : 250;
+            final delayMs = (baseDelayMs * (1 << (retries - 1))).clamp(250, 5000);
+            await Future.delayed(Duration(milliseconds: delayMs));
           }
         }
 
         if (outputBytes != null && outputBytes.isNotEmpty) {
-          // Immediately pass in-memory bytes to the progressive track assembler
-          // so it writes directly from RAM without re-reading the segment from disk.
+          // Write checkpoint segment file atomically FIRST so that if the
+          // progressive assembler falls back to reading from disk outside its
+          // 32-segment in-memory window, the file is guaranteed to exist.
+          final tmp = File('${chunkFile.path}.part');
+          await tmp.writeAsBytes(outputBytes);
+          await tmp.rename(chunkFile.path);
+
           downloadedBytes += outputBytes.length;
           if (task.isAudio) {
             downloadedAudioBytes += outputBytes.length;
@@ -2222,11 +2743,6 @@ class VideoDownloadService {
           }
           completedSegments++;
           notifySegmentReady(task, bytes: outputBytes);
-
-          // Write checkpoint segment file atomically for pause/resume resilience.
-          final tmp = File('${chunkFile.path}.part');
-          await tmp.writeAsBytes(outputBytes);
-          await tmp.rename(chunkFile.path);
         }
 
         emitProgress();
@@ -2277,63 +2793,84 @@ class VideoDownloadService {
         return maxDur.ceil().clamp(1, 3600);
       }
 
-      // 1. Write video.m3u8 (and video.cineva alias)
-      final videoM3u8 = StringBuffer()
-        ..writeln('#EXTM3U')
-        ..writeln('#EXT-X-VERSION:${videoMedia.initMap != null ? 6 : 3}')
-        ..writeln('#EXT-X-TARGETDURATION:${targetDurationOf(videoTasks)}')
-        ..writeln('#EXT-X-MEDIA-SEQUENCE:0')
-        ..writeln('#EXT-X-PLAYLIST-TYPE:VOD');
-      if (videoMedia.initMap != null) {
-        videoM3u8.writeln('#EXT-X-MAP:URI="${videoMedia.initMap!.fileName}"');
+      // 1. Write video.m3u8 (and video.cineva alias):
+      //    When progressive assembly produced unified `video.ts` with exact per-segment
+      //    byte offsets, write an RFC 8216 `#EXT-X-BYTERANGE` VOD playlist preserving
+      //    every `#EXT-X-DISCONTINUITY` so libmpv gets instant O(1) seeking & zero PTS resets!
+      final bool useVideoByteRange =
+          !isSingleTrackFmp4 && videoAssembler.isComplete;
+      final String videoContent;
+      if (useVideoByteRange) {
+        videoContent = OfflineMp4Builder.buildByteRangeMediaPlaylist(
+          mediaFileName: OfflineMp4Builder.videoTsName,
+          segments: videoAssembler.assembledRanges,
+          initMapByteLength:
+              videoMedia.initMap != null ? videoAssembler.initByteLength : 0,
+        );
+      } else {
+        final videoM3u8 = StringBuffer()
+          ..writeln('#EXTM3U')
+          ..writeln('#EXT-X-VERSION:${videoMedia.initMap != null ? 6 : 3}')
+          ..writeln('#EXT-X-TARGETDURATION:${targetDurationOf(videoTasks)}')
+          ..writeln('#EXT-X-MEDIA-SEQUENCE:0')
+          ..writeln('#EXT-X-PLAYLIST-TYPE:VOD');
+        if (videoMedia.initMap != null) {
+          videoM3u8.writeln('#EXT-X-MAP:URI="${videoMedia.initMap!.fileName}"');
+        }
+        for (final t in videoTasks) {
+          if (t.hasDiscontinuity) {
+            videoM3u8.writeln('#EXT-X-DISCONTINUITY');
+          }
+          videoM3u8.writeln('#EXTINF:${t.duration.toStringAsFixed(3)},');
+          videoM3u8.writeln(t.fileName);
+        }
+        videoM3u8.writeln('#EXT-X-ENDLIST');
+        videoContent = videoM3u8.toString();
       }
-      for (final t in videoTasks) {
-        videoM3u8.writeln('#EXTINF:${t.duration.toStringAsFixed(3)},');
-        videoM3u8.writeln(t.fileName);
-      }
-      videoM3u8.writeln('#EXT-X-ENDLIST');
-      final videoContent = videoM3u8.toString();
       await File('${targetDir.path}/video.m3u8').writeAsString(videoContent);
       await File('${targetDir.path}/video.cineva').writeAsString(videoContent);
 
       // 2. Write audio.m3u8 (and audio.cineva alias) if separate audio stream exists
       if (hasAudioTrack) {
-        final audioM3u8 = StringBuffer()
-          ..writeln('#EXTM3U')
-          ..writeln('#EXT-X-VERSION:${audioMedia?.initMap != null ? 6 : 3}')
-          ..writeln('#EXT-X-TARGETDURATION:${targetDurationOf(audioTasks)}')
-          ..writeln('#EXT-X-MEDIA-SEQUENCE:0')
-          ..writeln('#EXT-X-PLAYLIST-TYPE:VOD');
-        if (audioMedia?.initMap != null) {
-          audioM3u8.writeln('#EXT-X-MAP:URI="${audioMedia!.initMap!.fileName}"');
+        final bool useAudioByteRange =
+            audioAssembler != null && audioAssembler.isComplete;
+        final String audioContent;
+        if (useAudioByteRange) {
+          audioContent = OfflineMp4Builder.buildByteRangeMediaPlaylist(
+            mediaFileName: OfflineMp4Builder.audioTsName,
+            segments: audioAssembler.assembledRanges,
+            initMapByteLength:
+                audioMedia?.initMap != null ? audioAssembler.initByteLength : 0,
+          );
+        } else {
+          final audioM3u8 = StringBuffer()
+            ..writeln('#EXTM3U')
+            ..writeln('#EXT-X-VERSION:${audioMedia?.initMap != null ? 6 : 3}')
+            ..writeln('#EXT-X-TARGETDURATION:${targetDurationOf(audioTasks)}')
+            ..writeln('#EXT-X-MEDIA-SEQUENCE:0')
+            ..writeln('#EXT-X-PLAYLIST-TYPE:VOD');
+          if (audioMedia?.initMap != null) {
+            audioM3u8.writeln('#EXT-X-MAP:URI="${audioMedia!.initMap!.fileName}"');
+          }
+          for (final t in audioTasks) {
+            if (t.hasDiscontinuity) {
+              audioM3u8.writeln('#EXT-X-DISCONTINUITY');
+            }
+            audioM3u8.writeln('#EXTINF:${t.duration.toStringAsFixed(3)},');
+            audioM3u8.writeln(t.fileName);
+          }
+          audioM3u8.writeln('#EXT-X-ENDLIST');
+          audioContent = audioM3u8.toString();
         }
-        for (final t in audioTasks) {
-          audioM3u8.writeln('#EXTINF:${t.duration.toStringAsFixed(3)},');
-          audioM3u8.writeln(t.fileName);
-        }
-        audioM3u8.writeln('#EXT-X-ENDLIST');
-        final audioContent = audioM3u8.toString();
         await File('${targetDir.path}/audio.m3u8').writeAsString(audioContent);
         await File('${targetDir.path}/audio.cineva').writeAsString(audioContent);
       }
 
       // 3. Write master.m3u8 (standard offline HLS playlist)
-      final masterM3u8 = StringBuffer()
-        ..writeln('#EXTM3U')
-        ..writeln('#EXT-X-VERSION:3')
-        ..writeln('#EXT-X-INDEPENDENT-SEGMENTS');
-      if (hasAudioTrack) {
-        masterM3u8.writeln(
-          '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"',
-        );
-        masterM3u8.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000,AUDIO="audio"');
-      } else {
-        masterM3u8.writeln('#EXT-X-STREAM-INF:BANDWIDTH=3000000');
-      }
-      masterM3u8.writeln('video.m3u8');
-      final masterContent = masterM3u8.toString();
-      await File('${targetDir.path}/master.m3u8').writeAsString(masterContent);
-      await File('${targetDir.path}/master.cineva').writeAsString(masterContent);
+      await OfflineMp4Builder.writeByteRangeMasterManifest(
+        dir: targetDir,
+        hasAudio: hasAudioTrack,
+      );
 
       // 4. Write proprietary Cineva package metadata
       try {
@@ -2608,6 +3145,7 @@ class VideoDownloadService {
     String? activeKeyUrl;
     String? activeIvHex;
     String? pendingByteRange;
+    bool pendingDiscontinuity = false;
     int byteRangeAutoOffset = 0;
     _HlsInitMapInfo? initMap;
     final tasks = <_HlsSegmentTask>[];
@@ -2619,7 +3157,9 @@ class VideoDownloadService {
       final line = lines[i].trim();
       if (line.isEmpty) continue;
 
-      if (line.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
+      if (line == '#EXT-X-DISCONTINUITY') {
+        pendingDiscontinuity = true;
+      } else if (line.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
         final seqStr = line.substring('#EXT-X-MEDIA-SEQUENCE:'.length).trim();
         mediaSequence = int.tryParse(seqStr) ?? 0;
       } else if (line.startsWith('#EXT-X-KEY:')) {
@@ -2719,9 +3259,11 @@ class VideoDownloadService {
               keyUrl: activeKeyUrl,
               ivHex: activeIvHex,
               byteRangeHeader: pendingByteRange,
+              hasDiscontinuity: pendingDiscontinuity,
             ),
           );
           pendingByteRange = null;
+          pendingDiscontinuity = false;
         }
       }
     }
