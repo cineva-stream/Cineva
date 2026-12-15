@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
@@ -24,6 +25,33 @@ class RatingPromptService {
 
   static const String keyDonePromptIds = 'rating_prompt_done_ids';
   static const String keySnoozeMap = 'rating_prompt_snooze_map';
+
+  /// Reference count of currently mounted full-screen player screens so the global
+  /// bottom sheet listener NEVER opens on top of an active video player.
+  static int _activePlayerScreensCount = 0;
+  static bool get isPlayerScreenActive => _activePlayerScreensCount > 0;
+
+  /// Tracks prompt IDs already shown during the current app session (whether via
+  /// bottom sheet or PlayerScreen side panel) so the user is never double-prompted.
+  static final Set<String> _sessionShownPromptIds = <String>{};
+
+  static bool wasPromptShownInSession(String promptId) =>
+      _sessionShownPromptIds.contains(promptId.trim());
+
+  static void markPromptShownInSession(String promptId) {
+    final clean = promptId.trim();
+    if (clean.isNotEmpty) _sessionShownPromptIds.add(clean);
+  }
+
+  static void registerPlayerScreenActive() {
+    _activePlayerScreensCount++;
+  }
+
+  static void unregisterPlayerScreenActive() {
+    if (_activePlayerScreensCount > 0) {
+      _activePlayerScreensCount--;
+    }
+  }
 
   static Box? _tryOpenBox() {
     try {
@@ -105,6 +133,51 @@ class RatingPromptService {
       return false;
     }
     return true;
+  }
+
+  /// Streams live `app_config/rating_prompt` changes in real time so pressing
+  /// "Simpan perubahan" in `cineva-admin` opens the Rating modal within 1–2s
+  /// without requiring an app restart.
+  static Stream<RatingPromptConfig?> watchActivePrompt() {
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      return FirebaseDatabase.instance
+          .ref(rtdbConfigPath)
+          .onValue
+          .map((event) {
+            final val = event.snapshot.value;
+            final map = val is Map ? val : null;
+            final cfg = RatingPromptConfig.fromRemoteJson(map);
+            if (cfg == null) return null;
+            final done = getCompletedPromptIds();
+            final snoozed = getSnoozedUntil(cfg.promptId);
+            return shouldShowPrompt(
+              config: cfg,
+              completedIds: done,
+              snoozedUntil: snoozed,
+            )
+                ? cfg
+                : null;
+          })
+          .handleError((_) {});
+    }
+
+    // Windows / Desktop fallback: initial check + gentle 15s REST poll
+    final controller = StreamController<RatingPromptConfig?>();
+    Timer? timer;
+
+    Future<void> poll() async {
+      if (controller.isClosed) return;
+      final cfg = await resolveActivePrompt();
+      if (!controller.isClosed) controller.add(cfg);
+    }
+
+    poll();
+    timer = Timer.periodic(const Duration(seconds: 15), (_) => poll());
+    controller.onCancel = () {
+      timer?.cancel();
+      controller.close();
+    };
+    return controller.stream;
   }
 
   /// Resolves the live Rating prompt from Firebase RTDB and evaluates local eligibility.

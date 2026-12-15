@@ -30,6 +30,9 @@ import '../../data/services/player_av_sync_config.dart';
 import '../../data/services/provider_loader_service.dart';
 import '../../data/models/audio_dubbing_models.dart';
 import '../../data/models/provider_stream_models.dart';
+import '../../../rating/data/services/rating_prompt_service.dart';
+import '../../../rating/domain/models/rating_prompt_config.dart';
+import '../../../rating/presentation/widgets/app_rating_modal.dart';
 import '../../../settings/data/settings_service.dart';
 import '../../../settings/data/subtitle_languages.dart';
 import '../../../sync/data/services/device_handoff_service.dart';
@@ -90,6 +93,7 @@ enum _SidePanelPage {
   speed,
   info,
   watchParty,
+  ratingPrompt,
 }
 
 /// Full-featured Cinema Player Screen with edge-to-edge notch rendering,
@@ -505,6 +509,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   _SidePanelPage _sidePanelPage = _SidePanelPage.main;
   double _playbackSpeed = 1.0;
 
+  // ── Realtime Rating Prompt Side Panel Subscription ──
+  StreamSubscription<RatingPromptConfig?>? _ratingPromptSub;
+  RatingPromptConfig? _activeRatingPrompt;
+  String? _lastShownRatingPromptId;
+
   // ── Subtitles State ──
   List<SubtitleInfo> _availableSubtitles = [];
   List<SubtitleInfo> _streamSubtitles = [];
@@ -627,6 +636,31 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         }
       });
       _setNativeAutoPip(true);
+    }
+
+    // Register active player screen so global Rating bottom sheet yields to this side panel
+    RatingPromptService.registerPlayerScreenActive();
+
+    // Listen for live realtime "Rating App & Suggestion" prompt while watching
+    // Opens smoothly in the right collapsible side panel (shrinking video gracefully
+    // just like the Settings panel) so playback is never obstructed.
+    if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) {
+      _ratingPromptSub = RatingPromptService.watchActivePrompt().listen(
+        (prompt) {
+          if (!mounted || prompt == null) return;
+          if (_isInNativePip || _showGestureTutorial) return;
+          if (_lastShownRatingPromptId == prompt.promptId ||
+              RatingPromptService.wasPromptShownInSession(prompt.promptId)) {
+            return;
+          }
+
+          _lastShownRatingPromptId = prompt.promptId;
+          RatingPromptService.markPromptShownInSession(prompt.promptId);
+          _activeRatingPrompt = prompt;
+          _openSidePanel(_SidePanelPage.ratingPrompt);
+        },
+        onError: (_) {},
+      );
     }
 
     // Check if we are expanding or resuming an active In-App Mini-Player session
@@ -1410,6 +1444,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   @override
   void dispose() {
+    _ratingPromptSub?.cancel();
+    RatingPromptService.unregisterPlayerScreenActive();
     unawaited(
       ScreenWakeLockService.release(ScreenWakeLockService.holderPlayer),
     );
@@ -6728,11 +6764,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         title = s.watchPartyTitle;
         icon = Iconsax.people;
         break;
+      case _SidePanelPage.ratingPrompt:
+        title = s.tr('Rating & Saran', 'Rating & Feedback', 'रेटिंग और सुझाव');
+        icon = Icons.star_rounded;
+        break;
     }
 
     final isSubPage = _sidePanelPage != _SidePanelPage.main &&
         _sidePanelPage != _SidePanelPage.info &&
-        _sidePanelPage != _SidePanelPage.watchParty;
+        _sidePanelPage != _SidePanelPage.watchParty &&
+        _sidePanelPage != _SidePanelPage.ratingPrompt;
 
     return Container(
       width: drawerWidth,
@@ -6882,6 +6923,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         return _buildSidePanelWatchParty(
           s,
           key: const ValueKey('panel_watch_party'),
+        );
+      case _SidePanelPage.ratingPrompt:
+        final prompt = _activeRatingPrompt;
+        if (prompt == null) {
+          return const SizedBox.shrink(key: ValueKey('panel_rating_empty'));
+        }
+        return AppRatingModal(
+          key: ValueKey('panel_rating_${prompt.promptId}'),
+          config: prompt,
+          isSidePanel: true,
+          onClose: _closeSidePanel,
         );
     }
   }

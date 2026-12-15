@@ -212,5 +212,57 @@ void main() {
       await tester.pumpAndSettle();
       expect(dismissedId, 'rating_2026_12');
     });
+
+    testWidgets('Renders compactly in PlayerScreen side panel mode (320px wide) and invokes onClose', (
+      tester,
+    ) async {
+      bool closed = false;
+      double? submittedRating;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appLanguageProvider.overrideWith(
+              (ref) => AppLanguageNotifier(AppLanguage.id),
+            ),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 320,
+                height: 480,
+                child: AppRatingModal(
+                  config: sampleConfig,
+                  isSidePanel: true,
+                  onClose: () => closed = true,
+                  onSubmitOverride: ({
+                    required promptId,
+                    required rating,
+                    required suggestion,
+                  }) async {
+                    submittedRating = rating;
+                    return true;
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final starBar = find.byType(HalfStarRatingBar);
+      final rect = tester.getRect(starBar);
+      await tester.tapAt(Offset(rect.left + rect.width * 0.95, rect.center.dy));
+      await tester.pump();
+
+      expect(find.text('5.0 / 5.0'), findsOneWidget);
+
+      await tester.tap(find.text('Kirim Penilaian'));
+      await tester.pumpAndSettle();
+
+      expect(submittedRating, 5.0);
+      expect(closed, isTrue);
+    });
   });
 }

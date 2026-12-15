@@ -98,6 +98,13 @@ class HalfStarRatingBar extends StatelessWidget {
 class AppRatingModal extends ConsumerStatefulWidget {
   final RatingPromptConfig config;
 
+  /// When true, renders compactly inside [PlayerScreen]'s collapsible right
+  /// side panel so the video smoothly shrinks instead of being obscured.
+  final bool isSidePanel;
+
+  /// Optional close callback (used by side panel mode to slide panel closed).
+  final VoidCallback? onClose;
+
   /// Optional test hook overriding submission.
   final Future<bool> Function({
     required String promptId,
@@ -114,6 +121,8 @@ class AppRatingModal extends ConsumerStatefulWidget {
   const AppRatingModal({
     super.key,
     required this.config,
+    this.isSidePanel = false,
+    this.onClose,
     this.onSubmitOverride,
     this.onSnoozeOverride,
     this.onDismissForeverOverride,
@@ -182,11 +191,17 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
 
     if (!mounted) return;
     if (ok) {
-      final popped = await Navigator.of(context).maybePop();
-      if (!mounted) return;
-      if (!popped) {
+      if (widget.onClose != null) {
         setState(() => _isSubmitting = false);
+        widget.onClose!();
+      } else {
+        final popped = await Navigator.of(context).maybePop();
+        if (!mounted) return;
+        if (!popped) {
+          setState(() => _isSubmitting = false);
+        }
       }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.surfaceElevated,
@@ -215,7 +230,12 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
     } else {
       await RatingPromptService.snoozePrompt(widget.config.promptId);
     }
-    if (mounted) await Navigator.of(context).maybePop();
+    if (!mounted) return;
+    if (widget.onClose != null) {
+      widget.onClose!();
+    } else {
+      await Navigator.of(context).maybePop();
+    }
   }
 
   Future<void> _handleDismissForever() async {
@@ -224,7 +244,12 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
     } else {
       await RatingPromptService.markPromptDone(widget.config.promptId);
     }
-    if (mounted) await Navigator.of(context).maybePop();
+    if (!mounted) return;
+    if (widget.onClose != null) {
+      widget.onClose!();
+    } else {
+      await Navigator.of(context).maybePop();
+    }
   }
 
   @override
@@ -232,51 +257,65 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
     final s = ref.watch(appStringsProvider);
     final lang = ref.watch(appLanguageProvider);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final compact = widget.isSidePanel;
 
     return SafeArea(
+      top: !compact,
+      left: !compact,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(24, 14, 24, 20 + bottomInset),
+        padding: EdgeInsets.fromLTRB(
+          compact ? 16 : 24,
+          compact ? 8 : 14,
+          compact ? 16 : 24,
+          (compact ? 16 : 20) + bottomInset,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(10),
+              if (!compact) ...[
+                Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
+              ],
               Text(
                 widget.config.localizedTitle(lang),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   color: Colors.white,
-                  fontSize: 20,
+                  fontSize: compact ? 16.5 : 20,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 widget.config.localizedDescription(lang),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   color: AppColors.textSecondary,
-                  fontSize: 13.5,
+                  fontSize: compact ? 12.5 : 13.5,
                   height: 1.45,
                 ),
               ),
-              const SizedBox(height: 22),
+              SizedBox(height: compact ? 16 : 22),
 
               // Interactive 0.5-increment star picker
-              HalfStarRatingBar(
-                rating: _selectedRating,
-                onChanged: (val) => setState(() => _selectedRating = val),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: HalfStarRatingBar(
+                  rating: _selectedRating,
+                  starSize: compact ? 34 : 42,
+                  onChanged: (val) => setState(() => _selectedRating = val),
+                ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 _selectedRating >= 0.5
                     ? '${_selectedRating.toStringAsFixed(1)} / 5.0'
@@ -285,36 +324,38 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                   color: _selectedRating >= 0.5
                       ? AppColors.primary
                       : AppColors.textMuted,
-                  fontSize: _selectedRating >= 0.5 ? 16 : 12,
+                  fontSize: _selectedRating >= 0.5
+                      ? (compact ? 14 : 16)
+                      : (compact ? 11 : 12),
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: compact ? 14 : 20),
 
               // Optional suggestion field
               TextField(
                 controller: _suggestionController,
-                maxLines: 3,
+                maxLines: compact ? 2 : 3,
                 maxLength: 600,
                 style: GoogleFonts.plusJakartaSans(
                   color: Colors.white,
-                  fontSize: 13.5,
+                  fontSize: compact ? 12.5 : 13.5,
                 ),
                 decoration: InputDecoration(
                   hintText: s.ratingSuggestionHint,
                   hintStyle: GoogleFonts.plusJakartaSans(
                     color: AppColors.textMuted,
-                    fontSize: 13,
+                    fontSize: compact ? 12 : 13,
                   ),
                   counterStyle: GoogleFonts.jetBrainsMono(
                     color: AppColors.textMuted,
-                    fontSize: 10.5,
+                    fontSize: 10,
                   ),
                   filled: true,
                   fillColor: AppColors.surface,
-                  contentPadding: const EdgeInsets.all(14),
+                  contentPadding: EdgeInsets.all(compact ? 12 : 14),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -330,7 +371,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                   ),
                 ),
               ],
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 10 : 14),
 
               // Submit CTA
               SizedBox(
@@ -345,9 +386,9 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                     foregroundColor: Colors.white,
                     disabledForegroundColor: Colors.white38,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: EdgeInsets.symmetric(vertical: compact ? 12 : 14),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: _isSubmitting
@@ -363,16 +404,18 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                           s.ratingSubmitButton,
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: compact ? 13 : 14,
                           ),
                         ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
 
               // Secondary actions: Remind Later (24h) & Don't Show Again
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
                 children: [
                   TextButton(
                     onPressed: _isSubmitting ? null : _handleSnooze,
@@ -380,24 +423,22 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                       s.ratingLaterButton,
                       style: GoogleFonts.plusJakartaSans(
                         color: AppColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: compact ? 12 : 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Text(
                     '•',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
                   ),
-                  const SizedBox(width: 8),
                   TextButton(
                     onPressed: _isSubmitting ? null : _handleDismissForever,
                     child: Text(
                       s.ratingNeverButton,
                       style: GoogleFonts.plusJakartaSans(
                         color: AppColors.textMuted,
-                        fontSize: 12.5,
+                        fontSize: compact ? 11.5 : 12.5,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

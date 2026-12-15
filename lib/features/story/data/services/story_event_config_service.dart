@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -194,11 +195,35 @@ class StoryEventConfigService {
   }
 }
 
-/// Manages active Home banner event state with instant dismissal support.
+/// Manages active Home banner event state with live Firebase RTDB listening
+/// and instant dismissal support.
 class StoryEventBannerNotifier
     extends StateNotifier<AsyncValue<StoryEventConfig?>> {
+  StreamSubscription<DatabaseEvent>? _rtdbSub;
+
   StoryEventBannerNotifier() : super(const AsyncValue.loading()) {
     refresh();
+    _attachLiveListener();
+  }
+
+  void _attachLiveListener() {
+    if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return;
+    if (!(Platform.isAndroid || Platform.isIOS)) return;
+    try {
+      _rtdbSub = FirebaseDatabase.instance
+          .ref(StoryEventConfigService.rtdbPath)
+          .onValue
+          .listen((event) async {
+            final raw = event.snapshot.value;
+            final remoteMap = raw is Map ? raw : null;
+            final resolved = await StoryEventConfigService.resolveActiveEvent(
+              remoteFetcher: () async => remoteMap,
+            );
+            if (mounted) {
+              state = AsyncValue.data(resolved);
+            }
+          }, onError: (_) {});
+    } catch (_) {}
   }
 
   Future<void> refresh() async {
@@ -222,6 +247,12 @@ class StoryEventBannerNotifier
     if (mounted) {
       state = const AsyncValue.data(null);
     }
+  }
+
+  @override
+  void dispose() {
+    _rtdbSub?.cancel();
+    super.dispose();
   }
 }
 
