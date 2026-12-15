@@ -7,6 +7,8 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/constants/app_constants.dart';
+import '../../../core/platform/device_form_factor.dart';
 import '../../profile/presentation/providers/profile_provider.dart';
 import '../../settings/data/settings_service.dart';
 import '../domain/models/cineva_backup_payload.dart';
@@ -345,6 +347,16 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
         }
 
         await SettingsService.setLastCloudSyncedAt(payload.exportedAt);
+        await _upsertUserDirectory(
+          user: user,
+          name: effectiveRef != null
+              ? effectiveRef.read(userProfileProvider).name
+              : payload.profile.name,
+          username: effectiveRef != null
+              ? effectiveRef.read(userProfileProvider).username
+              : payload.profile.username,
+          totalWatchedCount: payload.watchHistory.length,
+        );
         state = state.copyWith(
           isLoading: false,
           lastSyncedAt: payload.exportedAt,
@@ -395,6 +407,12 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
       final payload = await BackupRestoreService.createPayload(effectiveRef);
       final rtdb = FirebaseDatabase.instance.ref('users/${user.uid}/backup');
       await rtdb.set(payload.toJson());
+      await _upsertUserDirectory(
+        user: user,
+        name: payload.profile.name,
+        username: payload.profile.username,
+        totalWatchedCount: payload.watchHistory.length,
+      );
 
       final now = payload.exportedAt;
       await SettingsService.setLastCloudSyncedAt(now);
@@ -414,6 +432,64 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
         );
       }
       return false;
+    }
+  }
+
+  /// Pure helper constructing the lightweight `user_directory/$uid` record (~300 bytes)
+  /// used by `cineva-admin` for fast, low-bandwidth Google user monitoring.
+  static Map<String, dynamic> buildUserDirectoryEntry({
+    required String uid,
+    required String name,
+    required String username,
+    required String email,
+    required String platform,
+    required String appVersion,
+    required int totalWatchedCount,
+    DateTime? now,
+  }) {
+    final ts = (now ?? DateTime.now()).toUtc().toIso8601String();
+    return {
+      'uid': uid,
+      'name': name.trim().isEmpty ? 'Penikmat Film' : name.trim(),
+      'username': username.trim().isEmpty ? 'cineva_fan' : username.trim(),
+      'email': email.trim(),
+      'platform': platform,
+      'appVersion': appVersion,
+      'totalWatchedCount': totalWatchedCount < 0 ? 0 : totalWatchedCount,
+      'lastActiveAt': ts,
+    };
+  }
+
+  Future<void> _upsertUserDirectory({
+    required User user,
+    required String name,
+    required String username,
+    required int totalWatchedCount,
+  }) async {
+    try {
+      final platform = kIsWeb
+          ? 'Web'
+          : (gIsTv
+              ? 'Android TV'
+              : (Platform.isAndroid
+                  ? 'Android'
+                  : (Platform.isWindows
+                      ? 'Windows'
+                      : Platform.operatingSystem)));
+      final entry = buildUserDirectoryEntry(
+        uid: user.uid,
+        name: name,
+        username: username,
+        email: user.email ?? '',
+        platform: platform,
+        appVersion: '${AppConstants.appVersion}+${AppConstants.appBuildNumber}',
+        totalWatchedCount: totalWatchedCount,
+      );
+      await FirebaseDatabase.instance
+          .ref('user_directory/${user.uid}')
+          .set(entry);
+    } catch (e) {
+      debugPrint('[GoogleSyncService] user_directory update skipped: $e');
     }
   }
 
@@ -445,6 +521,16 @@ class GoogleSyncService extends StateNotifier<GoogleSyncState> {
         final payload = CinevaBackupPayload.fromJson(rawMap);
         await BackupRestoreService.applyPayload(effectiveRef, payload);
         await SettingsService.setLastCloudSyncedAt(payload.exportedAt);
+        await _upsertUserDirectory(
+          user: user,
+          name: effectiveRef != null
+              ? effectiveRef.read(userProfileProvider).name
+              : payload.profile.name,
+          username: effectiveRef != null
+              ? effectiveRef.read(userProfileProvider).username
+              : payload.profile.username,
+          totalWatchedCount: payload.watchHistory.length,
+        );
         state = state.copyWith(
           isLoading: false,
           lastSyncedAt: payload.exportedAt,

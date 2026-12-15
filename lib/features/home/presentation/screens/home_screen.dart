@@ -39,7 +39,10 @@ import '../../../download/presentation/widgets/download_feature_announcement_dia
 import '../../../live_tv/data/services/live_football_match_service.dart';
 import '../../../live_tv/presentation/providers/live_tv_providers.dart';
 import '../../../live_tv/presentation/widgets/live_football_match_modal.dart';
+import '../../../rating/data/services/rating_prompt_service.dart';
+import '../../../rating/presentation/widgets/app_rating_modal.dart';
 import '../../../settings/data/settings_service.dart';
+import '../../../story/presentation/widgets/story_home_event_banner.dart';
 import '../../../updater/data/legacy_migration_service.dart';
 
 /// Active category filter on the Home Screen.
@@ -108,6 +111,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (LiveFootballMatchService.hasUnseenLiveMatches(matches)) {
               LiveFootballMatchService.markMatchesAsShown(matches);
               await LiveFootballMatchModal.show(context, matches: matches);
+            }
+          } catch (_) {}
+        });
+
+        // Check for live realtime "Rating App & Suggestion" prompt from Firebase RTDB
+        Future.delayed(const Duration(milliseconds: 2600), () async {
+          if (!mounted) return;
+          final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
+          if (!isCurrentRoute) return;
+          try {
+            final prompt = await RatingPromptService.resolveActivePrompt();
+            if (!mounted || prompt == null) return;
+            if (ModalRoute.of(context)?.isCurrent ?? false) {
+              await AppRatingModal.show(context, config: prompt);
             }
           } catch (_) {}
         });
@@ -781,6 +798,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
             // ── KONDISI 1: TAB "SEMUA" (Layout Dashboard Klasik Lengkap) ──
             if (activeFilter == HomeCategoryFilter.all) ...[
+              // SPECIAL CINEVA STORY EVENT BANNER (local calendar + Firebase RTDB override)
+              if (activeGenre.id == 'all')
+                const SliverToBoxAdapter(child: StoryHomeEventBanner()),
+
               // CONTINUE WATCHING SECTION
               if (activeGenre.id == 'all')
                 const SliverToBoxAdapter(child: ContinueWatchingSection()),

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../history/data/models/watch_history_item.dart';
 import '../../../profile/domain/models/user_profile.dart';
+import '../../../story/domain/models/cineva_story_models.dart';
 import '../../../watchlist/data/watchlist_repository.dart';
 
 /// Portable user dataset payload representing a complete Cineva backup.
@@ -26,6 +27,8 @@ class CinevaBackupPayload {
   final List<WatchHistoryItem> watchHistory;
   final Map<String, dynamic> settings;
   final List<String> searchHistory;
+  final List<StorySearchLogEntry> storySearchLog;
+  final List<StoryWatchSessionEntry> storyWatchSessions;
 
   const CinevaBackupPayload({
     this.version = currentSchemaVersion,
@@ -37,6 +40,8 @@ class CinevaBackupPayload {
     required this.watchHistory,
     required this.settings,
     this.searchHistory = const [],
+    this.storySearchLog = const [],
+    this.storyWatchSessions = const [],
   });
 
   Map<String, dynamic> toJson() {
@@ -57,6 +62,11 @@ class CinevaBackupPayload {
       'watchHistory': watchHistory.map((h) => h.toJson()).toList(),
       'settings': settings,
       'searchHistory': searchHistory,
+      if (storySearchLog.isNotEmpty)
+        'storySearchLog': storySearchLog.map((e) => e.toJson()).toList(),
+      if (storyWatchSessions.isNotEmpty)
+        'storyWatchSessions':
+            storyWatchSessions.map((e) => e.toJson()).toList(),
     };
   }
 
@@ -133,6 +143,33 @@ class CinevaBackupPayload {
       }
     }
 
+    // 6. Optional Cineva Story Activity Logs (backward-compatible with older backups)
+    final storySearchLog = <StorySearchLogEntry>[];
+    final rawStorySearch = json['storySearchLog'];
+    if (rawStorySearch is List) {
+      for (final item in rawStorySearch) {
+        if (item is Map) {
+          try {
+            final parsed = StorySearchLogEntry.fromJson(item);
+            if (parsed.query.isNotEmpty) storySearchLog.add(parsed);
+          } catch (_) {}
+        }
+      }
+    }
+
+    final storyWatchSessions = <StoryWatchSessionEntry>[];
+    final rawStorySessions = json['storyWatchSessions'];
+    if (rawStorySessions is List) {
+      for (final item in rawStorySessions) {
+        if (item is Map) {
+          try {
+            final parsed = StoryWatchSessionEntry.fromJson(item);
+            if (parsed.mediaId > 0) storyWatchSessions.add(parsed);
+          } catch (_) {}
+        }
+      }
+    }
+
     return CinevaBackupPayload(
       version: (json['version'] as num?)?.toInt() ?? currentSchemaVersion,
       appVersion: json['appVersion'] as String? ?? '1.1.9',
@@ -144,6 +181,8 @@ class CinevaBackupPayload {
       watchHistory: watchHistory,
       settings: settings,
       searchHistory: searchHistory,
+      storySearchLog: storySearchLog,
+      storyWatchSessions: storyWatchSessions,
     );
   }
 

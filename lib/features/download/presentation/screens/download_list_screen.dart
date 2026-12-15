@@ -17,7 +17,8 @@ import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/platform/device_form_factor.dart';
 import '../../../../core/platform/screen_wakelock_service.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
-import '../../../detail/presentation/screens/tv_detail_screen.dart';
+import '../widgets/offline_poster_grid_cards.dart';
+import 'offline_series_detail_screen.dart';
 
 /// Screen displaying movies and TV series currently downloading and finished.
 /// Supports YouTube-style in-app offline playback and Season-based TV Series management.
@@ -31,7 +32,6 @@ class DownloadListScreen extends ConsumerStatefulWidget {
 class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
   int _selectedTab = 0; // 0 = Sedang Diunduh, 1 = Selesai
   int _completedFilter = 0; // 0 = Semua, 1 = Film, 2 = Serial TV
-  final Set<String> _expandedSeries = {};
 
   @override
   void dispose() {
@@ -293,104 +293,203 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
           ),
         ),
 
-        // Scrollable List/Grid of Completed Media
+        // Scrollable Modern 2:3 Poster Grid (Offline Home Browsing Experience)
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final gridCols = adaptiveHorizontalCardGridColumns(
-                constraints.maxWidth,
-                isTv: gIsTv,
-              );
-              return ListView(
+              final width = constraints.maxWidth;
+              final posterCols = width >= 1120
+                  ? 6
+                  : width >= 880
+                      ? 5
+                      : width >= 660
+                          ? 4
+                          : width >= 440
+                              ? 3
+                              : 2;
+
+              // Build unified browsing catalog entries based on selected filter
+              final showMovies = _completedFilter == 0 || _completedFilter == 1;
+              final showTv = _completedFilter == 0 || _completedFilter == 2;
+
+              final catalogEntries = <OfflineCatalogEntry>[
+                if (showMovies)
+                  ...movies.map((m) => OfflineCatalogEntry.movie(m)),
+                if (showTv)
+                  ...tvSeriesMap.entries.map(
+                    (e) => OfflineCatalogEntry.series(
+                      seriesKey: e.key,
+                      episodes: e.value,
+                    ),
+                  ),
+              ];
+
+              if (catalogEntries.isEmpty) {
+                return _buildEmptyState(
+                  icon: Iconsax.video_tick,
+                  title: s.tr(
+                    'Tidak Ada Konten di Kategori Ini',
+                    'No Content in This Category',
+                    'à¤‡à¤¸ à¤¶à¥à¤°à¥‡à¤£à¥€ à¤®à¥‡à¤‚ à¤•à¥‹à¤ˆ à¤¸à¤¾à¤®à¤—à¥à¤°à¥€ à¤¨à¤¹à¥€à¤‚',
+                  ),
+                  description: s.tr(
+                    'Coba pilih filter lain untuk melihat unduhan tersimpan.',
+                    'Try switching filters to view other saved downloads.',
+                    'à¤…à¤¨à¥à¤¯ à¤¸à¤¹à¥‡à¤œà¥‡ à¤—à¤ à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤¦à¥‡à¤–à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤«à¤¼à¤¿à¤²à¥à¤Ÿà¤° à¤¬à¤¦à¤²à¥‡à¤‚à¥¤',
+                  ),
+                );
+              }
+
+              return GridView.builder(
                 padding: EdgeInsets.fromLTRB(
-                  gridCols >= 2 ? 20 : 16,
-                  4,
-                  gridCols >= 2 ? 20 : 16,
-                  CinevaEdgeToEdge.scrollBottomPadding(context),
+                  16,
+                  8,
+                  16,
+                  CinevaEdgeToEdge.scrollBottomPadding(context, extra: 20),
                 ),
                 physics: const BouncingScrollPhysics(),
-                children: [
-                  // 1. Movie Section (if filter is 0 or 1)
-                  if ((_completedFilter == 0 || _completedFilter == 1) &&
-                      movies.isNotEmpty) ...[
-                    if (_completedFilter == 0) ...[
-                      _buildSectionHeader(
-                        s.isIndonesian ? 'Film Offline' : 'Offline Movies',
-                        s.isIndonesian
-                            ? '${movies.length} Film'
-                            : '${movies.length} Movies',
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    if (gridCols >= 2)
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: gridCols,
-                          mainAxisExtent: 120,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 12,
-                        ),
-                        itemCount: movies.length,
-                        itemBuilder: (context, idx) =>
-                            _CompletedMovieCard(item: movies[idx]),
-                      )
-                    else
-                      ...movies.map(
-                        (movie) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _CompletedMovieCard(item: movie),
-                        ),
-                      ),
-                    if (_completedFilter == 0 && tvSeriesMap.isNotEmpty)
-                      const SizedBox(height: 16),
-                  ],
-
-                  // 2. TV Series Section (if filter is 0 or 2)
-                  if ((_completedFilter == 0 || _completedFilter == 2) &&
-                      tvSeriesMap.isNotEmpty) ...[
-                    if (_completedFilter == 0) ...[
-                      _buildSectionHeader(
-                        s.isIndonesian
-                            ? 'Serial TV Offline'
-                            : 'Offline TV Series',
-                        s.isIndonesian
-                            ? '${tvSeriesMap.length} Judul'
-                            : '${tvSeriesMap.length} Series',
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    ...tvSeriesMap.entries.map((entry) {
-                      final seriesKey = entry.key;
-                      final episodes = entry.value;
-                      final isExpanded = _expandedSeries.contains(seriesKey);
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _TvSeriesSeasonCard(
-                          seriesKey: seriesKey,
-                          episodes: episodes,
-                          isExpanded: isExpanded,
-                          onToggleExpand: () {
-                            setState(() {
-                              if (isExpanded) {
-                                _expandedSeries.remove(seriesKey);
-                              } else {
-                                _expandedSeries.add(seriesKey);
-                              }
-                            });
-                          },
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: posterCols,
+                  childAspectRatio: 0.56,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: catalogEntries.length,
+                itemBuilder: (context, idx) {
+                  final entry = catalogEntries[idx];
+                  if (entry.movie != null) {
+                    return OfflineMoviePosterCard(
+                      item: entry.movie!,
+                      onPlay: () => _playOfflineMovie(context, entry.movie!),
+                      onShowActions: () =>
+                          _showOfflineMovieActionSheet(context, entry.movie!),
+                    );
+                  }
+                  return OfflineSeriesPosterCard(
+                    seriesKey: entry.seriesKey!,
+                    episodes: entry.episodes!,
+                    formatBytes: _formatBytes,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => OfflineSeriesDetailScreen(
+                            seriesKey: entry.seriesKey!,
+                            seriesTitle: entry.episodes!.first.title,
+                          ),
                         ),
                       );
-                    }),
-                  ],
-                ],
+                    },
+                  );
+                },
               );
             },
           ),
         ),
       ],
+    );
+  }
+
+  void _playOfflineMovie(BuildContext context, DownloadItem item) {
+    context.push(
+      '/player',
+      extra: {
+        'title': item.title,
+        'mediaType': item.mediaType,
+        'tmdbId': item.tmdbId,
+        'posterPath': item.posterPath,
+        'backdropPath': item.backdropPath,
+        'localVideoPath': item.videoPath,
+        'localSubtitlePath': item.subtitlePath,
+        'magnetLink': '',
+      },
+    );
+  }
+
+  void _showOfflineMovieActionSheet(BuildContext context, DownloadItem item) {
+    final s = ref.read(appStringsProvider);
+    final notifier = ref.read(downloadManagerProvider.notifier);
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                item.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${item.resolution} â€¢ ${item.formattedTotalSize}${item.subtitlePath != null ? ' â€¢ SUB ${item.selectedSubtitleLang.toUpperCase()}' : ''}',
+                style: GoogleFonts.jetBrainsMono(
+                  color: AppColors.textSecondary,
+                  fontSize: 11.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.play_arrow_rounded,
+                  color: AppColors.primary,
+                ),
+                title: Text(
+                  s.tr('Putar Offline', 'Play Offline', 'à¤‘à¤«à¤¼à¤²à¤¾à¤‡à¤¨ à¤šà¤²à¤¾à¤à¤‚'),
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _playOfflineMovie(context, item);
+                },
+              ),
+              Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Iconsax.trash, color: Colors.redAccent),
+                title: Text(
+                  s.dialogDelete,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  notifier.deleteDownload(item.id);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -450,30 +549,6 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-            letterSpacing: 0.3,
-          ),
-        ),
-        Text(
-          subtitle,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            color: AppColors.textMuted,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildEmptyState({
     required IconData icon,
     required String title,
@@ -520,9 +595,9 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // TAB BUTTON
-// ─────────────────────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class _TabButton extends StatelessWidget {
   final String label;
@@ -591,9 +666,9 @@ class _TabButton extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // IN PROGRESS CARD
-// ─────────────────────────────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class _InProgressCard extends ConsumerWidget {
   final DownloadItem item;
@@ -604,59 +679,59 @@ class _InProgressCard extends ConsumerWidget {
     if (raw.startsWith('Menyatukan segmen video')) {
       return raw.replaceFirst(
         'Menyatukan segmen video',
-        s.tr('Menyatukan segmen video', 'Merging video segments', 'वीडियो सेगमेंट जोड़े जा रहे हैं'),
+        s.tr('Menyatukan segmen video', 'Merging video segments', 'à¤µà¥€à¤¡à¤¿à¤¯à¥‹ à¤¸à¥‡à¤—à¤®à¥‡à¤‚à¤Ÿ à¤œà¥‹à¤¡à¤¼à¥‡ à¤œà¤¾ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚'),
       );
     }
     if (raw.startsWith('Menyatukan segmen audio')) {
       return raw.replaceFirst(
         'Menyatukan segmen audio',
-        s.tr('Menyatukan segmen audio', 'Merging audio segments', 'ऑडियो सेगमेंट जोड़े जा रहे हैं'),
+        s.tr('Menyatukan segmen audio', 'Merging audio segments', 'à¤‘à¤¡à¤¿à¤¯à¥‹ à¤¸à¥‡à¤—à¤®à¥‡à¤‚à¤Ÿ à¤œà¥‹à¤¡à¤¼à¥‡ à¤œà¤¾ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚'),
       );
     }
     if (raw.startsWith('Menyatukan segmen media')) {
       return raw.replaceFirst(
         'Menyatukan segmen media',
-        s.tr('Menyatukan segmen media', 'Merging media segments', 'मीडिया सेगमेंट जोड़े जा रहे हैं'),
+        s.tr('Menyatukan segmen media', 'Merging media segments', 'à¤®à¥€à¤¡à¤¿à¤¯à¤¾ à¤¸à¥‡à¤—à¤®à¥‡à¤‚à¤Ÿ à¤œà¥‹à¤¡à¤¼à¥‡ à¤œà¤¾ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚'),
       );
     }
     if (raw.startsWith('Menyatukan segmen')) {
       return raw.replaceFirst(
         'Menyatukan segmen',
-        s.tr('Menyatukan segmen', 'Merging segments', 'सेगमेंट जोड़े जा रहे हैं'),
+        s.tr('Menyatukan segmen', 'Merging segments', 'à¤¸à¥‡à¤—à¤®à¥‡à¤‚à¤Ÿ à¤œà¥‹à¤¡à¤¼à¥‡ à¤œà¤¾ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚'),
       );
     }
     if (raw.startsWith('Mengoptimalkan format MP4')) {
       return raw.replaceFirst(
         'Mengoptimalkan format MP4',
-        s.tr('Mengoptimalkan format MP4', 'Optimizing MP4 container', 'MP4 फ़ॉर्मेट ऑप्टिमाइज़ किया जा रहा है'),
+        s.tr('Mengoptimalkan format MP4', 'Optimizing MP4 container', 'MP4 à¤«à¤¼à¥‰à¤°à¥à¤®à¥‡à¤Ÿ à¤‘à¤ªà¥à¤Ÿà¤¿à¤®à¤¾à¤‡à¤œà¤¼ à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ'),
       );
     }
     switch (raw) {
       case 'Selesai':
-        return s.tr('Selesai', 'Completed', 'पूर्ण');
+        return s.tr('Selesai', 'Completed', 'à¤ªà¥‚à¤°à¥à¤£');
       case 'Dijeda':
-        return s.tr('Dijeda', 'Paused', 'रोका गया');
+        return s.tr('Dijeda', 'Paused', 'à¤°à¥‹à¤•à¤¾ à¤—à¤¯à¤¾');
       case 'Gagal':
-        return s.tr('Gagal', 'Failed', 'विफल');
+        return s.tr('Gagal', 'Failed', 'à¤µà¤¿à¤«à¤²');
       case 'Melanjutkan...':
-        return s.tr('Melanjutkan...', 'Resuming...', 'जारी किया जा रहा है...');
+        return s.tr('Melanjutkan...', 'Resuming...', 'à¤œà¤¾à¤°à¥€ à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ...');
       case 'Dalam antrean...':
-        return s.tr('Dalam antrean...', 'In queue...', 'कतार में...');
+        return s.tr('Dalam antrean...', 'In queue...', 'à¤•à¤¤à¤¾à¤° à¤®à¥‡à¤‚...');
       case 'Beralih ke server cadangan...':
         return s.tr(
           'Beralih ke server cadangan...',
           'Switching to backup server...',
-          'बैकअप सर्वर पर स्विच किया जा रहा है...',
+          'à¤¬à¥ˆà¤•à¤…à¤ª à¤¸à¤°à¥à¤µà¤° à¤ªà¤° à¤¸à¥à¤µà¤¿à¤š à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ...',
         );
       case 'Menyelesaikan unduhan...':
       case 'Menyelesaikan berkas...':
-        return s.tr('Menyelesaikan unduhan...', 'Finalizing package...', 'डाउनलोड पूर्ण किया जा रहा है...');
+        return s.tr('Menyelesaikan unduhan...', 'Finalizing package...', 'à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤ªà¥‚à¤°à¥à¤£ à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ...');
       case 'Menyiapkan berkas offline...':
-        return s.tr('Menyiapkan berkas offline...', 'Preparing offline package...', 'ऑफ़लाइन पैकेज तैयार किया जा रहा है...');
+        return s.tr('Menyiapkan berkas offline...', 'Preparing offline package...', 'à¤‘à¤«à¤¼à¤²à¤¾à¤‡à¤¨ à¤ªà¥ˆà¤•à¥‡à¤œ à¤¤à¥ˆà¤¯à¤¾à¤° à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ...');
       case 'Mengoptimalkan format MP4...':
-        return s.tr('Mengoptimalkan format MP4...', 'Optimizing MP4 container...', 'MP4 फ़ॉर्मेट ऑप्टिमाइज़ किया जा रहा है...');
+        return s.tr('Mengoptimalkan format MP4...', 'Optimizing MP4 container...', 'MP4 à¤«à¤¼à¥‰à¤°à¥à¤®à¥‡à¤Ÿ à¤‘à¤ªà¥à¤Ÿà¤¿à¤®à¤¾à¤‡à¤œà¤¼ à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ...');
       case 'Memvalidasi video...':
-        return s.tr('Memvalidasi video...', 'Validating video...', 'वीडियो सत्यापित किया जा रहा है...');
+        return s.tr('Memvalidasi video...', 'Validating video...', 'à¤µà¥€à¤¡à¤¿à¤¯à¥‹ à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¿à¤¤ à¤•à¤¿à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ...');
       default:
         return raw;
     }
@@ -722,8 +797,8 @@ class _InProgressCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       item.isTv
-                          ? 'S${item.seasonNumber} E${item.episodeNumber}${item.episodeTitle != null ? ' • ${item.episodeTitle}' : ''}'
-                          : '${item.releaseYear} • ${item.resolution}',
+                          ? 'S${item.seasonNumber} E${item.episodeNumber}${item.episodeTitle != null ? ' â€¢ ${item.episodeTitle}' : ''}'
+                          : '${item.releaseYear} â€¢ ${item.resolution}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textSecondary,
@@ -858,833 +933,6 @@ class _InProgressCard extends ConsumerWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// COMPLETED MOVIE CARD
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _CompletedMovieCard extends ConsumerWidget {
-  final DownloadItem item;
-  const _CompletedMovieCard({required this.item});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(appStringsProvider);
-    final notifier = ref.read(downloadManagerProvider.notifier);
-
-    return TvFocusable(
-      onTap: () => _playOffline(context),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.surfaceElevated),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Thumbnail with Play overlay
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CachedNetworkImage(
-                    imageUrl: ApiConstants.imageUrl(
-                      item.posterPath,
-                      size: ApiConstants.posterSmall,
-                    ),
-                    width: 64,
-                    height: 92,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => Container(
-                      width: 64,
-                      height: 92,
-                      color: AppColors.surface,
-                      child: const Icon(
-                        Icons.movie,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    width: 64,
-                    height: 92,
-                    color: Colors.black.withValues(alpha: 0.35),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.play_arrow_rounded,
-                      color: Colors.black,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 14),
-
-            // Details
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    item.releaseYear.isNotEmpty
-                        ? '${s.downloadModalMovie} • ${item.releaseYear}'
-                        : s.downloadModalMovie,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          item.resolution,
-                          style: GoogleFonts.jetBrainsMono(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          item.formattedTotalSize,
-                          style: GoogleFonts.jetBrainsMono(
-                            fontSize: 9,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      if (item.subtitlePath != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Iconsax.subtitle,
-                                size: 10,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                'SUB ${item.selectedSubtitleLang.toUpperCase()}',
-                                style: GoogleFonts.jetBrainsMono(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // Actions: Play & Delete
-            Column(
-              children: [
-                IconButton(
-                  onPressed: () => _playOffline(context),
-                  icon: const Icon(
-                    Icons.play_circle_fill_rounded,
-                    color: AppColors.primary,
-                    size: 28,
-                  ),
-                  tooltip: s.tr('Putar', 'Play', 'चलाएं'),
-                ),
-                IconButton(
-                  onPressed: () => _showDeleteDialog(context, notifier, s),
-                  icon: const Icon(
-                    Iconsax.trash,
-                    size: 18,
-                    color: AppColors.textMuted,
-                  ),
-                  tooltip: s.dialogDelete,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _playOffline(BuildContext context) {
-    context.push('/player', extra: {
-      'title': item.title,
-      'episodeTitle': item.episodeTitle,
-      'mediaType': item.mediaType,
-      'season': item.seasonNumber,
-      'episode': item.episodeNumber,
-      'tmdbId': item.tmdbId,
-      'posterPath': item.posterPath,
-      'backdropPath': item.backdropPath,
-      'localVideoPath': item.videoPath,
-      'localSubtitlePath': item.subtitlePath,
-      'magnetLink': '',
-    });
-  }
-
-  void _showDeleteDialog(BuildContext context, DownloadNotifier notifier, AppStrings s) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surfaceVariant,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          s.tr('Hapus Unduhan?', 'Delete Download?', 'डाउनलोड हटाएं?'),
-          style: GoogleFonts.plusJakartaSans(color: Colors.white),
-        ),
-        content: Text(
-          s.tr(
-            'Film "${item.title}" akan dihapus dari penyimpanan perangkat Anda.',
-            '"${item.title}" will be deleted from your device storage.',
-            '"${item.title}" आपके डिवाइस स्टोरेज से हटा दिया जाएगा।',
-          ),
-          style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(s.dialogCancel, style: const TextStyle(color: AppColors.textMuted)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              notifier.deleteDownload(item.id);
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            child: Text(s.dialogDelete, style: const TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// TV SERIES SEASON CARD (GROUPED BY SHOW & SEASON)
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _TvSeriesSeasonCard extends ConsumerStatefulWidget {
-  final String seriesKey;
-  final List<DownloadItem> episodes;
-  final bool isExpanded;
-  final VoidCallback onToggleExpand;
-
-  const _TvSeriesSeasonCard({
-    required this.seriesKey,
-    required this.episodes,
-    required this.isExpanded,
-    required this.onToggleExpand,
-  });
-
-  @override
-  ConsumerState<_TvSeriesSeasonCard> createState() => _TvSeriesSeasonCardState();
-}
-
-class _TvSeriesSeasonCardState extends ConsumerState<_TvSeriesSeasonCard> {
-  int? _selectedSeason;
-
-  String _formatBytes(int b) {
-    if (b >= 1073741824) return '${(b / 1073741824).toStringAsFixed(2)} GB';
-    if (b >= 1048576) return '${(b / 1048576).toStringAsFixed(1)} MB';
-    if (b >= 1024) return '${(b / 1024).toStringAsFixed(0)} KB';
-    return '$b B';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final appStrings = ref.watch(appStringsProvider);
-    final first = widget.episodes.first;
-    final notifier = ref.read(downloadManagerProvider.notifier);
-
-    // Group episodes by seasonNumber
-    final seasonsMap = <int, List<DownloadItem>>{};
-    int totalBytes = 0;
-    for (final ep in widget.episodes) {
-      final s = ep.seasonNumber ?? 1;
-      seasonsMap.putIfAbsent(s, () => []).add(ep);
-      totalBytes += ep.downloadedBytes > 0 ? ep.downloadedBytes : ep.totalBytes;
-    }
-
-    // Sort seasons ascending and sort episodes inside each season ascending
-    final sortedSeasonKeys = seasonsMap.keys.toList()..sort();
-    for (final s in sortedSeasonKeys) {
-      seasonsMap[s]!.sort((a, b) => (a.episodeNumber ?? 1).compareTo(b.episodeNumber ?? 1));
-    }
-
-    // Validate or initialize selected season
-    if (_selectedSeason == null ||
-        (!sortedSeasonKeys.contains(_selectedSeason) && _selectedSeason != 0)) {
-      _selectedSeason = sortedSeasonKeys.isNotEmpty ? sortedSeasonKeys.first : 1;
-    }
-
-    // Resolve official series poster (prefers TMDB series poster, fallback to download poster)
-    String? displayPoster = first.posterPath;
-    if (first.tmdbId > 0) {
-      final tvDetailAsync = ref.watch(tvDetailProvider(first.tmdbId));
-      final official = tvDetailAsync.asData?.value['poster_path'] as String?;
-      if (official != null && official.isNotEmpty) {
-        displayPoster = official;
-      }
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: widget.isExpanded
-              ? AppColors.primary.withValues(alpha: 0.5)
-              : AppColors.surfaceElevated,
-        ),
-      ),
-      child: Column(
-        children: [
-          // Header Card (Tap to Expand/Collapse)
-          TvFocusable(
-            onTap: widget.onToggleExpand,
-            borderRadius: BorderRadius.circular(16),
-            scaleOnFocus: 1.01,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  // Official Series Poster Thumbnail
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: CachedNetworkImage(
-                      imageUrl: ApiConstants.imageUrl(
-                        displayPoster,
-                        size: ApiConstants.posterSmall,
-                      ),
-                      width: 58,
-                      height: 84,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => Container(
-                        width: 58,
-                        height: 84,
-                        color: AppColors.surface,
-                        child: const Icon(Icons.tv_rounded, color: AppColors.textMuted),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-
-                  // Series Title and Stats
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          first.title,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          appStrings.tr(
-                            '${sortedSeasonKeys.length} Season • ${widget.episodes.length} Episode',
-                            '${sortedSeasonKeys.length} Seasons • ${widget.episodes.length} Episodes',
-                            '${sortedSeasonKeys.length} सीज़न • ${widget.episodes.length} एपिसोड',
-                          ),
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceElevated,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                _formatBytes(totalBytes),
-                                style: GoogleFonts.jetBrainsMono(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              widget.isExpanded
-                                  ? appStrings.tr('Tutup Daftar', 'Collapse List', 'सूची बंद करें')
-                                  : appStrings.tr('Buka Episode', 'View Episodes', 'एपिसोड देखें'),
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Expand Icon
-                  Icon(
-                    widget.isExpanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                    color: widget.isExpanded ? AppColors.primary : AppColors.textMuted,
-                    size: 24,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Expanded Season-by-Season Episode List with Dropdown
-          if (widget.isExpanded) ...[
-            const Divider(color: AppColors.surfaceElevated, height: 1),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Modern Season Dropdown Selector for series with multiple seasons
-                  if (sortedSeasonKeys.length > 1) ...[
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceElevated.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                          width: 1.0,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.layers_rounded,
-                            size: 16,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            appStrings.downloadSelectSeason,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<int>(
-                                value: _selectedSeason,
-                                dropdownColor: AppColors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(10),
-                                isDense: true,
-                                icon: const Icon(
-                                  Icons.arrow_drop_down_rounded,
-                                  color: AppColors.primary,
-                                ),
-                                items: [
-                                  for (final sNum in sortedSeasonKeys)
-                                    DropdownMenuItem<int>(
-                                      value: sNum,
-                                      child: Text(
-                                        'Season $sNum (${seasonsMap[sNum]?.length ?? 0} Episode)',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  DropdownMenuItem<int>(
-                                    value: 0,
-                                    child: Text(
-                                      appStrings.downloadAllSeasons(widget.episodes.length),
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                onChanged: (val) {
-                                  if (val != null) {
-                                    setState(() => _selectedSeason = val);
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-
-                  // Season Episodes Rendering (selected season or all if 0)
-                  for (final seasonNum in sortedSeasonKeys) ...[
-                    if (_selectedSeason == 0 || _selectedSeason == seasonNum) ...[
-                      _buildSeasonHeader(
-                        context,
-                        seasonNum: seasonNum,
-                        episodes: seasonsMap[seasonNum]!,
-                        seriesTitle: first.title,
-                        notifier: notifier,
-                        s: appStrings,
-                      ),
-                      const SizedBox(height: 6),
-                      for (final ep in seasonsMap[seasonNum]!) ...[
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _EpisodeCard(item: ep),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                    ],
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSeasonHeader(
-    BuildContext context, {
-    required int seasonNum,
-    required List<DownloadItem> episodes,
-    required String seriesTitle,
-    required DownloadNotifier notifier,
-    required AppStrings s,
-  }) {
-    int seasonBytes = 0;
-    for (final ep in episodes) {
-      seasonBytes += ep.downloadedBytes > 0 ? ep.downloadedBytes : ep.totalBytes;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.video_library_rounded, size: 14, color: AppColors.primary),
-              const SizedBox(width: 6),
-              Text(
-                'Season $seasonNum',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '(${episodes.length} Ep • ${_formatBytes(seasonBytes)})',
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 10,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(Iconsax.trash, size: 14, color: AppColors.textMuted),
-            tooltip: s.tr('Hapus Season $seasonNum', 'Delete Season $seasonNum', 'सीज़न $seasonNum हटाएं'),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  backgroundColor: AppColors.surfaceVariant,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  title: Text(
-                    s.tr('Hapus Season $seasonNum?', 'Delete Season $seasonNum?', 'सीज़न $seasonNum हटाएं?'),
-                    style: GoogleFonts.plusJakartaSans(color: Colors.white),
-                  ),
-                  content: Text(
-                    s.tr(
-                      'Semua ${episodes.length} episode di Season $seasonNum ($seriesTitle) akan dihapus.',
-                      'All ${episodes.length} episodes in Season $seasonNum ($seriesTitle) will be deleted.',
-                      'सीज़न $seasonNum ($seriesTitle) के सभी ${episodes.length} एपिसोड हटा दिए जाएंगे।',
-                    ),
-                    style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary, fontSize: 13),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: Text(s.dialogCancel, style: const TextStyle(color: AppColors.textMuted)),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        for (final ep in episodes) {
-                          notifier.deleteDownload(ep.id);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-                      child: Text(
-                        s.tr('Hapus Semua', 'Delete All', 'सभी हटाएं'),
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// EPISODE CARD (INSIDE A SEASON)
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _EpisodeCard extends ConsumerWidget {
-  final DownloadItem item;
-  const _EpisodeCard({required this.item});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(appStringsProvider);
-    final notifier = ref.read(downloadManagerProvider.notifier);
-
-    return TvFocusable(
-      onTap: () {
-        context.push('/player', extra: {
-          'title': item.title,
-          'episodeTitle': item.episodeTitle,
-          'mediaType': item.mediaType,
-          'season': item.seasonNumber,
-          'episode': item.episodeNumber,
-          'tmdbId': item.tmdbId,
-          'posterPath': item.posterPath,
-          'backdropPath': item.backdropPath,
-          'localVideoPath': item.videoPath,
-          'localSubtitlePath': item.subtitlePath,
-          'magnetLink': '',
-        });
-      },
-      borderRadius: BorderRadius.circular(10),
-      scaleOnFocus: 1.01,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: AppColors.surfaceElevated.withValues(alpha: 0.7),
-          ),
-        ),
-        child: Row(
-          children: [
-          // Episode Badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              'Eps ${item.episodeNumber ?? 1}',
-              style: GoogleFonts.jetBrainsMono(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Title & Details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.episodeTitle != null && item.episodeTitle!.isNotEmpty
-                      ? item.episodeTitle!
-                      : 'Episode ${item.episodeNumber ?? 1}',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(
-                      '${item.resolution} • ${item.formattedTotalSize}',
-                      style: GoogleFonts.jetBrainsMono(
-                        fontSize: 10,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    if (item.subtitlePath != null) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        '• SUB ${item.selectedSubtitleLang.toUpperCase()}',
-                        style: GoogleFonts.jetBrainsMono(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          // Play Button
-          IconButton(
-            onPressed: () {
-              context.push('/player', extra: {
-                'title': item.title,
-                'episodeTitle': item.episodeTitle,
-                'mediaType': item.mediaType,
-                'season': item.seasonNumber,
-                'episode': item.episodeNumber,
-                'tmdbId': item.tmdbId,
-                'posterPath': item.posterPath,
-                'backdropPath': item.backdropPath,
-                'localVideoPath': item.videoPath,
-                'localSubtitlePath': item.subtitlePath,
-                'magnetLink': '',
-              });
-            },
-            icon: const Icon(Icons.play_circle_fill_rounded, color: AppColors.primary, size: 26),
-            tooltip: s.tr('Putar Episode', 'Play Episode', 'एपिसोड चलाएं'),
-          ),
-
-          // Delete Button
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: const Icon(Iconsax.trash, size: 16, color: AppColors.textMuted),
-            tooltip: s.tr('Hapus Episode', 'Delete Episode', 'एपिसोड हटाएं'),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  backgroundColor: AppColors.surfaceVariant,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  title: Text(
-                    s.tr('Hapus Episode?', 'Delete Episode?', 'एपिसोड हटाएं?'),
-                    style: GoogleFonts.plusJakartaSans(color: Colors.white),
-                  ),
-                  content: Text(
-                    s.tr(
-                      'Episode ${item.episodeNumber ?? 1} (${item.title}) akan dihapus.',
-                      'Episode ${item.episodeNumber ?? 1} (${item.title}) will be deleted.',
-                      'एपिसोड ${item.episodeNumber ?? 1} (${item.title}) हटा दिया जाएगा।',
-                    ),
-                    style: GoogleFonts.plusJakartaSans(color: AppColors.textSecondary, fontSize: 13),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: Text(s.dialogCancel, style: const TextStyle(color: AppColors.textMuted)),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        notifier.deleteDownload(item.id);
-                      },
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-                      child: Text(s.dialogDelete, style: const TextStyle(color: Colors.white)),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
       ),
     );
   }

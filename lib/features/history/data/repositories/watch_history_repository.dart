@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../backup/presentation/providers/backup_providers.dart';
+import '../../../story/data/services/story_activity_tracker.dart';
 import '../models/watch_history_item.dart';
 
 /// Repository for managing persistent watch history backed by Hive.
@@ -110,6 +111,15 @@ class WatchHistoryRepository {
       }
     }
     await _box.put(item.key, item.toJson());
+    await StoryActivityTracker.recordWatchSession(
+      mediaId: item.id,
+      mediaType: item.mediaType,
+      title: item.title,
+      watchedMs: item.isCompleted && item.durationMs > 0
+          ? item.durationMs
+          : item.positionMs,
+      timestamp: item.lastWatchedAt,
+    );
   }
 
   /// Bulk import or merge watch history items with conflict resolution.

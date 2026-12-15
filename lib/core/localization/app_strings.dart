@@ -3105,5 +3105,270 @@ class AppStrings {
     'Left Arrow (-10s), Space (Play/Pause), Right Arrow (+10s)',
     'बायाँ तीर (-10s), Space (प्ले/पॉज़), दायाँ तीर (+10s)',
   );
+
+  // ── Cineva Story (Interactive Animated Cinema Recap) ──
+  String get storyTitle => tr(
+    'Cineva Story',
+    'Cineva Story',
+    'Cineva स्टोरी',
+  );
+  String get storyCtaTitle => tr(
+    'Putar Cineva Story',
+    'Play Cineva Story',
+    'Cineva स्टोरी चलाएँ',
+  );
+  String get storyCtaSubtitle => tr(
+    'Kilas balik perjalanan tontonan, pencarian & durasimu secara interaktif',
+    'Relive your watching journey, searches & screen time interactively',
+    'अपनी फ़िल्मों, खोज और स्क्रीन टाइम की इंटरैक्टिव झलक देखें',
+  );
+  String get storyPlayNow => tr(
+    'Putar Story',
+    'Play Story',
+    'स्टोरी देखें',
+  );
+  String get storyPeriodThisMonth => tr(
+    'Bulan Ini',
+    'This Month',
+    'इस महीने',
+  );
+  String get storyPeriodLastMonth => tr(
+    'Bulan Lalu',
+    'Last Month',
+    'पिछले महीने',
+  );
+  String get storyPeriodThisYear => tr(
+    'Tahun Ini',
+    'This Year',
+    'इस साल',
+  );
+  String get storyPeriodAllTime => tr(
+    'Sepanjang Waktu',
+    'All Time',
+    'अब तक',
+  );
+  String get storyEmptyTitle => tr(
+    'Ceritamu Baru Akan Dimulai!',
+    'Your Story Is Just Beginning!',
+    'आपकी कहानी अभी शुरू होने वाली है!',
+  );
+  String get storyEmptySubtitle => tr(
+    'Tonton minimal 1 film atau episode di periode ini agar Cineva bisa merangkai kisah layarmu yang personal.',
+    'Watch at least 1 movie or episode in this period so Cineva can craft your personal cinema story.',
+    'इस अवधि में कम से कम 1 फ़िल्म या एपिसोड देखें ताकि Cineva आपकी पर्सनल स्टोरी बना सके।',
+  );
+  String get storyExploreAction => tr(
+    'Mulai Jelajahi',
+    'Start Exploring',
+    'देखना शुरू करें',
+  );
+  String get storyTapHint => tr(
+    'Ketuk kiri/kanan untuk navigasi • Tahan untuk jeda',
+    'Tap left/right to navigate • Hold to pause',
+    'आगे/पीछे के लिए टैप करें • रोकने के लिए दबाए रखें',
+  );
+  String get storyDesktopHint => tr(
+    '← → Ganti slide • Space Jeda • M Suara • Esc Tutup',
+    '← → Navigate • Space Pause • M Audio • Esc Close',
+    '← → स्लाइड बदलें • Space पॉज़ • M ऑडियो • Esc बंद करें',
+  );
+  String storyIntroGreeting(String name) => tr(
+    'Hai $name,',
+    'Hey $name,',
+    'नमस्ते $name,',
+  );
+  String get storyIntroHeadline => tr(
+    'Layar Cineva jadi teman setiamu.',
+    'Your screen had quite a journey.',
+    'आपकी स्क्रीन का सफ़र कमाल का रहा।',
+  );
+  String storyIntroBody(int totalEntries) => tr(
+    'Ada $totalEntries film & episode yang menemani waktumu. Yuk lihat kembali kisah tontonanmu!',
+    '$totalEntries movies & episodes kept you company. Ready to relive every moment?',
+    '$totalEntries फ़िल्मों और एपिसोड्स ने आपका साथ दिया। आइए इस सफ़र को फिर से जीते हैं!',
+  );
+  String get storyDurationKicker => tr(
+    'WAKTU DI DEPAN LAYAR',
+    'YOUR SCREEN TIME',
+    'आपका स्क्रीन टाइम',
+  );
+  String get storyDurationHeadline => tr(
+    'Total waktu yang kamu habiskan di dunia sinema',
+    'Total time you spent lost in great stories',
+    'शानदार कहानियों में बिताया गया आपका कुल समय',
+  );
+  String get storyAvgPerDayLabel => tr(
+    'Rata-rata / Hari Aktif',
+    'Avg / Active Day',
+    'औसत / सक्रिय दिन',
+  );
+  String get storyAvgPerSessionLabel => tr(
+    'Rata-rata / Tontonan',
+    'Avg / Watch',
+    'औसत / सत्र',
+  );
+  String storyTicketsSavedNote(int tickets) => tr(
+    'Setara hemat sekitar $tickets tiket bioskop!',
+    'Roughly $tickets cinema tickets saved!',
+    'लगभग $tickets सिनेमा टिकटों की बचत के बराबर!',
+  );
+  String get storyChronotypeKicker => tr(
+    'RITME MENONTONMU',
+    'YOUR WATCH RHYTHM',
+    'आपके देखने का समय',
+  );
+  String storyPeakHourLabel(String range, int percent) => tr(
+    'Jam andalanmu $range ($percent% tontonanmu)',
+    'Your sweet spot is $range ($percent% of sessions)',
+    'आपका पसंदीदा समय $range ($percent% सत्र)',
+  );
+  String storyFavoriteDayNote(String dayName, int streak) => tr(
+    'Paling betah di hari $dayName • Streak terpanjang $streak hari',
+    'Most active on $dayName • Longest streak: $streak days',
+    '$dayName सबसे सक्रिय दिन • सबसे लंबी स्ट्रीक: $streak दिन',
+  );
+  String get storySearchKicker => tr(
+    'JEJAK PENCARIANMU',
+    'WHAT YOU SEARCHED FOR',
+    'आपकी खोज की यात्रा',
+  );
+  String storySearchHeadline(int total) => tr(
+    'Kamu menjelajah $total kali untuk mencari tontonan seru',
+    'You searched $total times hunting for your next favorite',
+    'आपने अपनी अगली पसंदीदा कहानी के लिए $total बार खोजा',
+  );
+  String get storyTopSearchBadge => tr(
+    'PENCARIAN #1',
+    '#1 MOST SEARCHED',
+    '#1 सबसे ज़्यादा खोजा गया',
+  );
+  String get storyGenreKicker => tr(
+    'DNA GENRE KAMU',
+    'YOUR GENRE DNA',
+    'आपका जॉनर DNA',
+  );
+  String storyGenreHeadline(String topGenre) => tr(
+    'Hati kamu paling terpikat pada $topGenre',
+    'Your heart clearly beats for $topGenre',
+    'आपका दिल सबसे ज़्यादा $topGenre पर धड़कता है',
+  );
+  String get storyTopTitlesKicker => tr(
+    'BINTANG UTAMA LAYARMU',
+    'YOUR TOP WATCHES',
+    'आपके टॉप शो और फ़िल्में',
+  );
+  String get storyTopTitlesHeadline => tr(
+    'Tontonan yang paling sering menemanimu',
+    'The stories you kept coming back to',
+    'वे कहानियाँ जिन पर आप बार-बार लौटे',
+  );
+  String get storySummaryKicker => tr(
+    'RINGKASAN PERJALANANMU',
+    'YOUR CINEMA RECAP',
+    'आपकी सिनेमा झलक',
+  );
+  String get storyPersonaLabel => tr(
+    'Persona Penonton',
+    'Viewer Persona',
+    'दर्शक पहचान',
+  );
+  String get storyShareSlide => tr(
+    'Bagikan',
+    'Share',
+    'शेयर करें',
+  );
+  String get storyReplay => tr(
+    'Putar Ulang',
+    'Replay',
+    'फिर चलाएँ',
+  );
+  String get storyShareSuccess => tr(
+    'Gambar Cineva Story siap dibagikan!',
+    'Cineva Story card ready to share!',
+    'Cineva स्टोरी कार्ड शेयर करने के लिए तैयार है!',
+  );
+  String get storyShareSaved => tr(
+    'Gambar Cineva Story berhasil disimpan!',
+    'Cineva Story image saved!',
+    'Cineva स्टोरी इमेज सेव हो गई!',
+  );
+  String get storyShareCaption => tr(
+    'Ini perjalanan sinemaku di Cineva! 🎬✨ #CinevaStory',
+    'Here is my cinema journey on Cineva! 🎬✨ #CinevaStory',
+    'Cineva पर मेरा सिनेमा सफ़र देखें! 🎬✨ #CinevaStory',
+  );
+  String storyWeekdayFull(int index) {
+    switch (index.clamp(0, 6)) {
+      case 0:
+        return tr('Senin', 'Monday', 'सोमवार');
+      case 1:
+        return tr('Selasa', 'Tuesday', 'मंगलवार');
+      case 2:
+        return tr('Rabu', 'Wednesday', 'बुधवार');
+      case 3:
+        return tr('Kamis', 'Thursday', 'गुरुवार');
+      case 4:
+        return tr('Jumat', 'Friday', 'शुक्रवार');
+      case 5:
+        return tr('Sabtu', 'Saturday', 'शनिवार');
+      default:
+        return tr('Minggu', 'Sunday', 'रविवार');
+    }
+  }
+  String storyWeekdayShort(int index) {
+    switch (index.clamp(0, 6)) {
+      case 0:
+        return tr('Sen', 'Mon', 'सोम');
+      case 1:
+        return tr('Sel', 'Tue', 'मं');
+      case 2:
+        return tr('Rab', 'Wed', 'बुध');
+      case 3:
+        return tr('Kam', 'Thu', 'गुरु');
+      case 4:
+        return tr('Jum', 'Fri', 'शुक्र');
+      case 5:
+        return tr('Sab', 'Sat', 'शनि');
+      default:
+        return tr('Min', 'Sun', 'रवि');
+    }
+  }
+
+  // ── Realtime App Rating & Suggestion Modal ──
+  String get ratingTapStarHint => tr(
+    'Ketuk atau geser bintang (0.5 – 5.0)',
+    'Tap or slide stars (0.5 – 5.0)',
+    'स्टार टैप या स्लाइड करें (0.5 – 5.0)',
+  );
+  String get ratingSuggestionHint => tr(
+    'Tulis saran atau masukan singkat (opsional)...',
+    'Share a quick suggestion or feedback (optional)...',
+    'कोई सुझाव या प्रतिक्रिया लिखें (वैकल्पिक)...',
+  );
+  String get ratingSubmitButton => tr(
+    'Kirim Penilaian',
+    'Submit Rating',
+    'रेटिंग भेजें',
+  );
+  String get ratingLaterButton => tr(
+    'Nanti Saja',
+    'Remind Later',
+    'बाद में',
+  );
+  String get ratingNeverButton => tr(
+    'Jangan Tampilkan Lagi',
+    'Don\'t Show Again',
+    'फिर न दिखाएँ',
+  );
+  String get ratingSubmitSuccess => tr(
+    'Terima kasih atas penilaian dan saranmu!',
+    'Thank you for your rating and feedback!',
+    'आपकी रेटिंग और सुझाव के लिए धन्यवाद!',
+  );
+  String get ratingSubmitError => tr(
+    'Gagal mengirim penilaian. Periksa koneksi lalu coba lagi.',
+    'Could not submit rating. Please check your connection and try again.',
+    'रेटिंग भेजी नहीं जा सकी। कृपया कनेक्शन जाँचकर फिर प्रयास करें।',
+  );
 }
 

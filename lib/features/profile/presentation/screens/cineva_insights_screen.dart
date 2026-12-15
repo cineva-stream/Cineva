@@ -15,6 +15,7 @@ import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
+import '../../../story/presentation/widgets/story_insights_cta_card.dart';
 import '../../data/member_card_share_service.dart';
 import '../../domain/entities/watch_insights.dart';
 import '../../domain/models/user_profile.dart';
@@ -222,17 +223,24 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1140),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          flex: 48,
-                          child: cardSection,
-                        ),
-                        const SizedBox(width: 28),
-                        Expanded(
-                          flex: 52,
-                          child: statsSection,
+                        const StoryInsightsCtaCard(),
+                        const SizedBox(height: 24),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 48,
+                              child: cardSection,
+                            ),
+                            const SizedBox(width: 28),
+                            Expanded(
+                              flex: 52,
+                              child: statsSection,
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -250,6 +258,8 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const StoryInsightsCtaCard(),
+                      const SizedBox(height: 20),
                       cardSection,
                       const SizedBox(height: 24),
                       statsSection,

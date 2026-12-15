@@ -27,6 +27,8 @@ import '../../features/profile/presentation/screens/onboarding_profile_screen.da
 import '../../features/profile/presentation/screens/legal_agreement_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/cineva_insights_screen.dart';
+import '../../features/story/domain/models/cineva_story_models.dart';
+import '../../features/story/presentation/screens/cineva_story_screen.dart';
 import '../../features/profile/presentation/screens/tv_pairing_scanner_screen.dart';
 import '../../features/live_tv/presentation/screens/live_tv_screen.dart';
 import '../../features/live_tv/presentation/screens/live_tv_player_screen.dart';
@@ -187,6 +189,30 @@ final GoRouter appRouter = GoRouter(
           );
         },
       ),
+    ),
+
+    // ── Cineva Story (Interactive Animated Cinema Recap) ──
+    GoRoute(
+      path: '/story',
+      name: 'cineva-story',
+      pageBuilder: (context, state) {
+        final period = StoryPeriod.fromKey(state.uri.queryParameters['period']);
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: CinevaStoryScreen(initialPeriod: period),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final scaleTween = Tween<double>(begin: 0.96, end: 1.0)
+                .chain(CurveTween(curve: Curves.easeOutCubic));
+            return FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: animation.drive(scaleTween),
+                child: child,
+              ),
+            );
+          },
+        );
+      },
     ),
 
     // ── TV Pairing QR Scanner Screen (Smartphone) ──

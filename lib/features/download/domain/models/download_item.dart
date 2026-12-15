@@ -21,6 +21,9 @@ class DownloadItem {
   final String? posterPath;
   final String? episodeStillPath;
   final String? backdropPath;
+  final String? localPosterPath;
+  final String? localBackdropPath;
+  final String? localStillPath;
   final String resolution; // '1080p', '720p', '480p', '360p'
   final int estimatedSizeBytes;
   final int downloadedBytes;
@@ -50,6 +53,9 @@ class DownloadItem {
     this.posterPath,
     this.episodeStillPath,
     this.backdropPath,
+    this.localPosterPath,
+    this.localBackdropPath,
+    this.localStillPath,
     this.resolution = '1080p',
     this.estimatedSizeBytes = 0,
     this.downloadedBytes = 0,
@@ -114,6 +120,9 @@ class DownloadItem {
     String? posterPath,
     String? episodeStillPath,
     String? backdropPath,
+    String? localPosterPath,
+    String? localBackdropPath,
+    String? localStillPath,
     String? resolution,
     int? estimatedSizeBytes,
     int? downloadedBytes,
@@ -143,6 +152,9 @@ class DownloadItem {
       posterPath: posterPath ?? this.posterPath,
       episodeStillPath: episodeStillPath ?? this.episodeStillPath,
       backdropPath: backdropPath ?? this.backdropPath,
+      localPosterPath: localPosterPath ?? this.localPosterPath,
+      localBackdropPath: localBackdropPath ?? this.localBackdropPath,
+      localStillPath: localStillPath ?? this.localStillPath,
       resolution: resolution ?? this.resolution,
       estimatedSizeBytes: estimatedSizeBytes ?? this.estimatedSizeBytes,
       downloadedBytes: downloadedBytes ?? this.downloadedBytes,
@@ -175,6 +187,9 @@ class DownloadItem {
       'posterPath': posterPath,
       'episodeStillPath': episodeStillPath,
       'backdropPath': backdropPath,
+      if (localPosterPath != null) 'localPosterPath': localPosterPath,
+      if (localBackdropPath != null) 'localBackdropPath': localBackdropPath,
+      if (localStillPath != null) 'localStillPath': localStillPath,
       'resolution': resolution,
       'estimatedSizeBytes': estimatedSizeBytes,
       'downloadedBytes': downloadedBytes,
@@ -207,6 +222,9 @@ class DownloadItem {
       posterPath: json['posterPath'] as String?,
       episodeStillPath: json['episodeStillPath'] as String?,
       backdropPath: json['backdropPath'] as String?,
+      localPosterPath: json['localPosterPath'] as String?,
+      localBackdropPath: json['localBackdropPath'] as String?,
+      localStillPath: json['localStillPath'] as String?,
       resolution: json['resolution'] as String? ?? '1080p',
       estimatedSizeBytes: json['estimatedSizeBytes'] as int? ?? 0,
       downloadedBytes: json['downloadedBytes'] as int? ?? 0,

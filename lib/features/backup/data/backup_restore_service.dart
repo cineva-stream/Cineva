@@ -14,6 +14,7 @@ import '../../../features/profile/data/profile_service.dart';
 import '../../../features/profile/presentation/providers/profile_provider.dart';
 import '../../../features/search/presentation/providers/search_history_provider.dart';
 import '../../../features/settings/data/settings_service.dart';
+import '../../../features/story/data/services/story_activity_tracker.dart';
 import '../../../features/watchlist/data/watchlist_repository.dart';
 import '../domain/models/cineva_backup_payload.dart';
 
@@ -60,6 +61,8 @@ class BackupRestoreService {
     final watchHistory = ref.read(watchHistoryRepositoryProvider).getAll();
     final settings = SettingsService.exportPreferences();
     final searchHistory = ref.read(searchHistoryProvider);
+    final storySearchLog = StoryActivityTracker.getSearchLogs();
+    final storyWatchSessions = StoryActivityTracker.getWatchSessions();
 
     return CinevaBackupPayload(
       appVersion: AppConstants.appVersion,
@@ -70,6 +73,8 @@ class BackupRestoreService {
       watchHistory: watchHistory,
       settings: settings,
       searchHistory: searchHistory,
+      storySearchLog: storySearchLog,
+      storyWatchSessions: storyWatchSessions,
     );
   }
 
@@ -235,6 +240,16 @@ class BackupRestoreService {
         await ref
             .read(searchHistoryProvider.notifier)
             .importQueries(payload.searchHistory);
+      }
+
+      // 7. Restore Cineva Story Activity Logs (backward-compatible)
+      if (payload.storySearchLog.isNotEmpty) {
+        await StoryActivityTracker.importSearchLogs(payload.storySearchLog);
+      }
+      if (payload.storyWatchSessions.isNotEmpty) {
+        await StoryActivityTracker.importWatchSessions(
+          payload.storyWatchSessions,
+        );
       }
 
       return BackupOperationResult(

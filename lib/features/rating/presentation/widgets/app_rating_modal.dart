@@ -1,0 +1,413 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../core/localization/app_language_provider.dart';
+import '../../../backup/presentation/providers/backup_providers.dart';
+import '../../../profile/presentation/providers/profile_provider.dart';
+import '../../data/services/rating_prompt_service.dart';
+import '../../domain/models/rating_prompt_config.dart';
+
+/// Interactive 5-star rating bar supporting exact 0.5 increments (`0.5` to `5.0`)
+/// via tapping the left/right half of any star OR dragging smoothly across stars.
+class HalfStarRatingBar extends StatelessWidget {
+  final double rating;
+  final ValueChanged<double> onChanged;
+  final double starSize;
+
+  const HalfStarRatingBar({
+    super.key,
+    required this.rating,
+    required this.onChanged,
+    this.starSize = 42,
+  });
+
+  double _computeRatingFromLocalDx(double localDx, double totalWidth) {
+    if (totalWidth <= 0) return 0.5;
+    final ratio = (localDx / totalWidth).clamp(0.0, 1.0);
+    // Map [0..1] to 10 half-star steps (0.5 .. 5.0)
+    final steps = (ratio * 10).ceil().clamp(1, 10);
+    return steps * 0.5;
+  }
+
+  void _emitIfChanged(double next) {
+    final normalized = RatingPromptService.normalizeHalfStarRating(next);
+    if (normalized != rating) {
+      HapticFeedback.selectionClick();
+      onChanged(normalized);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const starCount = 5;
+    const gap = 8.0;
+    final totalWidth = starCount * starSize + (starCount - 1) * gap;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (details) {
+        _emitIfChanged(
+          _computeRatingFromLocalDx(details.localPosition.dx, totalWidth),
+        );
+      },
+      onHorizontalDragUpdate: (details) {
+        _emitIfChanged(
+          _computeRatingFromLocalDx(details.localPosition.dx, totalWidth),
+        );
+      },
+      child: SizedBox(
+        width: totalWidth,
+        height: starSize + 8,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(starCount, (index) {
+            final starNumber = index + 1;
+            IconData icon;
+            Color color;
+
+            if (rating >= starNumber) {
+              icon = Icons.star_rounded;
+              color = AppColors.primary;
+            } else if (rating >= starNumber - 0.5) {
+              icon = Icons.star_half_rounded;
+              color = AppColors.primary;
+            } else {
+              icon = Icons.star_outline_rounded;
+              color = Colors.white.withValues(alpha: 0.24);
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(right: index < starCount - 1 ? gap : 0),
+              child: AnimatedScale(
+                scale: rating >= starNumber - 0.5 ? 1.05 : 1.0,
+                duration: const Duration(milliseconds: 140),
+                child: Icon(icon, size: starSize, color: color),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
+
+/// Borderless minimalist Cineva dark modal for "Rating App & Suggestion".
+class AppRatingModal extends ConsumerStatefulWidget {
+  final RatingPromptConfig config;
+
+  /// Optional test hook overriding submission.
+  final Future<bool> Function({
+    required String promptId,
+    required double rating,
+    required String suggestion,
+  })? onSubmitOverride;
+
+  /// Optional test hook overriding snooze persistence.
+  final Future<void> Function(String promptId)? onSnoozeOverride;
+
+  /// Optional test hook overriding permanent dismissal persistence.
+  final Future<void> Function(String promptId)? onDismissForeverOverride;
+
+  const AppRatingModal({
+    super.key,
+    required this.config,
+    this.onSubmitOverride,
+    this.onSnoozeOverride,
+    this.onDismissForeverOverride,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required RatingPromptConfig config,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      barrierColor: Colors.black.withValues(alpha: 0.72),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => AppRatingModal(config: config),
+    );
+  }
+
+  @override
+  ConsumerState<AppRatingModal> createState() => _AppRatingModalState();
+}
+
+class _AppRatingModalState extends ConsumerState<AppRatingModal> {
+  final TextEditingController _suggestionController = TextEditingController();
+  double _selectedRating = 0.0;
+  bool _isSubmitting = false;
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _suggestionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSubmit() async {
+    if (_selectedRating < 0.5 || _isSubmitting) return;
+    setState(() {
+      _isSubmitting = true;
+      _errorText = null;
+    });
+
+    final s = ref.read(appStringsProvider);
+    final profile = ref.read(userProfileProvider);
+    final googleSync = ref.read(googleSyncProvider);
+
+    bool ok;
+    if (widget.onSubmitOverride != null) {
+      ok = await widget.onSubmitOverride!(
+        promptId: widget.config.promptId,
+        rating: _selectedRating,
+        suggestion: _suggestionController.text.trim(),
+      );
+    } else {
+      ok = await RatingPromptService.submitRating(
+        promptId: widget.config.promptId,
+        rating: _selectedRating,
+        suggestion: _suggestionController.text.trim(),
+        name: profile.name,
+        username: profile.username,
+        email: googleSync.email,
+      );
+    }
+
+    if (!mounted) return;
+    if (ok) {
+      final popped = await Navigator.of(context).maybePop();
+      if (!mounted) return;
+      if (!popped) {
+        setState(() => _isSubmitting = false);
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceElevated,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            s.ratingSubmitSuccess,
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      );
+    } else {
+      setState(() {
+        _isSubmitting = false;
+        _errorText = s.ratingSubmitError;
+      });
+    }
+  }
+
+  Future<void> _handleSnooze() async {
+    if (widget.onSnoozeOverride != null) {
+      await widget.onSnoozeOverride!(widget.config.promptId);
+    } else {
+      await RatingPromptService.snoozePrompt(widget.config.promptId);
+    }
+    if (mounted) await Navigator.of(context).maybePop();
+  }
+
+  Future<void> _handleDismissForever() async {
+    if (widget.onDismissForeverOverride != null) {
+      await widget.onDismissForeverOverride!(widget.config.promptId);
+    } else {
+      await RatingPromptService.markPromptDone(widget.config.promptId);
+    }
+    if (mounted) await Navigator.of(context).maybePop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(appStringsProvider);
+    final lang = ref.watch(appLanguageProvider);
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24, 14, 24, 20 + bottomInset),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                widget.config.localizedTitle(lang),
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                widget.config.localizedDescription(lang),
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.textSecondary,
+                  fontSize: 13.5,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              // Interactive 0.5-increment star picker
+              HalfStarRatingBar(
+                rating: _selectedRating,
+                onChanged: (val) => setState(() => _selectedRating = val),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _selectedRating >= 0.5
+                    ? '${_selectedRating.toStringAsFixed(1)} / 5.0'
+                    : s.ratingTapStarHint,
+                style: GoogleFonts.jetBrainsMono(
+                  color: _selectedRating >= 0.5
+                      ? AppColors.primary
+                      : AppColors.textMuted,
+                  fontSize: _selectedRating >= 0.5 ? 16 : 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Optional suggestion field
+              TextField(
+                controller: _suggestionController,
+                maxLines: 3,
+                maxLength: 600,
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontSize: 13.5,
+                ),
+                decoration: InputDecoration(
+                  hintText: s.ratingSuggestionHint,
+                  hintStyle: GoogleFonts.plusJakartaSans(
+                    color: AppColors.textMuted,
+                    fontSize: 13,
+                  ),
+                  counterStyle: GoogleFonts.jetBrainsMono(
+                    color: AppColors.textMuted,
+                    fontSize: 10.5,
+                  ),
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  contentPadding: const EdgeInsets.all(14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+
+              if (_errorText != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _errorText!,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.redAccent,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+
+              // Submit CTA
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed:
+                      (_selectedRating >= 0.5 && !_isSubmitting) ? _handleSubmit : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    disabledBackgroundColor:
+                        Colors.white.withValues(alpha: 0.08),
+                    foregroundColor: Colors.white,
+                    disabledForegroundColor: Colors.white38,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          s.ratingSubmitButton,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // Secondary actions: Remind Later (24h) & Don't Show Again
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: _isSubmitting ? null : _handleSnooze,
+                    child: Text(
+                      s.ratingLaterButton,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '•',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: _isSubmitting ? null : _handleDismissForever,
+                    child: Text(
+                      s.ratingNeverButton,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textMuted,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -59,32 +59,6 @@
 * **Vidio, WeTV & Viu Catalogs & Content-Preference Prioritization**: Expanded Browse by Platform to 11 streaming platforms with Multi-Source TMDB Aggregation and country/language prioritization.
 * **Local Auto Backup, Scene Bookmarks & Quote Card Studio**: Added account-free scheduled backups to `Documents/Cineva`, timestamped scene bookmarks with shareable quote cards, two-row poster deep-link sharing (`0ms` launch), Watch Party `1.05x` micro-speed catch-up, 3-missed-updates Mandatory Update guard, dedicated Content Preference screen, and trilingual Release Notes timeline.
 
-### Cineva v1.2.1
-* **Full Trilingual Localization (`id`, `en`, `hi`)**: Complete user interface localization across Indonesian, English, and Hindi (हिन्दी), paired with automatic `en-US` episode metadata enrichment.
-* **Personalized *"Because You Watched..."* Recommendations**: Dynamic home screen rails curated from your most recently watched movies and TV series.
-* **Cineva Insights & Member Card Studio**: Visual watch-time analytics, genre distribution, and milestone tracking in the Profile tab, complete with shareable ID-style and ATM-style Cineva Member Cards.
-* **High-Speed Background Isolate Download Engine**: Offloaded HLS segment fetching, parallel `AES-128-CBC` decryption, and MPEG-TS packet alignment to a dedicated background `Isolate` with instant progressive finalization and a Smart Concurrent Download Queue.
-* **5 New Regional Catalogs & Unified Smart Filter Bar**: Added **Anime, K-Drama, Indonesian, Hollywood, and Bollywood** home sections with full infinite-scroll *See All* pages, smart *"Coming Soon"* release guards, newest-first search sorting, and official Telegram channel integration (`https://t.me/cineva_platform`).
-
-### Cineva v1.2.0
-* **Dynamic Island Watch Party Chat Notifications**: Floating glassmorphic chat preview capsules when the Watch Party side panel is collapsed.
-* **16:9 Seekbar Mini Preview & Floating Timecode Delta**: Live video frame previews with precise digital timecodes and seek delta indicators on desktop hover and mobile touch scrubbing.
-* **Real-Time Floating Emoji Reaction Particles**: TikTok Live-inspired synchronized emoji streams across all Watch Party participants.
-* **4-Digit Watch Party Room PIN & Deep Linking**: Optional 4-digit room security PINs and direct room invitation deep links.
-* **Redesigned App Info Screen & Official Package Identity**: Borderless poster mosaic header on the App Info page and package migration to `com.cinevagroup.cinevastream`.
-
-### Cineva v1.1.9
-* **Seamless Cross-Device Hand-Off**: Cloud-tracked playback sessions with instant resume notifications at the exact timestamp across devices.
-* **Remote Watch Party & Sync Play Engine**: 8-digit room codes, dual-engine cloud relay (Firebase & Cloud Relay), side-panel live chat, and latency-compensated playback sync.
-* **Natural Acronym Normalization & Cinematic NLP Subtitle Engine**: Improved period-boundary tokenization (`L.A.P.D.`, `U.S.A.`) and local natural-dialogue post-processing for cinema-grade subtitle translations.
-* **Real-Time Cloud Synchronization**: Automatic background cloud sync for Watchlist, Watch History, and user profiles.
-
-### Cineva v1.1.8
-* **Responsive Multi-Device Layouts**: Adaptive grids and Side Navigation Rail support for Tablets, Windows Desktop, and Android TV.
-* **Complete Android TV D-Pad Remote Navigation**: Dedicated `TvFocusable` focus engine across Search, Detail, Watchlist, History, Downloads, and Video Player controls.
-* **Standalone Offline HLS Downloader**: HLS `.m3u8` parser, `AES-128` segment decryption, and standalone MP4 container assembly via `OfflineMp4Builder`.
-* **Video Player & Native Android PiP Refinements**: Ergonomic top control bar, clean Back navigation separated from Picture-in-Picture activation, and automatic 1080p/4K subtitle scaling for TV screens.
-
 ---
 
 ## Release Information

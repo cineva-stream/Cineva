@@ -9,6 +9,7 @@ import '../../domain/models/download_item.dart';
 import '../../data/repositories/download_repository.dart';
 import '../../data/services/download_file_namer.dart';
 import '../../data/services/download_subtitle_pipeline.dart';
+import '../../data/services/offline_artwork_cache_service.dart';
 import '../../data/services/offline_mp4_builder.dart';
 import '../../data/services/video_download_service.dart';
 import '../../../player/data/services/subtitle_service.dart';
@@ -166,6 +167,29 @@ class DownloadNotifier extends StateNotifier<List<DownloadItem>> {
     // Save and update state
     await _repository.saveDownload(item);
     _loadAll();
+
+    // Non-blocking local artwork caching (poster, backdrop, episode still) for 100% offline browsing
+    unawaited(
+      OfflineArtworkCacheService.cacheItemArtwork(
+        itemDir: itemDir,
+        posterPath: posterPath,
+        backdropPath: backdropPath,
+        episodeStillPath: episodeStillPath,
+      ).then((cached) async {
+        if (!cached.hasAny) return;
+        final latest = _repository.getDownloadById(id);
+        if (latest == null) return;
+        await _repository.saveDownload(
+          latest.copyWith(
+            localPosterPath: cached.localPosterPath ?? latest.localPosterPath,
+            localBackdropPath:
+                cached.localBackdropPath ?? latest.localBackdropPath,
+            localStillPath: cached.localStillPath ?? latest.localStillPath,
+          ),
+        );
+        _loadAll();
+      }),
+    );
 
     final queuedTask = _QueuedDownloadTask(
       item: item,

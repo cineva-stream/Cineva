@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../story/data/services/story_activity_tracker.dart';
 
 class SearchHistoryNotifier extends StateNotifier<List<String>> {
   SearchHistoryNotifier() : super([]) {
@@ -35,6 +36,7 @@ class SearchHistoryNotifier extends StateNotifier<List<String>> {
       final box = Hive.box(AppConstants.settingsBox);
       await box.put(_key, updated);
     } catch (_) {}
+    await StoryActivityTracker.recordSearch(clean);
   }
 
   Future<void> removeQuery(String query) async {
