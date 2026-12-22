@@ -48,7 +48,7 @@ class ExitConfirmationBottomSheet extends ConsumerWidget {
         constraints: const BoxConstraints(maxWidth: 460),
         child: Container(
           padding: EdgeInsets.fromLTRB(24, 12, 24, bottomInset),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(CinevaTokens.radiusSheet),
@@ -82,7 +82,7 @@ class ExitConfirmationBottomSheet extends ConsumerWidget {
                     width: 1.0,
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Iconsax.logout,
                   color: AppColors.textPrimary,
                   size: 22,
@@ -131,10 +131,10 @@ class ExitConfirmationBottomSheet extends ConsumerWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant.withValues(alpha: 0.5),
+                          color: AppColors.surfaceVariant,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: AppColors.hairline,
                             width: 1,
                           ),
                         ),
@@ -144,7 +144,7 @@ class ExitConfirmationBottomSheet extends ConsumerWidget {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),

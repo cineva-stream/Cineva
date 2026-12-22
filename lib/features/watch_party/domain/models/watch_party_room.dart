@@ -5,6 +5,7 @@ class WatchPartyMember {
   final bool isHost;
   final int joinedAt;
   final int lastSeen;
+  final String? publicKey;
 
   const WatchPartyMember({
     required this.id,
@@ -12,6 +13,7 @@ class WatchPartyMember {
     this.isHost = false,
     required this.joinedAt,
     required this.lastSeen,
+    this.publicKey,
   });
 
   Map<String, dynamic> toJson() => {
@@ -20,6 +22,7 @@ class WatchPartyMember {
     'isHost': isHost,
     'joinedAt': joinedAt,
     'lastSeen': lastSeen,
+    if (publicKey != null && publicKey!.isNotEmpty) 'publicKey': publicKey,
   };
 
   factory WatchPartyMember.fromJson(Map<dynamic, dynamic> json) {
@@ -29,6 +32,7 @@ class WatchPartyMember {
       isHost: (json['isHost'] as bool?) ?? false,
       joinedAt: (json['joinedAt'] as num?)?.toInt() ?? 0,
       lastSeen: (json['lastSeen'] as num?)?.toInt() ?? 0,
+      publicKey: json['publicKey'] as String?,
     );
   }
 }
@@ -149,6 +153,9 @@ class WatchPartyMessage {
   final String? emoji;
   final int timestamp;
   final String type; // 'chat', 'system', 'emoji'
+  final bool isEncrypted;
+  final String? iv;
+  final String? ciphertext;
 
   const WatchPartyMessage({
     required this.id,
@@ -159,17 +166,41 @@ class WatchPartyMessage {
     this.emoji,
     required this.timestamp,
     this.type = 'chat',
+    this.isEncrypted = false,
+    this.iv,
+    this.ciphertext,
   });
 
+  WatchPartyMessage copyWith({String? text}) {
+    return WatchPartyMessage(
+      id: id,
+      senderId: senderId,
+      senderName: senderName,
+      isHost: isHost,
+      text: text ?? this.text,
+      emoji: emoji,
+      timestamp: timestamp,
+      type: type,
+      isEncrypted: isEncrypted,
+      iv: iv,
+      ciphertext: ciphertext,
+    );
+  }
+
+  /// Never serializes plaintext [text] when [isEncrypted] is true.
   Map<String, dynamic> toJson() => {
     'id': id,
     'senderId': senderId,
     'senderName': senderName,
     'isHost': isHost,
-    'text': text,
+    'text': isEncrypted ? '' : text,
     'emoji': emoji,
     'timestamp': timestamp,
     'type': type,
+    if (isEncrypted) 'enc': true,
+    if (iv != null) 'iv': iv,
+    if (ciphertext != null) 'ct': ciphertext,
+    if (isEncrypted) 'v': 1,
   };
 
   factory WatchPartyMessage.fromJson(Map<dynamic, dynamic> json) {
@@ -182,6 +213,9 @@ class WatchPartyMessage {
       emoji: json['emoji'] as String?,
       timestamp: (json['timestamp'] as num?)?.toInt() ?? 0,
       type: (json['type'] as String?) ?? 'chat',
+      isEncrypted: (json['enc'] as bool?) ?? false,
+      iv: json['iv'] as String?,
+      ciphertext: json['ct'] as String?,
     );
   }
 }
@@ -198,6 +232,8 @@ class WatchPartyRoom {
   final Map<String, WatchPartyMember> members;
   final List<WatchPartyMessage> messages;
   final int createdAt;
+  final String? hostPublicKey;
+  final Map<String, Map<String, dynamic>> wrappedKeys;
 
   const WatchPartyRoom({
     required this.roomCode,
@@ -210,7 +246,11 @@ class WatchPartyRoom {
     this.members = const {},
     this.messages = const [],
     required this.createdAt,
+    this.hostPublicKey,
+    this.wrappedKeys = const {},
   });
+
+  bool get isE2eeEnabled => hostPublicKey != null && hostPublicKey!.isNotEmpty;
 
   /// Whether the room requires a PIN to enter.
   bool get isProtectedByPin => pin != null && pin!.trim().isNotEmpty;
@@ -232,6 +272,9 @@ class WatchPartyRoom {
     'members': members.map((k, v) => MapEntry(k, v.toJson())),
     'messages': {for (final m in messages) m.id: m.toJson()},
     'createdAt': createdAt,
+    if (hostPublicKey != null && hostPublicKey!.isNotEmpty)
+      'hostPublicKey': hostPublicKey,
+    if (wrappedKeys.isNotEmpty) 'wrappedKeys': wrappedKeys,
   };
 
   factory WatchPartyRoom.fromJson(Map<dynamic, dynamic> json) {
@@ -294,6 +337,16 @@ class WatchPartyRoom {
         ..addAll(unique);
     }
 
+    final wrappedKeys = <String, Map<String, dynamic>>{};
+    final rawWrapped = json['wrappedKeys'];
+    if (rawWrapped is Map) {
+      rawWrapped.forEach((k, v) {
+        if (v is Map) {
+          wrappedKeys[k.toString()] = Map<String, dynamic>.from(v);
+        }
+      });
+    }
+
     return WatchPartyRoom(
       roomCode: (json['roomCode'] as String?) ?? '',
       hostId: (json['hostId'] as String?) ?? '',
@@ -309,6 +362,8 @@ class WatchPartyRoom {
       members: membersMap,
       messages: messageList,
       createdAt: (json['createdAt'] as num?)?.toInt() ?? 0,
+      hostPublicKey: json['hostPublicKey'] as String?,
+      wrappedKeys: wrappedKeys,
     );
   }
 
@@ -324,6 +379,8 @@ class WatchPartyRoom {
     Map<String, WatchPartyMember>? members,
     List<WatchPartyMessage>? messages,
     int? createdAt,
+    String? hostPublicKey,
+    Map<String, Map<String, dynamic>>? wrappedKeys,
   }) {
     return WatchPartyRoom(
       roomCode: roomCode ?? this.roomCode,
@@ -336,6 +393,8 @@ class WatchPartyRoom {
       members: members ?? this.members,
       messages: messages ?? this.messages,
       createdAt: createdAt ?? this.createdAt,
+      hostPublicKey: hostPublicKey ?? this.hostPublicKey,
+      wrappedKeys: wrappedKeys ?? this.wrappedKeys,
     );
   }
 }

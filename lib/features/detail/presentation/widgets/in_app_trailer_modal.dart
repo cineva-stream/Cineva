@@ -33,9 +33,12 @@ class InAppTrailerModal extends ConsumerStatefulWidget {
   }) {
     return showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black87,
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.5 : 0.87,
+      ),
       transitionAnimationController: AnimationController(
         vsync: Navigator.of(context),
         duration: const Duration(milliseconds: 350),
@@ -136,7 +139,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
     final s = ref.watch(appStringsProvider);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -157,7 +160,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: AppColors.borderFocused,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -214,7 +217,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
                     IconButton(
                       tooltip: 'YouTube',
                       onPressed: _openExternalYouTube,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.open_in_new_rounded,
                         color: AppColors.textSecondary,
                         size: 20,
@@ -247,7 +250,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
                   color: Colors.black,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: AppColors.hairline,
                     width: 1,
                   ),
                 ),
@@ -260,7 +263,7 @@ class _InAppTrailerModalState extends ConsumerState<InAppTrailerModal> {
                       if (_isLoading)
                         Container(
                           color: AppColors.surfaceVariant,
-                          child: const Center(
+                          child: Center(
                             child: CircularProgressIndicator(
                               color: AppColors.primary,
                             ),

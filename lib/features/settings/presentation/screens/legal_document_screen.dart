@@ -36,14 +36,14 @@ class LegalDocumentScreen extends ConsumerWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 20),
           onPressed: () => Navigator.of(context).pop(),
           tooltip: s.tr('Kembali', 'Back', 'वापस'),
         ),
         title: Text(
           doc.title,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
             fontSize: 20,
             letterSpacing: -0.3,
@@ -52,7 +52,7 @@ class LegalDocumentScreen extends ConsumerWidget {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: AppColors.hairline,
             height: 0.8,
           ),
         ),
@@ -72,7 +72,7 @@ class LegalDocumentScreen extends ConsumerWidget {
             Text(
               doc.title,
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 26,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.5,
@@ -105,12 +105,12 @@ class LegalDocumentScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
+                color: AppColors.subtleFill,
                 borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(8),
                   bottomRight: Radius.circular(8),
                 ),
-                border: const Border(
+                border: Border(
                   left: BorderSide(
                     color: AppColors.primary,
                     width: 3.5,
@@ -120,7 +120,7 @@ class LegalDocumentScreen extends ConsumerWidget {
               child: Text(
                 doc.calloutSummary,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: AppColors.textPrimary,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                   height: 1.55,
@@ -142,7 +142,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                 color: AppColors.surfaceVariant.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.subtleFill,
                   width: 0.8,
                 ),
               ),
@@ -151,13 +151,13 @@ class LegalDocumentScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.public_rounded, color: AppColors.primaryLight, size: 16),
+                      Icon(Icons.public_rounded, color: AppColors.primaryLight, size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           s.legalJurisdictionNotice,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -208,7 +208,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                 child: Text(
                   sec.title,
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.2,
@@ -221,7 +221,7 @@ class LegalDocumentScreen extends ConsumerWidget {
           Container(
             height: 1,
             width: double.infinity,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.subtleFill,
           ),
           const SizedBox(height: 12),
 
@@ -250,7 +250,7 @@ class LegalDocumentScreen extends ConsumerWidget {
                       child: Container(
                         width: 5,
                         height: 5,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),

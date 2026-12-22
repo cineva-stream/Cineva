@@ -67,9 +67,13 @@ class OfflineMoviePosterCard extends StatelessWidget {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.black.withValues(alpha: 0.2),
+                              Colors.black.withValues(
+                                alpha: AppColors.isLight ? 0.05 : 0.2,
+                              ),
                               Colors.transparent,
-                              Colors.black.withValues(alpha: 0.78),
+                              Colors.black.withValues(
+                                alpha: AppColors.isLight ? 0.55 : 0.78,
+                              ),
                             ],
                             stops: const [0.0, 0.45, 1.0],
                           ),
@@ -142,7 +146,7 @@ class OfflineMoviePosterCard extends StatelessWidget {
                           Container(
                             width: 26,
                             height: 26,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: AppColors.primary,
                               shape: BoxShape.circle,
                             ),
@@ -165,7 +169,7 @@ class OfflineMoviePosterCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -245,9 +249,13 @@ class OfflineSeriesPosterCard extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.black.withValues(alpha: 0.2),
+                            Colors.black.withValues(
+                              alpha: AppColors.isLight ? 0.05 : 0.2,
+                            ),
                             Colors.transparent,
-                            Colors.black.withValues(alpha: 0.8),
+                            Colors.black.withValues(
+                              alpha: AppColors.isLight ? 0.55 : 0.8,
+                            ),
                           ],
                           stops: const [0.0, 0.45, 1.0],
                         ),
@@ -314,7 +322,7 @@ class OfflineSeriesPosterCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),

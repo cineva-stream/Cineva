@@ -20,7 +20,9 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.75,
+      ),
       builder: (ctx) => const GenreSelectionBottomSheet(),
     );
   }
@@ -40,7 +42,7 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
         ),
         child: Container(
           padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(CinevaTokens.radiusSheet),
@@ -105,7 +107,7 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         child: Text(
                           s.tr('Reset', 'Reset', 'रीसेट'),
-                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -142,7 +144,7 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.primary
-                                  : Colors.white.withValues(alpha: 0.08),
+                                  : AppColors.hairline,
                               width: 1,
                             ),
                             boxShadow: isSelected
@@ -171,7 +173,7 @@ class GenreSelectionBottomSheet extends ConsumerWidget {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                  color: isSelected ? Colors.black : Colors.white,
+                                  color: isSelected ? Colors.black : AppColors.textPrimary,
                                 ),
                               ),
                               if (isSelected) ...[

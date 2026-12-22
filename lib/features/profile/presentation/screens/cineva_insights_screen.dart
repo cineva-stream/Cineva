@@ -69,7 +69,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                   )
                 : s.insightsCaptionCopied,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -100,7 +100,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
           content: Text(
             s.insightsCardSaved,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -125,7 +125,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
         content: Text(
           s.insightsCaptionCopied,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
@@ -165,9 +165,9 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
               context.go('/settings');
             }
           },
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 21,
           ),
         ),
@@ -176,14 +176,14 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             letterSpacing: -0.3,
           ),
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
-            color: Colors.white.withValues(alpha: 0.07),
+            color: AppColors.subtleFill,
             height: 0.8,
           ),
         ),
@@ -298,7 +298,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.07),
+              color: AppColors.subtleFill,
             ),
           ),
           child: Row(
@@ -414,25 +414,25 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: AppColors.hairline,
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (_isSaving)
-                        const SizedBox(
+                        SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                           ),
                         )
                       else
-                        const Icon(
+                        Icon(
                           Icons.download_rounded,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 18,
                         ),
                       const SizedBox(width: 6),
@@ -441,7 +441,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -461,7 +461,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
             color: AppColors.surface.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.07),
+              color: AppColors.subtleFill,
             ),
           ),
           child: Column(
@@ -493,10 +493,10 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.refresh_rounded,
                             size: 14,
-                            color: AppColors.primaryLight,
+                            color: AppColors.primary,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -504,7 +504,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primaryLight,
+                              color: AppColors.primary,
                             ),
                           ),
                         ],
@@ -527,7 +527,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.copy_rounded,
                             size: 13.5,
                             color: AppColors.textSecondary,
@@ -607,7 +607,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: AppColors.subtleFill,
                 ),
               ),
               child: Column(
@@ -622,7 +622,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -631,7 +631,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                         style: GoogleFonts.jetBrainsMono(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.primaryLight,
+                          color: AppColors.primary,
                         ),
                       ),
                     ],
@@ -651,8 +651,8 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                     child: LinearProgressIndicator(
                       value: insights.levelProgress * animVal,
                       minHeight: 5,
-                      backgroundColor: Colors.white.withValues(alpha: 0.08),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
+                      backgroundColor: AppColors.hairline,
+                      valueColor: AlwaysStoppedAnimation<Color>(
                         AppColors.primary,
                       ),
                     ),
@@ -773,7 +773,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.07),
+                    color: AppColors.subtleFill,
                   ),
                 ),
                 child: Column(
@@ -788,7 +788,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -821,7 +821,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                                           width: 40,
                                           height: 56,
                                           color: AppColors.surfaceVariant,
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.movie_rounded,
                                             color: AppColors.textMuted,
                                             size: 18,
@@ -832,7 +832,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                                         width: 40,
                                         height: 56,
                                         color: AppColors.surfaceVariant,
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.movie_rounded,
                                           color: AppColors.textMuted,
                                           size: 18,
@@ -851,7 +851,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 14.5,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.white,
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -876,7 +876,7 @@ class _CinevaInsightsScreenState extends ConsumerState<CinevaInsightsScreen> {
                                 style: GoogleFonts.jetBrainsMono(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primaryLight,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ],
@@ -920,7 +920,7 @@ class _StyleToggleSegment extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.white.withValues(alpha: 0.1)
+              ? AppColors.hairline
               : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
         ),
@@ -930,7 +930,7 @@ class _StyleToggleSegment extends StatelessWidget {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : AppColors.textSecondary,
+            color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
           ),
         ),
       ),
@@ -959,7 +959,7 @@ class _CleanMetricCard extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.07),
+          color: AppColors.subtleFill,
         ),
       ),
       child: Column(
@@ -967,7 +967,7 @@ class _CleanMetricCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primaryLight, size: 16),
+              Icon(icon, color: AppColors.primary, size: 16),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -991,7 +991,7 @@ class _CleanMetricCard extends StatelessWidget {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 24,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 3),
@@ -1108,7 +1108,7 @@ class _InteractiveWeeklyChartCardState
         border: Border.all(
           color: hasFocus
               ? AppColors.primary.withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.07),
+              : AppColors.subtleFill,
         ),
       ),
       child: Column(
@@ -1130,7 +1130,7 @@ class _InteractiveWeeklyChartCardState
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1177,7 +1177,7 @@ class _InteractiveWeeklyChartCardState
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryLight,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -1231,7 +1231,7 @@ class _InteractiveWeeklyChartCardState
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: isHighlighted
-                                  ? AppColors.primaryLight
+                                  ? AppColors.primary
                                   : AppColors.textMuted,
                             ),
                           ),
@@ -1243,9 +1243,9 @@ class _InteractiveWeeklyChartCardState
                             height: 64 * animatedRatio,
                             decoration: BoxDecoration(
                               gradient: isHighlighted
-                                  ? const LinearGradient(
+                                  ? LinearGradient(
                                       colors: [
-                                        AppColors.primaryLight,
+                                        AppColors.primary,
                                         AppColors.primary,
                                       ],
                                       begin: Alignment.topCenter,
@@ -1254,7 +1254,7 @@ class _InteractiveWeeklyChartCardState
                                   : null,
                               color: isHighlighted
                                   ? null
-                                  : Colors.white.withValues(alpha: 0.16),
+                                  : AppColors.hairline,
                               borderRadius: BorderRadius.circular(7),
                               boxShadow: isFocused
                                   ? [
@@ -1277,7 +1277,7 @@ class _InteractiveWeeklyChartCardState
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: isHighlighted
-                                  ? Colors.white
+                                  ? AppColors.textPrimary
                                   : AppColors.textSecondary,
                             ),
                           ),

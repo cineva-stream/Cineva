@@ -77,11 +77,10 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
 
     return Container(
       width: width,
-      decoration: const BoxDecoration(color: AppColors.chromeRail),
+      decoration: BoxDecoration(color: AppColors.chromeRail),
       child: Stack(
         children: [
-          // Quiet 1px right hairline border
-          const Positioned(
+          Positioned(
             top: 0,
             bottom: 0,
             right: 0,
@@ -103,7 +102,10 @@ class _AdaptiveNavRailState extends ConsumerState<AdaptiveNavRail> {
                   // Top App Brand Logo (pinned at the top, centered horizontally)
                   Center(
                     child: Image.asset(
-                      'assets/images/logo_cineva.png',
+                      (Theme.of(context).brightness == Brightness.light ||
+                              AppColors.isLight)
+                          ? 'assets/images/logo_cineva_light.png'
+                          : 'assets/images/logo_cineva.png',
                       width: widget.isTv ? 44 : 40,
                       height: widget.isTv ? 44 : 40,
                       fit: BoxFit.contain,

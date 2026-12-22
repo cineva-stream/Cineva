@@ -77,7 +77,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
                 color: AppColors.primary,
                 size: 20,
@@ -87,7 +87,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                 child: Text(
                   s.autoBackupSuccessToast,
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -102,7 +102,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             result.errorMessage!,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
           ),
         ),
       );
@@ -122,7 +122,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
                 color: AppColors.primary,
                 size: 20,
@@ -135,7 +135,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                     result.historyCount,
                   ),
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -158,7 +158,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             s.autoBackupDeletedToast,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -191,9 +191,9 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 19,
           ),
           onPressed: () {
@@ -209,7 +209,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -256,7 +256,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                 Divider(
                   height: 1,
                   thickness: 1,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                 ),
                 ...AutoBackupFrequency.values.map((freq) {
                   final isSelected = _frequency == freq;
@@ -266,7 +266,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                       InkWell(
                         onTap: () => _selectFrequency(freq),
                         splashColor: Colors.transparent,
-                        highlightColor: Colors.white.withValues(alpha: 0.03),
+                        highlightColor: AppColors.subtleFill,
                         hoverColor: Colors.transparent,
                         focusColor: Colors.transparent,
                         child: Padding(
@@ -289,7 +289,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                                             : FontWeight.w500,
                                         color: isSelected
                                             ? AppColors.primary
-                                            : Colors.white,
+                                            : AppColors.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -308,7 +308,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                                 ),
                               ),
                               if (isSelected)
-                                const Icon(
+                                Icon(
                                   Icons.check_rounded,
                                   color: AppColors.primary,
                                   size: 22,
@@ -320,7 +320,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                       Divider(
                         height: 1,
                         thickness: 1,
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: AppColors.hairline,
                       ),
                     ],
                   );
@@ -411,10 +411,10 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                 Divider(
                   height: 1,
                   thickness: 1,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                 ),
                 if (_isLoadingFiles)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(
                       child: SizedBox(
@@ -453,7 +453,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Iconsax.document_code,
                                 color: AppColors.primary,
                                 size: 20,
@@ -470,7 +470,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.white,
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -503,9 +503,9 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                               ),
                               IconButton(
                                 onPressed: () => _deleteFile(entry),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
-                                  color: Colors.white38,
+                                  color: AppColors.textMuted,
                                   size: 19,
                                 ),
                               ),
@@ -515,7 +515,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
                         Divider(
                           height: 1,
                           thickness: 1,
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.hairline,
                         ),
                       ],
                     );
@@ -551,7 +551,7 @@ class _AutoBackupScreenState extends ConsumerState<AutoBackupScreen> {
           style: GoogleFonts.jetBrainsMono(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: highlightValue ? AppColors.primary : Colors.white,
+            color: highlightValue ? AppColors.primary : AppColors.textPrimary,
           ),
         ),
       ],

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../remote_config/data/services/provider_control_service.dart';
 import '../models/provider_stream_models.dart';
 import 'scraper_api_service.dart';
 import 'vixsrc_stream_service.dart';
@@ -242,10 +243,15 @@ class ProviderLoaderService {
     ),
   ];
 
-  /// Retrieves the ordered list of streaming providers (Direct VixSrc + Scraper Cluster).
+  /// Retrieves the ordered list of streaming providers (Direct VixSrc + Scraper Cluster),
+  /// dynamically applying live remote kill-switch and priority overrides.
   Future<List<VideoProvider>> getAvailableProviders({bool forceRefresh = false}) async {
+    await ProviderControlService.ensureFreshConfig(force: forceRefresh);
     if (_cachedProviders != null && !forceRefresh) {
-      return _cachedProviders!;
+      return ProviderControlService.current.filterAndSort(
+        _cachedProviders!,
+        (p) => p.apiId ?? p.codeName,
+      );
     }
 
     final list = <VideoProvider>[
@@ -300,7 +306,10 @@ class ProviderLoaderService {
     }
 
     _cachedProviders = list;
-    return list;
+    return ProviderControlService.current.filterAndSort(
+      list,
+      (p) => p.apiId ?? p.codeName,
+    );
   }
 
   static const Set<String> _animeOnlyProviderIds = {
@@ -365,42 +374,60 @@ class ProviderLoaderService {
     return null;
   }
 
-  /// Loads stream specifically from a selected provider (e.g. from user manual server switch).
+  /// Loads stream specifically from a selected provider (e.g. from user manual server switch)
+  /// and records anonymous health telemetry for every attempt.
   Future<ProviderLoadResult> loadFromProvider({
     required VideoProvider provider,
     required int tmdbId,
     int? season,
     int? episode,
   }) async {
-    switch (provider.type) {
-      case VideoProviderType.directVixSrc:
-        return VixSrcStreamService.loadProviderResult(
-          tmdbId: tmdbId,
-          season: season,
-          episode: episode,
-        );
-
-      case VideoProviderType.scraperApi:
-        final apiId = provider.apiId;
-        if (apiId == null || apiId.isEmpty) {
-          return const ProviderLoadResult(errorMessage: 'Provider API ID is missing');
-        }
-
-        final isTv = season != null && episode != null;
-        if (isTv) {
-          return _scraperApi.loadTVEpisode(
-            providerId: apiId,
-            tvId: tmdbId,
-            seasonNumber: season,
-            episodeNumber: episode,
+    ProviderLoadResult result;
+    try {
+      switch (provider.type) {
+        case VideoProviderType.directVixSrc:
+          result = await VixSrcStreamService.loadProviderResult(
+            tmdbId: tmdbId,
+            season: season,
+            episode: episode,
           );
-        } else {
-          return _scraperApi.loadMovie(
-            providerId: apiId,
-            movieId: tmdbId,
-          );
-        }
+          break;
+
+        case VideoProviderType.scraperApi:
+          final apiId = provider.apiId;
+          if (apiId == null || apiId.isEmpty) {
+            return const ProviderLoadResult(errorMessage: 'Provider API ID is missing');
+          }
+
+          final isTv = season != null && episode != null;
+          if (isTv) {
+            result = await _scraperApi.loadTVEpisode(
+              providerId: apiId,
+              tvId: tmdbId,
+              seasonNumber: season,
+              episodeNumber: episode,
+            );
+          } else {
+            result = await _scraperApi.loadMovie(
+              providerId: apiId,
+              movieId: tmdbId,
+            );
+          }
+          break;
+      }
+    } catch (e) {
+      ProviderControlService.recordProviderOutcome(
+        providerId: provider.apiId ?? provider.codeName,
+        success: false,
+      );
+      rethrow;
     }
+
+    ProviderControlService.recordProviderOutcome(
+      providerId: provider.apiId ?? provider.codeName,
+      success: result.hasPlayableStreams,
+    );
+    return result;
   }
 }
 

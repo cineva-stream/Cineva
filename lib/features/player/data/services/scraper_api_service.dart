@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../../../core/constants/app_env.dart';
-
 import '../../../../core/network/dio_client.dart';
+import '../../../remote_config/data/services/provider_control_service.dart';
 import '../models/provider_stream_models.dart';
 
 /// Service client for the FlixQuest Multi-Provider Scraper Cluster.
@@ -15,16 +15,27 @@ import '../models/provider_stream_models.dart';
 /// and `CINEVA_SCRAPER_FALLBACK_URL`) with zero hardcoded URLs in source code.
 class ScraperApiService {
   static String get defaultScraperUrl {
+    final override = ProviderControlService.current.primaryScraperUrlOverride;
+    if (override.isNotEmpty) return override;
     return AppEnv.cinevaScraperApiUrl.trim();
   }
 
   static List<String> get defaultScraperInstances {
+    final remotePrimary = _normalizeBaseUrl(
+      ProviderControlService.current.primaryScraperUrlOverride,
+    );
+    final remoteFallback = _normalizeBaseUrl(
+      ProviderControlService.current.fallbackScraperUrlOverride,
+    );
     final primary = _normalizeBaseUrl(AppEnv.cinevaScraperApiUrl);
     final fallback = _normalizeBaseUrl(AppEnv.cinevaScraperFallbackUrl);
-    return [
-      if (primary.isNotEmpty) primary,
-      if (fallback.isNotEmpty && fallback != primary) fallback,
-    ];
+    final ordered = <String>[];
+    for (final candidate in [remotePrimary, remoteFallback, primary, fallback]) {
+      if (candidate.isNotEmpty && !ordered.contains(candidate)) {
+        ordered.add(candidate);
+      }
+    }
+    return ordered;
   }
 
   final String _baseUrl;
@@ -48,9 +59,10 @@ class ScraperApiService {
     Duration? timeout,
   ]) async {
     final instances = <String>[
-      if (_baseUrl.isNotEmpty) _baseUrl,
       for (final s in defaultScraperInstances)
-        if (s.isNotEmpty && s != _baseUrl) s,
+        if (s.isNotEmpty) s,
+      if (_baseUrl.isNotEmpty && !defaultScraperInstances.contains(_baseUrl))
+        _baseUrl,
     ];
 
     if (instances.isEmpty) {

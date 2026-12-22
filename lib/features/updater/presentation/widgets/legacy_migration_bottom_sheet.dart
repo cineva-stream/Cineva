@@ -28,9 +28,12 @@ class LegacyMigrationBottomSheet extends ConsumerStatefulWidget {
     if (!context.mounted) return;
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.78),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.78,
+      ),
       builder: (context) => LegacyMigrationBottomSheet(scenario: scenario),
     );
   }
@@ -115,7 +118,7 @@ class _LegacyMigrationBottomSheetState
                       height: 4.5,
                       margin: const EdgeInsets.only(bottom: 18),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
+                        color: AppColors.borderFocused,
                         borderRadius: BorderRadius.circular(2.5),
                       ),
                     ),
@@ -171,7 +174,7 @@ class _LegacyMigrationBottomSheetState
                               isOldApp
                                   ? Icons.stars_rounded
                                   : Icons.verified_user_rounded,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               size: 26,
                             ),
                           ),
@@ -221,7 +224,7 @@ class _LegacyMigrationBottomSheetState
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18.5,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       letterSpacing: -0.2,
                       height: 1.25,
                     ),
@@ -258,10 +261,10 @@ class _LegacyMigrationBottomSheetState
                           title: s.migrationFeature1Title,
                           desc: s.migrationFeature1Desc,
                         ),
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
                           child: Divider(
-                            color: Colors.white10,
+                            color: AppColors.subtleFill,
                             height: 1,
                             thickness: 0.6,
                           ),
@@ -272,10 +275,10 @@ class _LegacyMigrationBottomSheetState
                           title: s.migrationFeature2Title,
                           desc: s.migrationFeature2Desc,
                         ),
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
                           child: Divider(
-                            color: Colors.white10,
+                            color: AppColors.subtleFill,
                             height: 1,
                             thickness: 0.6,
                           ),
@@ -399,12 +402,12 @@ class _LegacyMigrationBottomSheetState
                               AppColors.primary.withValues(alpha: 0.5),
                         ),
                         icon: _isProcessing
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                             : const Icon(
@@ -485,7 +488,7 @@ class _LegacyMigrationBottomSheetState
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 1.5),

@@ -120,13 +120,13 @@ class _AvatarCropScreenState extends ConsumerState<AvatarCropScreen> {
         actions: [
           IconButton(
             tooltip: s.cropRotateTooltip,
-            icon: const Icon(Icons.rotate_90_degrees_cw_rounded,
+            icon: Icon(Icons.rotate_90_degrees_cw_rounded,
                 color: AppColors.primary, size: 22),
             onPressed: _rotateImage,
           ),
           IconButton(
             tooltip: s.cropResetTooltip,
-            icon: const Icon(Icons.refresh_rounded,
+            icon: Icon(Icons.refresh_rounded,
                 color: AppColors.textSecondary, size: 22),
             onPressed: _resetTransform,
           ),

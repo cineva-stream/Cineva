@@ -26,7 +26,9 @@ class UpdateDetailModal extends ConsumerStatefulWidget {
     return showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.75,
+      ),
       builder: (context) => UpdateDetailModal(info: info),
     );
   }
@@ -327,7 +329,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                         color: AppColors.primary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.system_update_rounded,
                         color: AppColors.primary,
                         size: 20,
@@ -346,7 +348,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
-                                    color: Colors.white,
+                                    color: AppColors.textPrimary,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -391,7 +393,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.textMuted),
+                      icon: Icon(Icons.close_rounded, size: 20, color: AppColors.textMuted),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                       tooltip: s.updateCloseModal,
@@ -409,7 +411,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.translate_rounded, size: 14, color: AppColors.primary),
+                          Icon(Icons.translate_rounded, size: 14, color: AppColors.primary),
                           const SizedBox(width: 6),
                           Text(
                             _isTranslating
@@ -432,15 +434,15 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: AppColors.hairline,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: Colors.white12, width: 0.8),
+                              border: Border.all(color: AppColors.hairline, width: 0.8),
                             ),
                             child: Text(
                               _showTranslated ? s.updateOriginalText : s.updateTranslatedText,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10.5,
-                                color: Colors.white70,
+                                color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -450,7 +452,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                   ),
                 ),
 
-              const Divider(color: Colors.white12, height: 1),
+              Divider(color: AppColors.hairline, height: 1),
 
               // ── Changelog Scrollable Body ──
               Flexible(
@@ -463,7 +465,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const SizedBox(
+                                SizedBox(
                                   width: 24,
                                   height: 24,
                                   child: CircularProgressIndicator(
@@ -487,7 +489,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                 ),
               ),
 
-              const Divider(color: Colors.white12, height: 1),
+              Divider(color: AppColors.hairline, height: 1),
 
               // ── Bottom Action Bar ──
               Padding(
@@ -515,7 +517,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
                               color: AppColors.surfaceVariant,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.12),
+                                color: AppColors.hairline,
                                 width: 0.6,
                               ),
                             ),
@@ -609,7 +611,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
         h1: GoogleFonts.plusJakartaSans(
           fontSize: 16,
           fontWeight: FontWeight.w700,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         h2: GoogleFonts.plusJakartaSans(
           fontSize: 14.5,
@@ -624,7 +626,7 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
         p: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           height: 1.55,
-          color: Colors.white.withValues(alpha: 0.88),
+          color: AppColors.textSecondary,
         ),
         listBullet: GoogleFonts.plusJakartaSans(
           fontSize: 13,
@@ -634,12 +636,12 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
         strong: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         em: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontStyle: FontStyle.italic,
-          color: Colors.white70,
+          color: AppColors.textSecondary,
         ),
         a: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
@@ -649,23 +651,23 @@ class _UpdateDetailModalState extends ConsumerState<UpdateDetailModal> {
         code: GoogleFonts.jetBrainsMono(
           fontSize: 11.5,
           color: AppColors.primaryLight,
-          backgroundColor: Colors.white.withValues(alpha: 0.08),
+          backgroundColor: AppColors.hairline,
         ),
         codeblockDecoration: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white12, width: 0.8),
+          border: Border.all(color: AppColors.hairline, width: 0.8),
         ),
         blockquoteDecoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
+          color: AppColors.subtleFill,
           borderRadius: BorderRadius.circular(4),
-          border: const Border(
+          border: Border(
             left: BorderSide(color: AppColors.primary, width: 3),
           ),
         ),
-        horizontalRuleDecoration: const BoxDecoration(
+        horizontalRuleDecoration: BoxDecoration(
           border: Border(
-            top: BorderSide(color: Colors.white12, width: 1.0),
+            top: BorderSide(color: AppColors.hairline, width: 1.0),
           ),
         ),
       ),

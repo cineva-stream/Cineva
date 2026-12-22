@@ -274,7 +274,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: AppColors.primary,
                               shape: BoxShape.circle,
                             ),
@@ -315,16 +315,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ref.read(searchHistoryProvider.notifier).addQuery(clean);
                   }
                 },
-                style: const TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: AppColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: s.searchHint,
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
                     color: AppColors.textMuted,
                   ),
                   suffixIcon: query.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Iconsax.close_circle,
                             color: AppColors.textMuted,
                             size: 20,
@@ -489,10 +489,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               color: AppColors.background,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.16),
+                                color: AppColors.hairline,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.close_rounded,
                               size: 14,
                               color: AppColors.primary,
@@ -674,7 +674,7 @@ class _FilterChip extends StatelessWidget {
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.14),
+                : AppColors.hairline,
             width: isSelected ? 1.3 : 1.0,
           ),
         ),
@@ -729,7 +729,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Iconsax.clock,
                         size: 16,
                         color: AppColors.primary,
@@ -740,7 +740,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -782,7 +782,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.hairline,
                           width: 0.8,
                         ),
                       ),
@@ -793,7 +793,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Iconsax.clock,
                             size: 12,
                             color: AppColors.textMuted,
@@ -812,7 +812,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                             onTap: () => ref
                                 .read(searchHistoryProvider.notifier)
                                 .removeQuery(q),
-                            child: const Icon(
+                            child: Icon(
                               Icons.close_rounded,
                               size: 14,
                               color: AppColors.textMuted,
@@ -830,7 +830,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
             // ── 2. PILIH SESUAI PLATFORM ──
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.subscriptions_rounded,
                   size: 17,
                   color: AppColors.primary,
@@ -844,7 +844,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -918,7 +918,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
             // ── 3. SERING DICARI (MOVIES & TV SERIES) ──
             Row(
               children: [
-                const Icon(
+                Icon(
                   Iconsax.trend_up,
                   size: 17,
                   color: AppColors.primary,
@@ -932,7 +932,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
@@ -963,7 +963,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: AppColors.hairline,
                               width: 0.8,
                             ),
                           ),
@@ -1087,12 +1087,12 @@ class _SearchDiscoveryView extends ConsumerWidget {
           borderRadius: isCardStyle ? BorderRadius.circular(12) : null,
           border: isCardStyle
               ? Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                   width: 0.8,
                 )
               : Border(
                   bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.hairline,
                     width: 0.8,
                   ),
                 ),
@@ -1150,7 +1150,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1173,8 +1173,8 @@ class _SearchDiscoveryView extends ConsumerWidget {
                           isMovie ? s.searchBadgeMovie : s.searchBadgeTv,
                           style: GoogleFonts.plusJakartaSans(
                             color: isMovie
-                                ? AppColors.primaryLight
-                                : Colors.blue.shade300,
+                                ? AppColors.primary
+                                : AppColors.info,
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.4,
@@ -1192,7 +1192,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                       ],
-                      const Icon(
+                      Icon(
                         Icons.star_rounded,
                         size: 12,
                         color: AppColors.star,
@@ -1213,7 +1213,7 @@ class _SearchDiscoveryView extends ConsumerWidget {
             ),
 
             // Quick Play / Arrow Action
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(right: 4),
               child: Icon(
                 Iconsax.play_cricle,
@@ -1243,11 +1243,17 @@ class _SearchDiscoveryView extends ConsumerWidget {
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: AppColors.hairline,
+            width: 1.0,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.22),
+              color: Colors.black.withValues(
+                alpha: AppColors.isLight ? 0.08 : 0.22,
+              ),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1390,7 +1396,7 @@ class _MovieSearchCard extends ConsumerWidget {
                           Container(color: AppColors.surfaceVariant),
                       errorWidget: (_, _, _) => Container(
                         color: AppColors.surfaceVariant,
-                        child: const Icon(
+                        child: Icon(
                           Icons.movie,
                           color: AppColors.textMuted,
                         ),
@@ -1439,7 +1445,7 @@ class _MovieSearchCard extends ConsumerWidget {
             movie.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: AppColors.textPrimary,
@@ -1447,11 +1453,11 @@ class _MovieSearchCard extends ConsumerWidget {
           ),
           Row(
             children: [
-              const Icon(Icons.star, size: 12, color: AppColors.star),
+              Icon(Icons.star, size: 12, color: AppColors.star),
               const SizedBox(width: 3),
               Text(
                 movie.voteAverage.toStringAsFixed(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: AppColors.textMuted,
                 ),
@@ -1460,7 +1466,7 @@ class _MovieSearchCard extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Text(
                   movie.year,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
@@ -1578,7 +1584,7 @@ class _TvSearchCard extends ConsumerWidget {
                           Container(color: AppColors.surfaceVariant),
                       errorWidget: (_, _, _) => Container(
                         color: AppColors.surfaceVariant,
-                        child: const Icon(Icons.tv, color: AppColors.textMuted),
+                        child: Icon(Icons.tv, color: AppColors.textMuted),
                       ),
                     ),
                     if (isPreferred)
@@ -1624,7 +1630,7 @@ class _TvSearchCard extends ConsumerWidget {
             tv.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: AppColors.textPrimary,
@@ -1632,11 +1638,11 @@ class _TvSearchCard extends ConsumerWidget {
           ),
           Row(
             children: [
-              const Icon(Icons.star, size: 12, color: AppColors.star),
+              Icon(Icons.star, size: 12, color: AppColors.star),
               const SizedBox(width: 3),
               Text(
                 tv.voteAverage.toStringAsFixed(1),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: AppColors.textMuted,
                 ),
@@ -1645,7 +1651,7 @@ class _TvSearchCard extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Text(
                   tv.year,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
@@ -1698,7 +1704,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.movie_rounded,
                         size: 16,
                         color: AppColors.primary,
@@ -1709,7 +1715,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1724,7 +1730,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                         ),
                         child: Text(
                           '${movies.length}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -1761,11 +1767,11 @@ class _AllSearchResultsView extends ConsumerWidget {
 
             // ── Section Divider ──
             if (movies.isNotEmpty && tvShows.isNotEmpty)
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Divider(
-                    color: Colors.white10,
+                    color: AppColors.subtleFill,
                     height: 1,
                     indent: 16,
                     endIndent: 16,
@@ -1780,7 +1786,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.tv_rounded,
                         size: 16,
                         color: AppColors.primary,
@@ -1791,7 +1797,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1807,7 +1813,7 @@ class _AllSearchResultsView extends ConsumerWidget {
                         child: Text(
                           '${tvShows.length}',
                           style: TextStyle(
-                            color: Colors.blue.shade300,
+                            color: AppColors.info,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),

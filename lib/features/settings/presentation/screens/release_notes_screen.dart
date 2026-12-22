@@ -36,9 +36,9 @@ class ReleaseNotesScreen extends ConsumerWidget {
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 19,
           ),
           onPressed: () {
@@ -54,7 +54,7 @@ class ReleaseNotesScreen extends ConsumerWidget {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -80,7 +80,7 @@ class ReleaseNotesScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const Divider(
+                Divider(
                   height: 1,
                   thickness: 1,
                   color: AppColors.hairline,
@@ -165,7 +165,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
                     child: Container(
                       width: 1.5,
                       margin: const EdgeInsets.symmetric(vertical: 6),
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: AppColors.hairline,
                     ),
                   ),
               ],
@@ -189,7 +189,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: isLatest ? AppColors.primary : Colors.white,
+                          color: isLatest ? AppColors.primary : AppColors.textPrimary,
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -228,7 +228,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
                               shape: BoxShape.circle,
                               color: isLatest
                                   ? AppColors.primary.withValues(alpha: 0.85)
-                                  : Colors.white.withValues(alpha: 0.45),
+                                  : AppColors.textMuted,
                             ),
                           ),
                           Expanded(
@@ -237,7 +237,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w400,
-                                color: Colors.white.withValues(alpha: 0.88),
+                                color: AppColors.textSecondary,
                                 height: 1.4,
                               ),
                             ),
@@ -280,7 +280,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
         child: Container(
           width: 10,
           height: 10,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppColors.primary,
           ),
@@ -296,7 +296,7 @@ class _ReleaseTimelineNode extends StatelessWidget {
         shape: BoxShape.circle,
         color: AppColors.background,
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.35),
+          color: AppColors.textMuted,
           width: 1.5,
         ),
       ),

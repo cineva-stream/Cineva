@@ -201,7 +201,7 @@ class TvDetailScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Iconsax.warning_2,
                       size: 48,
                       color: AppColors.textMuted,
@@ -439,9 +439,15 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                       end: Alignment.centerRight,
                       stops: const [0.0, 0.40, 0.70, 1.0],
                       colors: [
-                        Colors.black.withValues(alpha: 0.95),
-                        Colors.black.withValues(alpha: 0.82),
-                        Colors.black.withValues(alpha: 0.25),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.96)
+                            : Colors.black.withValues(alpha: 0.95),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.86)
+                            : Colors.black.withValues(alpha: 0.82),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.30)
+                            : Colors.black.withValues(alpha: 0.25),
                         Colors.transparent,
                       ],
                     ),
@@ -472,7 +478,9 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                       end: Alignment.bottomCenter,
                       stops: const [0.0, 0.25],
                       colors: [
-                        Colors.black.withValues(alpha: 0.6),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.72)
+                            : Colors.black.withValues(alpha: 0.6),
                         Colors.transparent,
                       ],
                     ),
@@ -491,16 +499,20 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
+                        color: AppColors.isLight
+                            ? AppColors.surface.withValues(alpha: 0.92)
+                            : Colors.black.withValues(alpha: 0.6),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: AppColors.borderFocused,
                           width: 1,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back,
-                        color: Colors.white,
+                        color: AppColors.isLight
+                            ? AppColors.textPrimary
+                            : Colors.white,
                         size: 22,
                       ),
                     ),
@@ -526,7 +538,9 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.7),
+                                  color: Colors.black.withValues(
+                                    alpha: AppColors.isLight ? 0.22 : 0.7,
+                                  ),
                                   blurRadius: 28,
                                   offset: const Offset(0, 10),
                                 ),
@@ -539,7 +553,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                 ),
                               ],
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.15),
+                                color: AppColors.hairline,
                                 width: 1.2,
                               ),
                             ),
@@ -568,7 +582,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 34,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: AppColors.textPrimary,
                                     height: 1.15,
                                     letterSpacing: -0.6,
                                   ),
@@ -583,7 +597,9 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 14,
                                       fontStyle: FontStyle.italic,
-                                      color: AppColors.primaryLight,
+                                      color: AppColors.isLight
+                                          ? AppColors.primary
+                                          : AppColors.primaryLight,
                                     ),
                                   ),
                                 ],
@@ -613,7 +629,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.star_rounded,
                                             color: AppColors.star,
                                             size: 16,
@@ -621,13 +637,13 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                           const SizedBox(width: 4),
                                           Text(
                                             voteAverage.toStringAsFixed(1),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 13,
-                                              color: Colors.white,
+                                              color: AppColors.textPrimary,
                                             ),
                                           ),
-                                          const Text(
+                                          Text(
                                             ' / 10',
                                             style: TextStyle(
                                               color: AppColors.textMuted,
@@ -644,9 +660,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.1,
-                                        ),
+                                        color: AppColors.subtleFillStrong,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Text(
@@ -654,7 +668,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                           numberOfSeasons,
                                           numberOfEpisodes,
                                         ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textSecondary,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
@@ -669,16 +683,14 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.1,
-                                          ),
+                                          color: AppColors.subtleFillStrong,
                                           borderRadius: BorderRadius.circular(
                                             8,
                                           ),
                                         ),
                                         child: Text(
                                           firstAirYear,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -693,21 +705,17 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.1,
-                                        ),
+                                        color: AppColors.subtleFillStrong,
                                         borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.2,
-                                          ),
+                                          color: AppColors.borderFocused,
                                           width: 0.8,
                                         ),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         '4K UHD',
                                         style: TextStyle(
-                                          color: Colors.white,
+                                          color: AppColors.textPrimary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -736,14 +744,12 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               borderRadius:
                                                   BorderRadius.circular(16),
                                               border: Border.all(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.1,
-                                                ),
+                                                color: AppColors.hairline,
                                               ),
                                             ),
                                             child: Text(
                                               g,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
                                                 color: AppColors.textSecondary,
                                               ),
@@ -773,21 +779,17 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               vertical: 14,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.10,
-                                              ),
+                                              color: AppColors.surfaceVariant,
                                               borderRadius:
                                                   BorderRadius.circular(14),
                                               border: Border.all(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.16,
-                                                ),
+                                                color: AppColors.hairline,
                                               ),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const Icon(
+                                                Icon(
                                                   Icons.schedule_rounded,
                                                   color: AppColors.textMuted,
                                                   size: 20,
@@ -847,7 +849,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  const Icon(
+                                                  Icon(
                                                     Icons.play_arrow_rounded,
                                                     color: AppColors
                                                         .primaryActionFg,
@@ -936,10 +938,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                               .withValues(
                                                                 alpha: 0.15,
                                                               )
-                                                        : Colors.white
-                                                              .withValues(
-                                                                alpha: 0.12,
-                                                              ),
+                                                        : AppColors.surface,
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                           12,
@@ -950,10 +949,8 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                                 .withValues(
                                                                   alpha: 0.6,
                                                                 )
-                                                          : Colors.white
-                                                                .withValues(
-                                                                  alpha: 0.2,
-                                                                ),
+                                                          : AppColors
+                                                                .borderFocused,
                                                       width: 1,
                                                     ),
                                                   ),
@@ -964,7 +961,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                               .bookmark_border_rounded,
                                                     color: isInWatchlist
                                                         ? AppColors.primary
-                                                        : Colors.white,
+                                                        : AppColors.textPrimary,
                                                     size: 22,
                                                   ),
                                                 ),
@@ -1011,8 +1008,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                 width: 48,
                                                 height: 48,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.12),
+                                                  color: AppColors.surface,
                                                   borderRadius:
                                                       BorderRadius.circular(12),
                                                   border: Border.all(
@@ -1060,9 +1056,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               width: 48,
                                               height: 48,
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.12,
-                                                ),
+                                                color: AppColors.surface,
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                                 border: Border.all(
@@ -1071,7 +1065,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                   width: 1,
                                                 ),
                                               ),
-                                              child: const Icon(
+                                              child: Icon(
                                                 Iconsax.people,
                                                 color: AppColors.primary,
                                                 size: 21,
@@ -1106,19 +1100,18 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                 width: 48,
                                                 height: 48,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.12),
+                                                  color: AppColors.surface,
                                                   borderRadius:
                                                       BorderRadius.circular(12),
                                                   border: Border.all(
-                                                    color: Colors.white
-                                                        .withValues(alpha: 0.2),
+                                                    color:
+                                                        AppColors.borderFocused,
                                                     width: 1,
                                                   ),
                                                 ),
-                                                child: const Icon(
+                                                child: Icon(
                                                   Icons.download_rounded,
-                                                  color: Colors.white,
+                                                  color: AppColors.textPrimary,
                                                   size: 22,
                                                 ),
                                               ),
@@ -1150,20 +1143,18 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               width: 48,
                                               height: 48,
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.12,
-                                                ),
+                                                color: AppColors.surface,
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                                 border: Border.all(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.2),
+                                                  color:
+                                                      AppColors.borderFocused,
                                                   width: 1,
                                                 ),
                                               ),
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.share_rounded,
-                                                color: Colors.white,
+                                                color: AppColors.textPrimary,
                                                 size: 20,
                                               ),
                                             ),
@@ -1205,7 +1196,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -1238,7 +1229,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -1287,7 +1278,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                     style: TextStyle(
                                       color: isSelected
                                           ? Colors.black
-                                          : Colors.white,
+                                          : AppColors.textPrimary,
                                       fontWeight: isSelected
                                           ? FontWeight.w700
                                           : FontWeight.w500,
@@ -1314,7 +1305,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                         );
 
                         return epAsync.when(
-                          loading: () => const Center(
+                          loading: () => Center(
                             child: Padding(
                               padding: EdgeInsets.symmetric(vertical: 32),
                               child: CircularProgressIndicator(
@@ -1330,7 +1321,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Iconsax.info_circle,
                                   color: AppColors.textMuted,
                                 ),
@@ -1338,7 +1329,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                 Expanded(
                                   child: Text(
                                     s.detailEpisodesUnavailable,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 13,
                                     ),
@@ -1369,7 +1360,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                   s.detailNoEpisodesInSeason(
                                     _selectedSeasonNumber,
                                   ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textMuted,
                                     fontSize: 13,
                                   ),
@@ -1436,9 +1427,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               14,
                                             ),
                                             border: Border.all(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.08,
-                                              ),
+                                              color: AppColors.hairline,
                                               width: 1,
                                             ),
                                           ),
@@ -1477,7 +1466,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                             height: 80,
                                                             color: AppColors
                                                                 .surfaceElevated,
-                                                            child: const Icon(
+                                                            child: Icon(
                                                               Icons
                                                                   .movie_outlined,
                                                               color: AppColors
@@ -1496,7 +1485,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                             ),
                                                         shape: BoxShape.circle,
                                                       ),
-                                                      child: const Icon(
+                                                      child: Icon(
                                                         Icons
                                                             .play_arrow_rounded,
                                                         color:
@@ -1520,7 +1509,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: GoogleFonts.plusJakartaSans(
-                                                        color: Colors.white,
+                                                        color: AppColors.textPrimary,
                                                         fontWeight:
                                                             FontWeight.w700,
                                                         fontSize: 13,
@@ -1533,7 +1522,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                             epRuntime > 0) ...[
                                                           Text(
                                                             '${epRuntime}m',
-                                                            style: const TextStyle(
+                                                            style: TextStyle(
                                                               color: AppColors
                                                                   .primaryLight,
                                                               fontSize: 11,
@@ -1542,7 +1531,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                                       .w600,
                                                             ),
                                                           ),
-                                                          const Text(
+                                                          Text(
                                                             '  •  ',
                                                             style: TextStyle(
                                                               color: AppColors
@@ -1555,7 +1544,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                             .isNotEmpty)
                                                           Text(
                                                             epAirDate,
-                                                            style: const TextStyle(
+                                                            style: TextStyle(
                                                               color: AppColors
                                                                   .textMuted,
                                                               fontSize: 11,
@@ -1573,7 +1562,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                       maxLines: 2,
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         color: AppColors
                                                             .textSecondary,
                                                         fontSize: 11,
@@ -1605,7 +1594,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -1651,7 +1640,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               )
                                             : null,
                                         child: profilePath == null
-                                            ? const Icon(
+                                            ? Icon(
                                                 Icons.person,
                                                 color: AppColors.textMuted,
                                               )
@@ -1663,7 +1652,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.textPrimary,
@@ -1674,7 +1663,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           color: AppColors.textMuted,
                                         ),
@@ -1738,12 +1727,19 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: AppColors.isLight
+                    ? AppColors.surface.withValues(alpha: 0.92)
+                    : Colors.black.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
+                border: AppColors.isLight
+                    ? Border.all(color: AppColors.hairline, width: 1)
+                    : null,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppColors.isLight
+                    ? AppColors.textPrimary
+                    : Colors.white,
                 size: 20,
               ),
             ),
@@ -1796,7 +1792,9 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.65),
+                            color: Colors.black.withValues(
+                              alpha: AppColors.isLight ? 0.22 : 0.65,
+                            ),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),
@@ -1850,7 +1848,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                           const SizedBox(height: 12),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.star,
                                 color: AppColors.star,
                                 size: 18,
@@ -1863,7 +1861,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                   fontSize: 16,
                                 ),
                               ),
-                              const Text(
+                              Text(
                                 ' / 10',
                                 style: TextStyle(
                                   color: AppColors.textMuted,
@@ -1878,7 +1876,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                               numberOfSeasons,
                               numberOfEpisodes,
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 14,
                             ),
@@ -1887,7 +1885,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                             const SizedBox(height: 4),
                             Text(
                               firstAirDate.substring(0, 4),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textMuted,
                                 fontSize: 14,
                               ),
@@ -1920,7 +1918,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                             ),
                             child: Text(
                               g,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
                               ),
@@ -2043,7 +2041,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                 border: Border.all(
                                   color: isInWatchlist
                                       ? AppColors.primary.withValues(alpha: 0.6)
-                                      : Colors.white.withValues(alpha: 0.12),
+                                      : AppColors.hairline,
                                   width: 1.5,
                                 ),
                               ),
@@ -2058,7 +2056,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                   key: ValueKey(isInWatchlist),
                                   color: isInWatchlist
                                       ? AppColors.primary
-                                      : Colors.white,
+                                      : AppColors.textPrimary,
                                   size: 26,
                                 ),
                               ),
@@ -2157,13 +2155,13 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                               ),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.hairline,
                                 width: 1.2,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Iconsax.people,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               size: 22,
                             ),
                           ),
@@ -2204,13 +2202,13 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                 ),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.14),
+                                  color: AppColors.hairline,
                                   width: 1.2,
                                 ),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.download_rounded,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 size: 22,
                               ),
                             ),
@@ -2249,13 +2247,13 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                               ),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.hairline,
                                 width: 1.2,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.share_rounded,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               size: 21,
                             ),
                           ),
@@ -2294,7 +2292,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Iconsax.video_play,
                           color: AppColors.primary,
                           size: 22,
@@ -2308,7 +2306,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                     ),
                     Text(
                       '${s.detailSeason} $_selectedSeasonNumber',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -2359,7 +2357,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                 style: TextStyle(
                                   color: isSelected
                                       ? Colors.black
-                                      : Colors.white,
+                                      : AppColors.textPrimary,
                                   fontWeight: isSelected
                                       ? FontWeight.w700
                                       : FontWeight.w500,
@@ -2386,7 +2384,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                     );
 
                     return epAsync.when(
-                      loading: () => const Center(
+                      loading: () => Center(
                         child: Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
                           child: CircularProgressIndicator(
@@ -2402,7 +2400,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Iconsax.info_circle,
                               color: AppColors.textMuted,
                             ),
@@ -2410,7 +2408,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                             Expanded(
                               child: Text(
                                 s.detailEpisodesUnavailable,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 13,
                                 ),
@@ -2439,7 +2437,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                             ),
                             child: Text(
                               s.detailNoEpisodesInSeason(_selectedSeasonNumber),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textMuted,
                                 fontSize: 13,
                               ),
@@ -2452,7 +2450,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: episodes.length,
                           separatorBuilder: (_, _) => Divider(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColors.hairline,
                             height: 1,
                             thickness: 0.8,
                           ),
@@ -2526,7 +2524,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               width: 116,
                                               height: 74,
                                               color: AppColors.surface,
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.tv_rounded,
                                                 color: AppColors.textMuted,
                                                 size: 24,
@@ -2572,7 +2570,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               ),
                                               child: Text(
                                                 'EP $epNum',
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: AppColors.primary,
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.w700,
@@ -2594,8 +2592,8 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                         children: [
                                           Text(
                                             '$epNum. $epName',
-                                            style: const TextStyle(
-                                              color: Colors.white,
+                                            style: TextStyle(
+                                              color: AppColors.textPrimary,
                                               fontSize: 14,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -2609,7 +2607,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                   epRuntime > 0)
                                                 Text(
                                                   '$epRuntime ${s.isIndonesian ? 'mnt' : 'min'}',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     color:
                                                         AppColors.textSecondary,
                                                     fontSize: 11,
@@ -2618,7 +2616,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               if (epRuntime != null &&
                                                   epRuntime > 0 &&
                                                   epAirDate.isNotEmpty)
-                                                const Text(
+                                                Text(
                                                   ' • ',
                                                   style: TextStyle(
                                                     color: AppColors.textMuted,
@@ -2628,7 +2626,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                               if (epAirDate.isNotEmpty)
                                                 Text(
                                                   epAirDate,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     color: AppColors.textMuted,
                                                     fontSize: 11,
                                                   ),
@@ -2643,9 +2641,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                       ? overview
                                                       : s.detailNoSynopsis),
                                             style: TextStyle(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.65,
-                                              ),
+                                              color: AppColors.textSecondary,
                                               fontSize: 12,
                                               height: 1.35,
                                             ),
@@ -2666,16 +2662,12 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                           vertical: 5,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.08,
-                                          ),
+                                          color: AppColors.surfaceVariant,
                                           borderRadius: BorderRadius.circular(
                                             8,
                                           ),
                                           border: Border.all(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.14,
-                                            ),
+                                            color: AppColors.hairline,
                                           ),
                                         ),
                                         child: Text(
@@ -2716,7 +2708,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                 runtimeMinutes: epRuntime ?? 45,
                                               );
                                             },
-                                            icon: const Icon(
+                                            icon: Icon(
                                               Icons.download_rounded,
                                               size: 20,
                                               color: AppColors.primary,
@@ -2738,7 +2730,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                                 width: 0.8,
                                               ),
                                             ),
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.play_arrow_rounded,
                                               color: AppColors.primary,
                                               size: 18,
@@ -2804,7 +2796,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                           )
                                         : null,
                                     child: profilePath == null
-                                        ? const Icon(
+                                        ? Icon(
                                             Icons.person,
                                             color: AppColors.textMuted,
                                           )
@@ -2816,7 +2808,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       color: AppColors.textPrimary,
                                     ),
@@ -2826,7 +2818,7 @@ class _TvDetailContentState extends ConsumerState<_TvDetailContent> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10,
                                       color: AppColors.textMuted,
                                     ),

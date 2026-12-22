@@ -117,11 +117,11 @@ class _DesktopWindowCaptionState extends State<DesktopWindowCaption>
                       child: widget.title != null
                           ? Text(
                               widget.title!,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white.withValues(alpha: 0.6),
-                              ),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textSecondary,
+                                ),
                             )
                           : const SizedBox.shrink(),
                     ),
@@ -189,7 +189,7 @@ class _CaptionButtonState extends State<_CaptionButton> {
   Widget build(BuildContext context) {
     final hoverColor = widget.isClose
         ? const Color(0xFFE81123)
-        : Colors.white.withValues(alpha: 0.12);
+        : AppColors.subtleFillStrong;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -209,7 +209,7 @@ class _CaptionButtonState extends State<_CaptionButton> {
             size: widget.iconSize,
             color: _isHovered && widget.isClose
                 ? Colors.white
-                : Colors.white.withValues(alpha: 0.85),
+                : AppColors.textPrimary.withValues(alpha: 0.85),
           ),
         ),
       ),

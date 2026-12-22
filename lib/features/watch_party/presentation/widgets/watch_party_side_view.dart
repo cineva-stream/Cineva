@@ -189,14 +189,14 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
 
     return Column(
       children: [
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
 
         // ── Minimalist Tab Bar Switcher ──
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 14),
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: AppColors.subtleFill,
             borderRadius: BorderRadius.circular(12),
           ),
           child: TabBar(
@@ -208,7 +208,7 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
               borderRadius: BorderRadius.circular(10),
             ),
             indicatorSize: TabBarIndicatorSize.tab,
-            labelColor: Colors.white,
+            labelColor: Colors.black,
             unselectedLabelColor: AppColors.textSecondary,
             labelStyle: const TextStyle(
               fontWeight: FontWeight.w700,
@@ -284,9 +284,9 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Row(
               children: [
@@ -301,7 +301,7 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                             fit: BoxFit.cover,
                             placeholder: (_, _) => Container(
                               color: AppColors.surfaceVariant,
-                              child: const Center(
+                              child: Center(
                                 child: SizedBox(
                                   width: 14,
                                   height: 14,
@@ -314,7 +314,7 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                             ),
                             errorWidget: (_, _, _) => Container(
                               color: AppColors.surfaceVariant,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.movie_rounded,
                                 color: AppColors.textSecondary,
                               ),
@@ -322,14 +322,14 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                           )
                         : Container(
                             color: AppColors.surfaceVariant,
-                            child: const Icon(
+                            child: Icon(
                               Icons.movie_rounded,
                               color: AppColors.textSecondary,
                             ),
                           ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,8 +338,8 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                         media.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 13.5,
                         ),
@@ -350,7 +350,7 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                           episodeSubtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
@@ -362,7 +362,7 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                         media.mediaType == 'tv'
                             ? s.watchPartyTvSeries
                             : s.watchPartyMovie,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11,
                         ),
@@ -379,8 +379,8 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
           // Host Display Name
           Text(
             s.watchPartyNickname,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -388,13 +388,13 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
           const SizedBox(height: 6),
           TextField(
             controller: _hostNameController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: s.watchPartyNicknameHint,
-              hintStyle: const TextStyle(color: AppColors.textSecondary),
+              hintStyle: TextStyle(color: AppColors.textSecondary),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
-              prefixIcon: const Icon(
+              fillColor: AppColors.subtleFill,
+              prefixIcon: Icon(
                 Iconsax.user,
                 size: 16,
                 color: AppColors.primary,
@@ -416,12 +416,12 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _allowGuestControl
                     ? AppColors.primary.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.08),
+                    : AppColors.hairline,
               ),
             ),
             child: Material(
@@ -429,18 +429,18 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
               child: CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppColors.primary,
-                checkColor: Colors.white,
+                checkColor: AppColors.textPrimary,
                 title: Text(
                   s.watchPartyAllowGuestControl,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 subtitle: Text(
                   s.watchPartyAllowGuestControlSubtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 10.5,
                   ),
@@ -453,18 +453,18 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
             ),
           ),
 
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
 
           // Optional Room PIN Toggle Checkbox (User Requested!)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _usePin
-                    ? Colors.amber.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.08),
+                    ? AppColors.primary.withValues(alpha: 0.5)
+                    : AppColors.hairline,
               ),
             ),
             child: Column(
@@ -473,26 +473,26 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                   color: Colors.transparent,
                   child: CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: const Color(0xFFFFB300),
+                    activeColor: AppColors.primary,
                     checkColor: Colors.black,
                     secondary: Icon(
                       Icons.lock_outline_rounded,
                       size: 20,
                       color: _usePin
-                          ? const Color(0xFFFFB300)
+                          ? AppColors.primary
                           : AppColors.textSecondary,
                     ),
                     title: Text(
                       s.watchPartyUsePin,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
                       s.watchPartyUsePinDesc,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10.5,
                       ),
@@ -504,14 +504,14 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                   ),
                 ),
                 if (_usePin) ...[
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   TextField(
                     controller: _createPinController,
                     keyboardType: TextInputType.number,
                     maxLength: 4,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 6.0,
@@ -523,17 +523,17 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: s.watchPartyPinHint,
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                         color: AppColors.textSecondary,
                         letterSpacing: 1.0,
                         fontSize: 12,
                       ),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
-                      prefixIcon: const Icon(
+                      fillColor: AppColors.subtleFill,
+                      prefixIcon: Icon(
                         Icons.pin_rounded,
                         size: 16,
-                        color: Color(0xFFFFB300),
+                        color: AppColors.primary,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -561,7 +561,7 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
               onPressed: _isSubmitting ? null : _handleCreateRoom,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -569,12 +569,12 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                 shadowColor: AppColors.primary.withValues(alpha: 0.5),
               ),
               icon: _isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     )
                   : const Icon(Icons.play_arrow_rounded, size: 20),
@@ -604,33 +604,33 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
           // Room Code Input
           Text(
             s.watchPartyRoomCode,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           TextField(
             controller: _roomCodeController,
             textCapitalization: TextCapitalization.characters,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 17,
               fontWeight: FontWeight.bold,
               letterSpacing: 3.0,
             ),
             decoration: InputDecoration(
               hintText: s.watchPartyRoomCodeHint,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12.5,
                 letterSpacing: 1.0,
               ),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
-              prefixIcon: const Icon(
+              fillColor: AppColors.subtleFill,
+              prefixIcon: Icon(
                 Iconsax.key,
                 size: 18,
                 color: AppColors.primary,
@@ -657,8 +657,8 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                 s.watchPartyPin,
                 style: TextStyle(
                   color: _joinRequiresPin
-                      ? const Color(0xFFFFB300)
-                      : Colors.white,
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -679,8 +679,8 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
             keyboardType: TextInputType.number,
             maxLength: 4,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.bold,
               letterSpacing: 6.0,
@@ -692,24 +692,24 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
             decoration: InputDecoration(
               counterText: '',
               hintText: s.watchPartyPinHint,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 color: AppColors.textSecondary,
                 letterSpacing: 1.0,
                 fontSize: 12,
               ),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: AppColors.subtleFill,
               prefixIcon: Icon(
                 Icons.lock_outline_rounded,
                 size: 16,
                 color: _joinRequiresPin
-                    ? const Color(0xFFFFB300)
+                    ? AppColors.primary
                     : AppColors.primary,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: _joinRequiresPin
-                    ? const BorderSide(color: Color(0xFFFFB300))
+                    ? BorderSide(color: AppColors.primary)
                     : BorderSide.none,
               ),
               contentPadding: const EdgeInsets.symmetric(
@@ -724,25 +724,25 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
           // Guest Mode / Display Name Input
           Text(
             '${s.watchPartyNickname} (Guest Mode)',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           TextField(
             controller: _guestNameController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: s.watchPartyNicknameHint,
-              hintStyle: const TextStyle(color: AppColors.textSecondary),
+              hintStyle: TextStyle(color: AppColors.textSecondary),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
-              prefixIcon: const Icon(
+              fillColor: AppColors.subtleFill,
+              prefixIcon: Icon(
                 Iconsax.user,
                 size: 16,
-                color: Color(0xFF64B5F6),
+                color: AppColors.info,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -761,25 +761,25 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF64B5F6).withValues(alpha: 0.08),
+              color: AppColors.info.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF64B5F6).withValues(alpha: 0.25),
+                color: AppColors.info.withValues(alpha: 0.28),
               ),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline_rounded,
                   size: 16,
-                  color: Color(0xFF64B5F6),
+                  color: AppColors.info,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     s.watchPartyGuestPrompt,
-                    style: const TextStyle(
-                      color: Color(0xFF90CAF9),
+                    style: TextStyle(
+                      color: AppColors.info,
                       fontSize: 11,
                       height: 1.3,
                     ),
@@ -799,7 +799,7 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
               onPressed: _isSubmitting ? null : _handleJoinRoom,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -807,12 +807,12 @@ class _WatchPartySideViewState extends ConsumerState<WatchPartySideView>
                 shadowColor: AppColors.primary.withValues(alpha: 0.5),
               ),
               icon: _isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     )
                   : const Icon(Icons.login_rounded, size: 20),

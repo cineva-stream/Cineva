@@ -3370,5 +3370,159 @@ class AppStrings {
     'Could not submit rating. Please check your connection and try again.',
     'रेटिंग भेजी नहीं जा सकी। कृपया कनेक्शन जाँचकर फिर प्रयास करें।',
   );
+
+  String get watchPartyE2eeActive => tr(
+    'Terenkripsi End-to-End',
+    'End-to-End Encrypted',
+    'एंड-टू-एंड एन्क्रिप्टेड',
+  );
+  String get watchPartyE2eeSecuring => tr(
+    'Mengamankan kunci obrolan...',
+    'Securing chat key...',
+    'चैट कुंजी सुरक्षित हो रही है...',
+  );
+  String get watchPartyE2eeDecryptError => tr(
+    'Pesan terenkripsi tidak dapat dibuka',
+    'Encrypted message could not be decrypted',
+    'एन्क्रिप्टेड संदेश खोला नहीं जा सका',
+  );
+
+  String get settingsReleaseReminders => tr(
+    'Pengingat Rilis Watchlist',
+    'Watchlist Release Reminders',
+    'वॉचलिस्ट रिलीज़ रिमाइंडर',
+  );
+  String get settingsReleaseRemindersDesc => tr(
+    'Beri tahu saat episode baru atau film di Watchlist tayang hari ini',
+    'Notify when a new episode or movie in your Watchlist releases today',
+    'जब आपकी वॉचलिस्ट का नया एपिसोड या फ़िल्म आज रिलीज़ हो तो सूचित करें',
+  );
+  String get releaseReminderNotifTitle => tr(
+    'Tayang Hari Ini di Watchlist',
+    'Releasing Today on Watchlist',
+    'वॉचलिस्ट में आज रिलीज़',
+  );
+  String releaseReminderEpisodeBody(String title) => tr(
+    'Episode baru $title sudah tayang hari ini.',
+    'A new episode of $title airs today.',
+    '$title का नया एपिसोड आज प्रसारित हो रहा है।',
+  );
+  String releaseReminderMovieBody(String title) => tr(
+    'Film $title resmi rilis hari ini.',
+    '$title releases today.',
+    '$title आज रिलीज़ हो रही है।',
+  );
+  String get releaseReminderBannerTitle => tr(
+    'Tayang Hari Ini',
+    'Releasing Today',
+    'आज रिलीज़ हो रहा है',
+  );
+
+  String get settingsAppTheme => tr('Tema Aplikasi', 'App Theme', 'ऐप थीम');
+  String get settingsAppThemeDesc => tr(
+    'Pilih tampilan Gelap, Cerah, atau ikuti tema sistem (pemutar video tetap gelap)',
+    'Choose Dark, Light, or follow system theme (video player stays dark)',
+    'डार्क, लाइट या सिस्टम थीम चुनें (वीडियो प्लेयर डार्क रहेगा)',
+  );
+  String get themeDark => tr('Gelap', 'Dark', 'डार्क');
+  String get themeLight => tr('Cerah', 'Light', 'लाइट');
+  String get themeSystem => tr('Ikuti Sistem', 'System Default', 'सिस्टम डिफ़ॉल्ट');
+  String get themeLightDevWarningTitle => tr(
+    'Tema Cerah Masih Dikembangkan',
+    'Light Theme Under Development',
+    'लाइट थीम अभी विकसित की जा रही है',
+  );
+  String get themeLightDevWarningMessage => tr(
+    'Tema cerah saat ini masih dalam proses pengembangan. Apabila ditemukan elemen, teks, atau tata letak yang tidak normal karena tema cerah, mohon segera laporkan kepada kami melalui menu "Kirim Masukan".',
+    'The light theme is currently still under development. If you notice any abnormal element, text, or layout caused by the light theme, please report it to us promptly through the "Share Your Thoughts" menu.',
+    'लाइट थीम वर्तमान में विकास के अधीन है। यदि लाइट थीम के कारण कोई तत्व, टेक्स्ट या लेआउट असामान्य दिखाई देता है, तो कृपया "सुझाव भेजें" मेनू के माध्यम से हमें तुरंत रिपोर्ट करें।',
+  );
+  String get themeLightDevWarningOkBtn => tr(
+    'Mengerti',
+    'Got It',
+    'समझ गया',
+  );
+
+  String get nextEpTimingTitle => tr(
+    'Atur Waktu Next Episode',
+    'Set Next Episode Timing',
+    'अगला एपिसोड समय सेट करें',
+  );
+  String get nextEpTimingSubtitle => tr(
+    'Serial ini belum ada di database Cineva. Bantu tandai kapan kredit akhir mulai agar episode berikutnya muncul tepat waktu untuk semua pengguna.',
+    'This series isn\'t in Cineva\'s timing database yet. Help mark when ending credits start so Next Episode appears on time for everyone.',
+    'यह सीरीज़ अभी Cineva डेटाबेस में नहीं है। बताएं कि क्रेडिट कब शुरू होते हैं ताकि अगला एपिसोड सही समय पर दिखे।',
+  );
+  String get nextEpTimingMarkNow => tr(
+    'Tandai Posisi Sekarang',
+    'Mark Current Position',
+    'वर्तमान समय चिह्नित करें',
+  );
+  String get nextEpTimingManualLabel => tr(
+    'Atau atur manual (sebelum selesai)',
+    'Or set manually (before end)',
+    'या मैन्युअल सेट करें (अंत से पहले)',
+  );
+  String get nextEpTimingApplySeries => tr(
+    'Terapkan untuk seluruh serial ini',
+    'Apply to entire series',
+    'पूरी सीरीज़ पर लागू करें',
+  );
+  String get nextEpTimingApplySeason => tr(
+    'Khusus season ini saja',
+    'This season only',
+    'केवल इस सीज़न के लिए',
+  );
+  String get nextEpTimingSubmit => tr(
+    'Kirim & Terapkan',
+    'Submit & Apply',
+    'भेजें और लागू करें',
+  );
+  String get nextEpTimingSkip => tr('Lewati', 'Skip', 'छोड़ें');
+  String get nextEpTimingChip => tr('Atur waktu?', 'Set timing?', 'समय सेट करें?');
+  String nextEpTimingSavedToast(String formatted) => tr(
+    'Terima kasih! Next Episode serial ini diatur $formatted sebelum selesai.',
+    'Thanks! Next Episode for this series is now set to $formatted before end.',
+    'धन्यवाद! इस सीरीज़ का अगला एपिसोड अंत से $formatted पहले दिखेगा।',
+  );
+  String get nextEpTimingOutOfRange => tr(
+    'Rentang waktu harus antara 10 detik hingga 5 menit sebelum selesai.',
+    'Timing must be between 10 seconds and 5 minutes before the end.',
+    'समय अंत से 10 सेकंड और 5 मिनट के बीच होना चाहिए।',
+  );
+
+  String get settingsSkipIntro => tr('Lewati Intro', 'Skip Intro', 'इंट्रो स्किप करें');
+  String get settingsSkipIntroDesc => tr(
+    'Tampilkan tombol Lewati Intro pada film dan serial TV (default +1 menit jika belum ada data komunitas)',
+    'Show Skip Intro button on movies and TV shows (defaults to +1 min until community timestamps are available)',
+    'फ़िल्मों और टीवी शो में इंट्रो स्किप बटन दिखाएँ (समुदाय समय न होने पर डिफ़ॉल्ट +1 मिनट)',
+  );
+  String get skipIntroLabel => tr('Lewati Intro', 'Skip Intro', 'इंट्रो स्किप करें');
+  String get skipIntroDefaultLabel =>
+      tr('Lewati Intro (+1m)', 'Skip Intro (+1m)', 'इंट्रो स्किप (+1m)');
+  String get skipIntroSetChip => tr('Atur intro?', 'Set intro?', 'इंट्रो सेट करें?');
+  String get skipIntroPanelTitle =>
+      tr('Atur Waktu Skip Intro', 'Set Skip Intro Timing', 'इंट्रो समय सेट करें');
+  String get skipIntroPanelSubtitle => tr(
+    'Judul ini belum ada di database Skip Intro Cineva. Cukup tandai menit berakhirnya intro (atau awal & akhir) agar langsung melompat tepat waktu untuk semua penonton.',
+    'This title isn\'t in Cineva\'s Skip Intro database yet. Simply mark when the intro ends (or start & end) so future viewers skip straight to the scene.',
+    'यह शीर्षक अभी Cineva के स्किप इंट्रो डेटाबेस में नहीं है। बस इंट्रो खत्म होने का समय चिह्नित करें ताकि सभी दर्शक सीधे मुख्य दृश्य पर जा सकें।',
+  );
+  String get skipIntroMarkEndOnly =>
+      tr('Tandai Akhir Intro Sekarang', 'Mark Intro End Now', 'इंट्रो समाप्ति चिह्नित करें');
+  String get skipIntroMarkStart =>
+      tr('Tandai Awal (Opsional)', 'Mark Start (Optional)', 'शुरुआत चिह्नित करें (वैकल्पिक)');
+  String get skipIntroStartField => tr('Mulai (opsional)', 'Start (optional)', 'शुरुआत (वैकल्पिक)');
+  String get skipIntroEndField => tr('Selesai di menit:detik', 'Jump to (min:sec)', 'यहाँ जाएँ (मिनट:सेकंड)');
+  String get skipIntroOutOfRange => tr(
+    'Akhir intro harus antara 00:10 hingga 15:00 dan lebih besar dari waktu mulai.',
+    'Intro end must be between 00:10 and 15:00 and greater than start time.',
+    'इंट्रो समाप्ति 00:10 से 15:00 के बीच और शुरुआत से अधिक होनी चाहिए।',
+  );
+  String skipIntroSavedToast(String target) => tr(
+    'Terima kasih! Skip Intro disimpan — lompat langsung ke $target.',
+    'Thanks! Skip Intro saved — jumps straight to $target.',
+    'धन्यवाद! स्किप इंट्रो सहेजा गया — सीधे $target पर जाएगा।',
+  );
 }
 

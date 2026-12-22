@@ -215,14 +215,14 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    const Icon(Icons.live_tv_rounded, color: AppColors.primary, size: 18),
+                    Icon(Icons.live_tv_rounded, color: AppColors.primary, size: 18),
                     const SizedBox(width: 8),
                     Text(
                       'Pilih Saluran TV',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -290,7 +290,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                         style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted),
                       ),
                       trailing: isCurrent
-                          ? const Icon(Icons.play_circle_fill_rounded,
+                          ? Icon(Icons.play_circle_fill_rounded,
                               color: AppColors.primary, size: 18)
                           : null,
                       onTap: () {
@@ -356,7 +356,7 @@ class _LivePlayerScreenState extends ConsumerState<LivePlayerScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const CircularProgressIndicator(
+                      CircularProgressIndicator(
                         color: AppColors.primary,
                         strokeWidth: 2.5,
                       ),

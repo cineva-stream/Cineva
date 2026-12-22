@@ -40,7 +40,9 @@ class WatchPartyJoinBanner extends ConsumerWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.65,
+      ),
       builder: (ctx) => const _WatchPartyJoinSheet(),
     );
   }
@@ -98,7 +100,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                   Container(
                     width: 6,
                     height: 6,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
@@ -114,7 +116,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                     ),
                   ),
                   const Spacer(),
-                  const Icon(
+                  Icon(
                     Iconsax.people,
                     color: AppColors.textMuted,
                     size: 18,
@@ -162,7 +164,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.login_rounded,
                       size: 16,
                       color: AppColors.textPrimary,
@@ -219,7 +221,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Iconsax.people,
                   color: AppColors.textSecondary,
                   size: 18,
@@ -228,7 +230,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
@@ -275,7 +277,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.login_rounded,
                     size: 14,
                     color: AppColors.textPrimary,
@@ -337,7 +339,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(CinevaTokens.radiusControl),
                 border: Border.all(color: AppColors.hairline, width: 1.0),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   Iconsax.people,
                   color: AppColors.textPrimary,
@@ -371,7 +373,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                       Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
@@ -416,7 +418,7 @@ class WatchPartyJoinBanner extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.login_rounded,
                         size: 14,
                         color: AppColors.textPrimary,
@@ -582,14 +584,16 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
       padding: EdgeInsets.only(bottom: keyboardInset),
       child: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
-          color: Color(0xFF14141B),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black54,
+              color: Colors.black.withValues(
+                alpha: AppColors.isLight ? 0.14 : 0.54,
+              ),
               blurRadius: 28,
-              offset: Offset(0, -6),
+              offset: const Offset(0, -6),
             ),
           ],
         ),
@@ -609,7 +613,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: AppColors.borderFocused,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -626,7 +630,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                     color: AppColors.primary.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Iconsax.people,
                       color: AppColors.primary,
@@ -644,7 +648,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Text(
@@ -668,7 +672,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
@@ -676,7 +680,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
               controller: _codeController,
               textCapitalization: TextCapitalization.characters,
               style: GoogleFonts.jetBrainsMono(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 2.0,
@@ -693,8 +697,8 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                   letterSpacing: 1.0,
                 ),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
-                prefixIcon: const Icon(
+                fillColor: AppColors.subtleFill,
+                prefixIcon: Icon(
                   Iconsax.key,
                   size: 18,
                   color: AppColors.primary,
@@ -706,18 +710,18 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: AppColors.hairline,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: AppColors.hairline,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
+                  borderSide: BorderSide(
                     color: AppColors.primary,
                     width: 1.4,
                   ),
@@ -737,8 +741,8 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: _requiresPin
-                        ? const Color(0xFFFFB300)
-                        : Colors.white,
+                        ? AppColors.primary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 if (!_requiresPin)
@@ -758,7 +762,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
               maxLength: 4,
               textAlign: TextAlign.center,
               style: GoogleFonts.jetBrainsMono(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
                 letterSpacing: 6.0,
@@ -776,7 +780,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                   letterSpacing: 1.0,
                 ),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: AppColors.subtleFill,
                 prefixIcon: Icon(
                   Icons.lock_outline_rounded,
                   size: 18,
@@ -793,7 +797,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                   borderSide: BorderSide(
                     color: _requiresPin
                         ? const Color(0xFFFFB300)
-                        : Colors.white.withValues(alpha: 0.1),
+                        : AppColors.hairline,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
@@ -801,7 +805,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                   borderSide: BorderSide(
                     color: _requiresPin
                         ? const Color(0xFFFFB300)
-                        : Colors.white.withValues(alpha: 0.1),
+                        : AppColors.hairline,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
@@ -823,13 +827,13 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
             TextField(
               controller: _nameController,
-              style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary, fontSize: 13),
               decoration: InputDecoration(
                 hintText: s.watchPartyNicknameHint,
                 hintStyle: GoogleFonts.plusJakartaSans(
@@ -837,8 +841,8 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                   fontSize: 12,
                 ),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
-                prefixIcon: const Icon(
+                fillColor: AppColors.subtleFill,
+                prefixIcon: Icon(
                   Iconsax.user,
                   size: 18,
                   color: AppColors.textMuted,
@@ -850,18 +854,18 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: AppColors.hairline,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: AppColors.hairline,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(
+                  borderSide: BorderSide(
                     color: AppColors.primary,
                     width: 1.4,
                   ),
@@ -913,7 +917,7 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                 onPressed: _isSearching ? null : _handleJoin,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Colors.black,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -921,12 +925,12 @@ class _WatchPartyJoinSheetState extends ConsumerState<_WatchPartyJoinSheet> {
                   shadowColor: AppColors.primary.withValues(alpha: 0.5),
                 ),
                 icon: _isSearching
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       )
                     : const Icon(Icons.play_circle_fill_rounded, size: 20),

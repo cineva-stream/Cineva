@@ -8,6 +8,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
+import '../../data/services/watch_party_service.dart';
 import '../../domain/models/watch_party_room.dart';
 import '../providers/watch_party_provider.dart';
 
@@ -101,14 +102,14 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E26),
+        backgroundColor: AppColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text(
           isHost
               ? s.watchPartyEndRoomConfirmTitle
               : s.watchPartyLeaveConfirm,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -116,20 +117,20 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
           isHost
               ? s.watchPartyEndRoomConfirmDesc
               : s.watchPartyLeaveConfirmDesc,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               s.dialogCancel,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
+              foregroundColor: Colors.black,
             ),
             onPressed: () {
               Navigator.of(ctx).pop();
@@ -158,8 +159,8 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
 
     final s = ref.watch(appStringsProvider);
     final isHost = watchPartyState.isHost;
+    final e2eeReady = ref.read(watchPartyServiceProvider).isE2eeReady;
 
-    // Autoscroll when new messages appear
     if (room.messages.length != _lastMessageCount) {
       _lastMessageCount = room.messages.length;
       _scrollToBottom();
@@ -171,24 +172,23 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
         child: Container(
           width: 340,
           decoration: BoxDecoration(
-            color: const Color(0xFF121217).withValues(alpha: 0.94),
+            color: AppColors.surface.withValues(alpha: 0.94),
             border: Border(
               left: BorderSide(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: AppColors.subtleFillStrong,
                 width: 1,
               ),
             ),
           ),
           child: Column(
             children: [
-              // ── 1. Top Panel Header ──
               Container(
                 padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.25),
+                  color: Colors.black.withValues(alpha: AppColors.isLight ? 0.12 : 0.25),
                   border: Border(
                     bottom: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                     ),
                   ),
                 ),
@@ -197,7 +197,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Iconsax.people,
                           size: 18,
                           color: AppColors.primary,
@@ -205,8 +205,8 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                         const SizedBox(width: 8),
                         Text(
                           s.watchPartyTitle,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),
@@ -234,7 +234,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                                   .toggleChatPanel(false);
                             }
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
                             size: 18,
                             color: AppColors.textSecondary,
@@ -243,7 +243,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
 
                     // Room Code Pill + PIN Badge + Member Count
                     SingleChildScrollView(
@@ -272,15 +272,15 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                                 children: [
                                   Text(
                                     room.roomCode,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 1.2,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  const Icon(
+                                  Icon(
                                     Icons.copy_rounded,
                                     size: 13,
                                     color: AppColors.primary,
@@ -297,25 +297,25 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.amber.withValues(alpha: 0.16),
+                                color: AppColors.primary.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: Colors.amber.withValues(alpha: 0.4),
+                                  color: AppColors.primary.withValues(alpha: 0.4),
                                 ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.lock_rounded,
                                     size: 12,
-                                    color: Colors.amberAccent,
+                                    color: AppColors.primary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     isHost ? 'PIN: ${room.pin}' : 'PIN',
-                                    style: const TextStyle(
-                                      color: Colors.amberAccent,
+                                    style: TextStyle(
+                                      color: AppColors.primary,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 0.8,
@@ -325,7 +325,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                               ),
                             ),
                           ],
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6),
                           InkWell(
                             onTap: () => _shareRoomLink(room, s),
                             borderRadius: BorderRadius.circular(8),
@@ -336,13 +336,11 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                               ),
                               decoration: BoxDecoration(
                                 color: room.isProtectedByPin
-                                    ? const Color(0xFFFFD54F).withValues(alpha: 0.16)
-                                    : AppColors.primary.withValues(alpha: 0.18),
+                                    ? AppColors.primary.withValues(alpha: 0.14)
+                                    : AppColors.primary.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: room.isProtectedByPin
-                                      ? const Color(0xFFFFD54F).withValues(alpha: 0.45)
-                                      : AppColors.primary.withValues(alpha: 0.45),
+                                  color: AppColors.primary.withValues(alpha: 0.45),
                                 ),
                               ),
                               child: Row(
@@ -353,9 +351,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                                         ? Icons.lock_rounded
                                         : Icons.share_rounded,
                                     size: 12,
-                                    color: room.isProtectedByPin
-                                        ? const Color(0xFFFFD54F)
-                                        : AppColors.primary,
+                                    color: AppColors.primary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
@@ -363,9 +359,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                                         ? s.watchPartyShareLocked
                                         : s.watchPartyShare,
                                     style: TextStyle(
-                                      color: room.isProtectedByPin
-                                          ? const Color(0xFFFFD54F)
-                                          : AppColors.primaryLight,
+                                      color: AppColors.primary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -381,7 +375,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: AppColors.hairline,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Row(
@@ -390,7 +384,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                                 Container(
                                   width: 7,
                                   height: 7,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: Color(0xFF4CAF50),
                                     shape: BoxShape.circle,
                                   ),
@@ -398,7 +392,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                                 const SizedBox(width: 5),
                                 Text(
                                   s.watchPartyOnlineCount(room.members.length),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 11,
                                   ),
@@ -409,11 +403,39 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                         ],
                       ),
                     ),
+                    if (room.isE2eeEnabled) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            e2eeReady
+                                ? Icons.lock_outline_rounded
+                                : Icons.sync_lock_rounded,
+                            size: 12,
+                            color: e2eeReady
+                                ? AppColors.success
+                                : AppColors.primary,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            e2eeReady
+                                ? s.watchPartyE2eeActive
+                                : s.watchPartyE2eeSecuring,
+                            style: TextStyle(
+                              color: e2eeReady
+                                  ? AppColors.success
+                                  : AppColors.primary,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
 
-              // ── 2. Host Permission Toggle Checkbox (User Requested!) ──
               if (isHost)
                 Container(
                   margin: const EdgeInsets.fromLTRB(10, 8, 10, 4),
@@ -422,12 +444,12 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: AppColors.subtleFill,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: room.allowGuestControl
                           ? AppColors.primary.withValues(alpha: 0.4)
-                          : Colors.white.withValues(alpha: 0.08),
+                          : AppColors.hairline,
                     ),
                   ),
                   child: Row(
@@ -435,7 +457,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                       Checkbox(
                         value: room.allowGuestControl,
                         activeColor: AppColors.primary,
-                        checkColor: Colors.white,
+                        checkColor: Colors.black,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                         onChanged: (val) {
@@ -448,8 +470,8 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                       Expanded(
                         child: Text(
                           s.watchPartyAllowGuestControl,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -466,25 +488,25 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withValues(alpha: 0.1),
+                    color: AppColors.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Colors.amber.withValues(alpha: 0.3),
+                      color: AppColors.primary.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lock_outline_rounded,
                         size: 13,
-                        color: Colors.amberAccent,
+                        color: AppColors.primary,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           s.watchPartyHostOnlyControlNotice,
-                          style: const TextStyle(
-                            color: Colors.amberAccent,
+                          style: TextStyle(
+                            color: AppColors.primary,
                             fontSize: 10.5,
                           ),
                         ),
@@ -493,7 +515,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                   ),
                 ),
 
-              // ── 3. Realtime Messages Stream ──
               Expanded(
                 child: Builder(
                   builder: (context) {
@@ -522,14 +543,13 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                 ),
               ),
 
-              // ── 4. Quick Emoji Reactions Bar ──
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.2),
+                  color: Colors.black.withValues(alpha: AppColors.isLight ? 0.08 : 0.2),
                   border: Border(
                     top: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.hairline,
                     ),
                   ),
                 ),
@@ -558,14 +578,13 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                 ),
               ),
 
-              // ── 5. Message Input Bar ──
               Container(
                 padding: const EdgeInsets.fromLTRB(10, 6, 8, 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF16161D),
+                  color: AppColors.surfaceVariant,
                   border: Border(
                     top: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                     ),
                   ),
                 ),
@@ -574,20 +593,23 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                     Expanded(
                       child: TextField(
                         controller: _textController,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        enabled: e2eeReady,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontSize: 13,
                         ),
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _handleSendMessage(),
                         decoration: InputDecoration(
-                          hintText: s.watchPartyTypeMessage,
-                          hintStyle: const TextStyle(
+                          hintText: e2eeReady
+                              ? s.watchPartyTypeMessage
+                              : s.watchPartyE2eeSecuring,
+                          hintStyle: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
                           filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.06),
+                          fillColor: AppColors.hairline,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(18),
                             borderSide: BorderSide.none,
@@ -599,12 +621,12 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6),
                     IconButton(
-                      onPressed: _handleSendMessage,
+                      onPressed: e2eeReady ? _handleSendMessage : null,
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        foregroundColor: Colors.black,
                         padding: const EdgeInsets.all(8),
                       ),
                       icon: const Icon(Icons.send_rounded, size: 16),
@@ -621,7 +643,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
   }
 
   String _localizeSystemMessage(String text, AppStrings s) {
-    // 1. Pause action
     final pauseMatch = RegExp(
       r'^(.+?)\s+(?:menjeda video di|paused the video at|paused video at)\s+(.+)$',
       caseSensitive: false,
@@ -633,7 +654,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       );
     }
 
-    // 2. Play / Resume action
     final playMatch = RegExp(
       r'^(.+?)\s+(?:memutar video di|resumed the video at|resumed video at|played video at)\s+(.+)$',
       caseSensitive: false,
@@ -645,7 +665,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       );
     }
 
-    // 3. Forward action
     final forwardMatch = RegExp(
       r'^(.+?)\s+(?:memajukan video ke|forwarded the video to|forwarded video to)\s+(.+)$',
       caseSensitive: false,
@@ -657,7 +676,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       );
     }
 
-    // 4. Rewind action
     final rewindMatch = RegExp(
       r'^(.+?)\s+(?:memundurkan video ke|rewound the video to|rewound video to)\s+(.+)$',
       caseSensitive: false,
@@ -669,7 +687,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       );
     }
 
-    // 5. Seek action
     final seekMatch = RegExp(
       r'^(.+?)\s+(?:melompat ke|jumped to|seeked to)\s+(.+)$',
       caseSensitive: false,
@@ -681,7 +698,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       );
     }
 
-    // 6. Room created
     final createdMatch = RegExp(
       r'^(?:Ruang Nonton Bareng dibuat oleh|Watch Party room created by)\s+(.+)$',
       caseSensitive: false,
@@ -690,7 +706,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       return s.watchPartyRoomCreated(createdMatch.group(1)!.trim());
     }
 
-    // 7. Member joined
     final joinMatch = RegExp(
       r'^(.+?)\s+(?:telah bergabung ke ruangan|joined the room)$',
       caseSensitive: false,
@@ -699,7 +714,6 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       return s.watchPartyMemberJoined(joinMatch.group(1)!.trim());
     }
 
-    // 8. Member left
     final leaveMatch = RegExp(
       r'^(.+?)\s+(?:meninggalkan ruangan|left the room)$',
       caseSensitive: false,
@@ -708,14 +722,12 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
       return s.watchPartyMemberLeft(leaveMatch.group(1)!.trim());
     }
 
-    // 9. Host allowed guest control
     if (text.contains('Host mengizinkan peserta mengontrol video') ||
         text.toLowerCase().contains('allowed members to control') ||
         text.toLowerCase().contains('allowed guests to control')) {
       return s.watchPartyControlUnlocked;
     }
 
-    // 10. Host locked guest control
     if (text.contains('Host mengunci kontrol video hanya untuk Host') ||
         text.toLowerCase().contains('locked video controls to host only')) {
       return s.watchPartyControlLocked;
@@ -737,13 +749,13 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               localizedText,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 10.5,
                 fontStyle: FontStyle.italic,
@@ -769,7 +781,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                 msg.senderName,
                 style: TextStyle(
                   color: msg.isHost
-                      ? const Color(0xFFFFD54F)
+                      ? AppColors.primary
                       : AppColors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -794,7 +806,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
           decoration: BoxDecoration(
             color: isMe
                 ? AppColors.primary.withValues(alpha: 0.85)
-                : const Color(0xFF22222D),
+                : AppColors.surfaceElevated,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(14),
               topRight: const Radius.circular(14),
@@ -804,7 +816,7 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
             border: Border.all(
               color: isMe
                   ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.08),
+                  : AppColors.hairline,
               width: 0.8,
             ),
           ),
@@ -821,25 +833,36 @@ class _WatchPartyChatPanelState extends ConsumerState<WatchPartyChatPanel> {
                       msg.senderName,
                       style: TextStyle(
                         color: msg.isHost
-                            ? const Color(0xFFFFD54F)
+                            ? AppColors.primary
                             : AppColors.textSecondary,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     if (msg.isHost) ...[
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4),
                       const Text('👑', style: TextStyle(fontSize: 9)),
                     ],
                   ],
                 ),
               const SizedBox(height: 2),
               Text(
-                msg.text,
-                style: const TextStyle(
-                  color: Colors.white,
+                msg.text == WatchPartyService.e2eePendingToken
+                    ? s.watchPartyE2eeSecuring
+                    : msg.text == WatchPartyService.e2eeDecryptErrorToken
+                        ? s.watchPartyE2eeDecryptError
+                        : msg.text,
+                style: TextStyle(
+                  color: msg.text == WatchPartyService.e2eePendingToken ||
+                          msg.text == WatchPartyService.e2eeDecryptErrorToken
+                      ? (isMe ? Colors.black87 : AppColors.textSecondary)
+                      : (isMe ? Colors.black : AppColors.textPrimary),
                   fontSize: 12.5,
                   height: 1.3,
+                  fontStyle: msg.text == WatchPartyService.e2eePendingToken ||
+                          msg.text == WatchPartyService.e2eeDecryptErrorToken
+                      ? FontStyle.italic
+                      : FontStyle.normal,
                 ),
               ),
             ],

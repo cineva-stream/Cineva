@@ -44,9 +44,9 @@ class WatchlistScreen extends ConsumerWidget {
                         context.go('/');
                       }
                     },
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.chevron_left_rounded,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       size: 28,
                     ),
                     tooltip: 'Kembali',
@@ -110,7 +110,7 @@ class _EmptyState extends ConsumerWidget {
                 color: AppColors.surfaceVariant.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.bookmark_border_rounded,
                 size: 48,
                 color: AppColors.textMuted,
@@ -119,7 +119,7 @@ class _EmptyState extends ConsumerWidget {
             const SizedBox(height: 24),
             Text(
               s.watchlistEmptyTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -128,7 +128,7 @@ class _EmptyState extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               s.watchlistEmptyDesc,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+              style: TextStyle(color: AppColors.textMuted, fontSize: 14),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -205,12 +205,12 @@ class _WatchlistGrid extends ConsumerWidget {
           borderRadius: isGridCard ? BorderRadius.circular(14) : null,
           border: isGridCard
               ? Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                   width: 1,
                 )
               : Border(
                   bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.hairline,
                     width: 0.8,
                   ),
                 ),
@@ -232,7 +232,7 @@ class _WatchlistGrid extends ConsumerWidget {
                       width: 65,
                       height: 95,
                       color: AppColors.surfaceElevated,
-                      child: const Icon(
+                      child: Icon(
                         Iconsax.video_play,
                         color: AppColors.textMuted,
                       ),
@@ -250,7 +250,7 @@ class _WatchlistGrid extends ConsumerWidget {
                     item.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -284,7 +284,7 @@ class _WatchlistGrid extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Icon(
+                      Icon(
                         Iconsax.star_1,
                         size: 14,
                         color: AppColors.star,
@@ -292,7 +292,7 @@ class _WatchlistGrid extends ConsumerWidget {
                       const SizedBox(width: 4),
                       Text(
                         item.voteAverage.toStringAsFixed(1),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -302,7 +302,7 @@ class _WatchlistGrid extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                     s.watchlistAddedDate(_formatDate(item.addedAt)),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 11,
                     ),
@@ -314,7 +314,7 @@ class _WatchlistGrid extends ConsumerWidget {
             // Explicit Delete Button for TV / Windows / Tablet + Mobile convenience
             IconButton(
               onPressed: () => _removeItem(context, ref, item, s),
-              icon: const Icon(
+              icon: Icon(
                 Iconsax.trash,
                 size: 18,
                 color: AppColors.textMuted,
@@ -340,12 +340,12 @@ class _WatchlistGrid extends ConsumerWidget {
           color: AppColors.error.withValues(alpha: 0.25),
           border: Border(
             bottom: BorderSide(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
               width: 0.8,
             ),
           ),
         ),
-        child: const Icon(Iconsax.trash, color: AppColors.error, size: 22),
+        child: Icon(Iconsax.trash, color: AppColors.error, size: 22),
       ),
       onDismissed: (_) => _removeItem(context, ref, item, s),
       child: content,

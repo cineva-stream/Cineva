@@ -97,7 +97,7 @@ class FranchiseCollectionBanner extends ConsumerWidget {
                               width: 50,
                               height: 72,
                               color: AppColors.surfaceVariant,
-                              child: const Icon(Icons.movie_rounded, color: AppColors.textMuted),
+                              child: Icon(Icons.movie_rounded, color: AppColors.textMuted),
                             ),
                     ),
                     const SizedBox(width: 12),
@@ -159,10 +159,10 @@ class FranchiseCollectionBanner extends ConsumerWidget {
                         color: AppColors.surfaceVariant,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.hairline,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_forward_rounded,
                         color: AppColors.primary,
                         size: 16,

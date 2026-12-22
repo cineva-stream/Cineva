@@ -40,14 +40,14 @@ class CollectionDetailScreen extends ConsumerWidget {
         children: [
           collectionAsync.when(
             data: (collection) => _buildContent(context, collection, s),
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(color: AppColors.primary),
             ),
             error: (error, _) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Iconsax.warning_2,
                     size: 48,
                     color: AppColors.textMuted,
@@ -108,7 +108,7 @@ class CollectionDetailScreen extends ConsumerWidget {
   Widget _buildHeaderImage(String? imagePath) {
     if (imagePath == null || imagePath.isEmpty) {
       return Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -144,7 +144,9 @@ class CollectionDetailScreen extends ConsumerWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: AppColors.isLight
+                  ? AppColors.background.withValues(alpha: 0.28)
+                  : Colors.black.withValues(alpha: 0.25),
             ),
           ),
         ),
@@ -163,7 +165,9 @@ class CollectionDetailScreen extends ConsumerWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withValues(alpha: 0.35),
+                AppColors.isLight
+                    ? AppColors.background.withValues(alpha: 0.35)
+                    : Colors.black.withValues(alpha: 0.35),
                 Colors.transparent,
                 AppColors.background.withValues(alpha: 0.7),
                 AppColors.background,
@@ -197,13 +201,21 @@ class CollectionDetailScreen extends ConsumerWidget {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.6),
+                color: AppColors.isLight
+                    ? AppColors.surface.withValues(alpha: 0.92)
+                    : Colors.black.withValues(alpha: 0.6),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: AppColors.hairline,
                 ),
               ),
-              child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+              child: Icon(
+                Icons.arrow_back,
+                color: AppColors.isLight
+                    ? AppColors.textPrimary
+                    : Colors.white,
+                size: 20,
+              ),
             ),
           ),
           flexibleSpace: FlexibleSpaceBar(
@@ -277,7 +289,7 @@ class CollectionDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
                     Row(
                       children: [
-                        const Icon(Iconsax.sort, size: 18, color: AppColors.primary),
+                        Icon(Iconsax.sort, size: 18, color: AppColors.primary),
                         const SizedBox(width: 8),
                         Text(
                           s.collectionTimeline,
@@ -335,7 +347,7 @@ class CollectionDetailScreen extends ConsumerWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: collection.parts.length,
                       separatorBuilder: (_, _) => Divider(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: AppColors.hairline,
                         height: 1,
                         thickness: 0.8,
                       ),
@@ -390,7 +402,7 @@ class _CollectionPartListItem extends StatelessWidget {
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
               )
@@ -449,7 +461,7 @@ class _CollectionPartListItem extends StatelessWidget {
                       width: 68,
                       height: 98,
                       color: AppColors.surfaceVariant,
-                      child: const Icon(Icons.movie, color: AppColors.textMuted),
+                      child: Icon(Icons.movie, color: AppColors.textMuted),
                     ),
             ),
             const SizedBox(width: 12),
@@ -470,12 +482,12 @@ class _CollectionPartListItem extends StatelessWidget {
                             color: AppColors.primary,
                           ),
                         ),
-                        const Text(
+                        Text(
                           ' • ',
                           style: TextStyle(color: AppColors.textMuted),
                         ),
                       ],
-                      const Icon(Icons.star_rounded, size: 14, color: AppColors.star),
+                      Icon(Icons.star_rounded, size: 14, color: AppColors.star),
                       const SizedBox(width: 2),
                       Text(
                         part.voteAverage > 0
@@ -516,7 +528,7 @@ class _CollectionPartListItem extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Iconsax.play_circle, size: 14, color: AppColors.primary),
+                      Icon(Iconsax.play_circle, size: 14, color: AppColors.primary),
                       const SizedBox(width: 4),
                       Text(
                         s.collectionWatchNow,
@@ -527,7 +539,7 @@ class _CollectionPartListItem extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
-                      const Icon(Icons.arrow_forward_ios_rounded, size: 11, color: AppColors.textMuted),
+                      Icon(Icons.arrow_forward_ios_rounded, size: 11, color: AppColors.textMuted),
                     ],
                   ),
                 ],

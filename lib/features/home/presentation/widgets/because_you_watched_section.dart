@@ -151,7 +151,7 @@ class _PersonalizedRowBlock extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const Icon(
+              Icon(
                 Iconsax.magic_star,
                 size: 19,
                 color: AppColors.primary,

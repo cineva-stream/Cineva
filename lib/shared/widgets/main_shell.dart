@@ -351,8 +351,16 @@ class _MainShellState extends ConsumerState<MainShell> {
                           top: bottomNavTopPad,
                           bottom: bottomNavBottomPad,
                         ),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.chromeRail,
+                          border: AppColors.isLight
+                              ? Border(
+                                  top: BorderSide(
+                                    color: AppColors.hairline,
+                                    width: 1.0,
+                                  ),
+                                )
+                              : null,
                         ),
                         child: SizedBox(
                           height: bottomNavBarInnerHeight,

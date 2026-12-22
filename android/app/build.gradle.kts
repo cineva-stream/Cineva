@@ -39,7 +39,10 @@ run {
         "TMDB_ACCESS_TOKEN",
         "OPENSUBTITLES_API_KEY",
         "CINEVA_SCRAPER_API_URL",
-        "CINEVA_SCRAPER_FALLBACK_URL"
+        "CINEVA_SCRAPER_FALLBACK_URL",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_ANON_KEY"
     )
     val existingDefines = (project.findProperty("dart-defines") as? String)
         ?.split(",")

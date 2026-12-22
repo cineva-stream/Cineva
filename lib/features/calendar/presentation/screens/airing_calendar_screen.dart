@@ -166,12 +166,12 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                         color: AppColors.surfaceVariant,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.hairline,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_rounded,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 20,
                       ),
                     ),
@@ -226,7 +226,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
-                          side: const BorderSide(
+                          side: BorderSide(
                             color: AppColors.primary,
                             width: 1,
                           ),
@@ -236,7 +236,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           vertical: 6,
                         ),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Iconsax.calendar_1,
                         size: 14,
                         color: AppColors.primary,
@@ -262,7 +262,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
-                          side: const BorderSide(
+                          side: BorderSide(
                             color: AppColors.primary,
                             width: 1,
                           ),
@@ -272,7 +272,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           vertical: 6,
                         ),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Iconsax.calendar_tick,
                         size: 14,
                         color: AppColors.primary,
@@ -405,7 +405,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                 fontSize: 19,
                                 fontWeight: FontWeight.w600,
                                 color: isSelected
-                                    ? Colors.black
+                                    ? AppColors.primaryActionFg
                                     : AppColors.textPrimary,
                               ),
                             ),
@@ -414,7 +414,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                 margin: const EdgeInsets.only(top: 2),
                                 width: 4,
                                 height: 4,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
@@ -492,7 +492,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Iconsax.calendar_remove,
                                 size: 56,
                                 color: AppColors.textMuted,
@@ -566,7 +566,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           physics: const BouncingScrollPhysics(),
                           itemCount: shows.length,
                           separatorBuilder: (_, _) => Divider(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColors.hairline,
                             height: 1,
                             thickness: 0.8,
                           ),
@@ -583,14 +583,14 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                       },
                     );
                   },
-                  loading: () => const Center(
+                  loading: () => Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                   error: (error, stack) => Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Iconsax.warning_2,
                           size: 48,
                           color: AppColors.textMuted,
@@ -682,7 +682,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: isAllSelected
-                                      ? Colors.black
+                                      ? AppColors.primaryActionFg
                                       : AppColors.textPrimary,
                                 ),
                               ),
@@ -756,7 +756,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                 fontSize: 19,
                                 fontWeight: FontWeight.w600,
                                 color: isSelected
-                                    ? Colors.black
+                                    ? AppColors.primaryActionFg
                                     : AppColors.textPrimary,
                               ),
                             ),
@@ -765,7 +765,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                                 margin: const EdgeInsets.only(top: 2),
                                 width: 4,
                                 height: 4,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
@@ -827,7 +827,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Iconsax.clock,
                                 size: 56,
                                 color: AppColors.textMuted,
@@ -937,7 +937,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                           physics: const BouncingScrollPhysics(),
                           itemCount: items.length,
                           separatorBuilder: (_, _) => Divider(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColors.hairline,
                             height: 1,
                             thickness: 0.8,
                           ),
@@ -954,14 +954,14 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
                       },
                     );
                   },
-                  loading: () => const Center(
+                  loading: () => Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                   error: (error, stack) => Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Iconsax.warning_2,
                           size: 48,
                           color: AppColors.textMuted,
@@ -1066,7 +1066,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.08),
+                : AppColors.hairline,
             width: 1,
           ),
         ),
@@ -1104,7 +1104,7 @@ class _AiringCalendarScreenState extends ConsumerState<AiringCalendarScreen> {
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.08),
+                : AppColors.hairline,
             width: 1,
           ),
         ),
@@ -1150,7 +1150,7 @@ class _AiringShowListItem extends StatelessWidget {
                     color: AppColors.surface.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                     ),
                   )
                 : null,
@@ -1179,7 +1179,7 @@ class _AiringShowListItem extends StatelessWidget {
                           width: 72,
                           height: 104,
                           color: AppColors.surfaceVariant,
-                          child: const Icon(
+                          child: Icon(
                             Icons.tv,
                             color: AppColors.textMuted,
                           ),
@@ -1218,7 +1218,7 @@ class _AiringShowListItem extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
-                          const Icon(
+                          Icon(
                             Icons.star_rounded,
                             size: 15,
                             color: AppColors.star,
@@ -1263,7 +1263,7 @@ class _AiringShowListItem extends StatelessWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Iconsax.play_circle,
                             size: 14,
                             color: AppColors.primary,
@@ -1278,7 +1278,7 @@ class _AiringShowListItem extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
-                          const Icon(
+                          Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 11,
                             color: AppColors.textMuted,
@@ -1335,7 +1335,7 @@ class _UpcomingMediaListItem extends ConsumerWidget {
                     color: AppColors.surface.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                     ),
                   )
                 : null,

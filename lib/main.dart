@@ -63,7 +63,7 @@ Future<void> main() async {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
                 color: AppColors.primary,
                 size: 48,
@@ -83,7 +83,7 @@ Future<void> main() async {
                 textAlign: TextAlign.center,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
                 ),
@@ -101,9 +101,9 @@ Future<void> main() async {
       (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
     try {
       await windowManager.ensureInitialized();
-      const windowOptions = WindowOptions(
-        size: Size(1280, 720),
-        minimumSize: Size(960, 540),
+      final windowOptions = WindowOptions(
+        size: const Size(1280, 720),
+        minimumSize: const Size(960, 540),
         center: true,
         backgroundColor: AppColors.background,
         skipTaskbar: false,

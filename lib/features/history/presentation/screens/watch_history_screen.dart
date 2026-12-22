@@ -49,7 +49,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           s.historyClearConfirmTitle,
-          style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w700),
+          style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
         ),
         content: Text(
           s.historyClearConfirmDesc,
@@ -70,11 +70,11 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                     backgroundColor: AppColors.surfaceElevated,
                     content: Row(
                       children: [
-                        const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 20),
+                        Icon(Icons.check_circle_rounded, color: AppColors.success, size: 20),
                         const SizedBox(width: 10),
                         Text(
                           s.historyClearedSuccess,
-                          style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w600),
+                          style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -135,7 +135,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                   if (allHistory.isNotEmpty)
                     IconButton(
                       onPressed: _confirmClearAll,
-                      icon: const Icon(
+                      icon: Icon(
                         Iconsax.trash,
                         color: AppColors.textMuted,
                         size: 18,
@@ -296,12 +296,12 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
           borderRadius: isGridCard ? BorderRadius.circular(14) : null,
           border: isGridCard
               ? Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                   width: 1,
                 )
               : Border(
                   bottom: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.hairline,
                     width: 0.8,
                   ),
                 ),
@@ -326,18 +326,20 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                             placeholder: (_, _) => Container(color: AppColors.surfaceVariant),
                             errorWidget: (_, _, _) => Container(
                               color: AppColors.surfaceVariant,
-                              child: const Icon(Icons.movie_rounded, color: AppColors.textMuted),
+                              child: Icon(Icons.movie_rounded, color: AppColors.textMuted),
                             ),
                           )
                         else
                           Container(
                             color: AppColors.surfaceVariant,
-                            child: const Icon(Icons.movie_rounded, color: AppColors.textMuted),
+                            child: Icon(Icons.movie_rounded, color: AppColors.textMuted),
                           ),
 
-                        // Dark vignette
+                        // Subtle vignette (minimal in light mode so thumbnails stay bright)
                         Container(
-                          color: Colors.black.withValues(alpha: 0.35),
+                          color: Colors.black.withValues(
+                            alpha: AppColors.isLight ? 0.08 : 0.35,
+                          ),
                         ),
 
                         // Mini Play Halo
@@ -360,7 +362,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                           bottom: 0,
                           child: Container(
                             height: 3,
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: AppColors.borderFocused,
                             child: FractionallySizedBox(
                               alignment: Alignment.centerLeft,
                               widthFactor: item.progress,
@@ -385,7 +387,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -397,7 +399,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.plusJakartaSans(
-                            color: AppColors.primaryLight,
+                            color: AppColors.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -443,7 +445,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                   onPressed: () {
                     ref.read(watchHistoryProvider.notifier).removeItem(item.key);
                   },
-                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                  icon: Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
                   tooltip: s.historyDeleteTooltip,
                 ),
               ],
@@ -466,11 +468,11 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
                 color: AppColors.surface,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                   width: 1,
                 ),
               ),
-              child: const Icon(Iconsax.clock, color: AppColors.primary, size: 32),
+              child: Icon(Iconsax.clock, color: AppColors.primary, size: 32),
             ),
             const SizedBox(height: 18),
             Text(
@@ -478,7 +480,7 @@ class _WatchHistoryScreenState extends ConsumerState<WatchHistoryScreen> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),

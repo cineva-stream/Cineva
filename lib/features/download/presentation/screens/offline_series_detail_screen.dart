@@ -78,7 +78,7 @@ class _OfflineSeriesDetailScreenState
         title: Text(
           s.tr('Hapus Episode?', 'Delete Episode?', 'एपिसोड हटाएं?'),
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -98,7 +98,7 @@ class _OfflineSeriesDetailScreenState
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               s.dialogCancel,
-              style: const TextStyle(color: AppColors.textMuted),
+              style: TextStyle(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -130,7 +130,7 @@ class _OfflineSeriesDetailScreenState
         title: Text(
           s.tr('Hapus Semua Episode?', 'Delete Entire Series?', 'पूरी सीरीज़ हटाएं?'),
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -150,7 +150,7 @@ class _OfflineSeriesDetailScreenState
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               s.dialogCancel,
-              style: const TextStyle(color: AppColors.textMuted),
+              style: TextStyle(color: AppColors.textMuted),
             ),
           ),
           ElevatedButton(
@@ -192,12 +192,12 @@ class _OfflineSeriesDetailScreenState
           elevation: 0,
           leading: IconButton(
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           ),
           title: Text(
             widget.seriesTitle,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
@@ -266,12 +266,19 @@ class _OfflineSeriesDetailScreenState
               icon: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.45),
+                  color: AppColors.isLight
+                      ? AppColors.surface.withValues(alpha: 0.92)
+                      : Colors.black.withValues(alpha: 0.45),
                   shape: BoxShape.circle,
+                  border: AppColors.isLight
+                      ? Border.all(color: AppColors.hairline)
+                      : null,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_back_rounded,
-                  color: Colors.white,
+                  color: AppColors.isLight
+                      ? AppColors.textPrimary
+                      : Colors.white,
                   size: 19,
                 ),
               ),
@@ -287,12 +294,19 @@ class _OfflineSeriesDetailScreenState
                 icon: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.45),
+                    color: AppColors.isLight
+                        ? AppColors.surface.withValues(alpha: 0.92)
+                        : Colors.black.withValues(alpha: 0.45),
                     shape: BoxShape.circle,
+                    border: AppColors.isLight
+                        ? Border.all(color: AppColors.hairline)
+                        : null,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Iconsax.trash,
-                    color: Colors.white70,
+                    color: AppColors.isLight
+                        ? AppColors.textPrimary
+                        : Colors.white70,
                     size: 18,
                   ),
                 ),
@@ -375,7 +389,7 @@ class _OfflineSeriesDetailScreenState
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   fontSize: 21,
                                   height: 1.15,
                                   fontWeight: FontWeight.w800,
@@ -450,7 +464,7 @@ class _OfflineSeriesDetailScreenState
                         ? s.tr('Pilih Season:', 'Select Season:', 'सीज़न चुनें:')
                         : 'Season $activeSeason',
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -463,16 +477,16 @@ class _OfflineSeriesDetailScreenState
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.1),
+                          color: AppColors.hairline,
                         ),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
                           value: activeSeason,
-                          dropdownColor: AppColors.surfaceVariant,
+                          dropdownColor: AppColors.surface,
                           iconEnabledColor: AppColors.primary,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -518,7 +532,7 @@ class _OfflineSeriesDetailScreenState
             sliver: SliverList.separated(
               itemCount: activeEpisodes.length,
               separatorBuilder: (_, _) => Divider(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: AppColors.subtleFill,
                 height: 18,
               ),
               itemBuilder: (context, idx) {
@@ -572,7 +586,7 @@ class _OfflineSeriesDetailScreenState
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
                                   height: 1.25,
@@ -608,7 +622,7 @@ class _OfflineSeriesDetailScreenState
                         IconButton(
                           tooltip: s.tr('Hapus Episode', 'Delete Episode', 'एपिसोड हटाएं'),
                           onPressed: () => _confirmDeleteEpisode(context, ep, s),
-                          icon: const Icon(
+                          icon: Icon(
                             Iconsax.trash,
                             size: 17,
                             color: AppColors.textMuted,

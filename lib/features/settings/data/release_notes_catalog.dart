@@ -52,6 +52,42 @@ class ReleaseNotesCatalog {
 
   static const List<ReleaseNoteEntry> entries = [
     ReleaseNoteEntry(
+      version: '1.2.5',
+      dateId: 'Des 2026',
+      dateEn: 'Dec 2026',
+      dateHi: 'दिसंबर 2026',
+      featuresId: [
+        'Tema Cerah (Light Theme) menyeluruh + logo adaptif & modal peringatan',
+        'Cineva Story interaktif ala Wrapped lengkap dengan musik latar',
+        'Auto-Next Episode (45d) lintas season online & offline dengan desain minimalis',
+        'Skip Intro & timing Next Episode berbasis komunitas (Supabase)',
+        'Enkripsi End-to-End (E2EE) untuk chat Watch Party',
+        'Pengingat lokal rilis Watchlist (Android background & banner Windows)',
+        'Pengumuman & mode maintenance realtime, kontrol provider & health monitor',
+        'Redesign poster grid unduhan offline & modal rating bintang 0.5 realtime',
+      ],
+      featuresEn: [
+        'Full Light Theme with adaptive logo, bright amber accent & dev warning',
+        'Interactive Wrapped-style Cineva Story with ambient soundtrack',
+        'Minimalist Auto-Next Episode (45s) across seasons (online & offline)',
+        'Crowd-sourced Skip Intro & Next Episode timing via Supabase',
+        'End-to-End Encryption (E2EE) for Watch Party chat',
+        'Local Watchlist release reminders (Android worker & Windows banner)',
+        'Realtime announcements, maintenance mode, provider control & health monitor',
+        'Offline poster grid redesign & realtime 0.5-star rating prompt modal',
+      ],
+      featuresHi: [
+        'अनुकूलित लोगो, चमकीले एम्बर रंग और चेतावनी मोडल के साथ पूर्ण लाइट थीम',
+        'बैकग्राउंड संगीत के साथ इंटरैक्टिव Wrapped-स्टाइल Cineva Story',
+        'ऑनलाइन और ऑफ़लाइन क्रॉस-सीज़न ऑटो-नेक्स्ट एपिसोड कार्ड (45 सेकंड)',
+        'Supabase समुदाय-आधारित Skip Intro और Next Episode टाइमिंग',
+        'Watch Party चैट के लिए एंड-टू-एंड एन्क्रिप्शन (E2EE)',
+        'वॉचलिस्ट रिलीज़ लोकल रिमाइंडर (Android बैकग्राउंड और Windows बैनर)',
+        'रियलटाइम घोषणा, मेंटेनेंस मोड, प्रोवाइडर कंट्रोल और हेल्थ मॉनिटर',
+        'ऑफ़लाइन पोस्टर ग्रिड रीडिज़ाइन और रियलटाइम 0.5-स्टार रेटिंग मोडल',
+      ],
+    ),
+    ReleaseNoteEntry(
       version: '1.2.4',
       dateId: 'Des 2026',
       dateEn: 'Dec 2026',

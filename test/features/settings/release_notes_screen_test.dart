@@ -49,18 +49,18 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Indonesian title & v1.2.4 core feature
+        // Indonesian title & v1.2.5 core feature
         expect(find.text('Catatan Rilis'), findsOneWidget);
-        expect(find.text('v1.2.4'), findsOneWidget);
+        expect(find.text('v1.2.5'), findsOneWidget);
         expect(
           find.text(
-            'Pengaturan Always On Display untuk halaman Unduhan & semua Pemutar',
+            'Tema Cerah (Light Theme) menyeluruh + logo adaptif & modal peringatan',
           ),
           findsOneWidget,
         );
 
         // Latest version header uses Cineva Orange
-        final latestVersionText = tester.widget<Text>(find.text('v1.2.4'));
+        final latestVersionText = tester.widget<Text>(find.text('v1.2.5'));
         expect(latestVersionText.style?.color, AppColors.primary);
 
         // Switch to English
@@ -72,7 +72,7 @@ void main() {
         expect(find.text('Release Notes'), findsOneWidget);
         expect(
           find.text(
-            'Always On Display toggle for active Downloads & all video players',
+            'Full Light Theme with adaptive logo, bright amber accent & dev warning',
           ),
           findsOneWidget,
         );
@@ -86,7 +86,7 @@ void main() {
         expect(find.text('रिलीज़ नोट्स'), findsOneWidget);
         expect(
           find.text(
-            'डाउनलोड और सभी वीडियो प्लेयर के लिए Always On Display टॉगल',
+            'अनुकूलित लोगो, चमकीले एम्बर रंग और चेतावनी मोडल के साथ पूर्ण लाइट थीम',
           ),
           findsOneWidget,
         );

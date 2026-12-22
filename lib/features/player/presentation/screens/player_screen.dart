@@ -18,6 +18,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/platform/screen_wakelock_service.dart';
@@ -26,13 +27,16 @@ import '../../data/services/subtitle_service.dart';
 import '../../data/services/subtitle_translator_service.dart';
 import '../../data/services/vixsrc_stream_service.dart';
 import '../../data/services/smart_stream_service.dart';
+import '../../data/services/offline_next_episode_resolver.dart';
 import '../../data/services/player_av_sync_config.dart';
 import '../../data/services/provider_loader_service.dart';
 import '../../data/models/audio_dubbing_models.dart';
 import '../../data/models/provider_stream_models.dart';
+import '../../domain/models/next_episode_candidate.dart';
 import '../../../rating/data/services/rating_prompt_service.dart';
 import '../../../rating/domain/models/rating_prompt_config.dart';
 import '../../../rating/presentation/widgets/app_rating_modal.dart';
+import '../../../remote_config/data/services/provider_control_service.dart';
 import '../../../settings/data/settings_service.dart';
 import '../../../settings/data/subtitle_languages.dart';
 import '../../../sync/data/services/device_handoff_service.dart';
@@ -44,14 +48,21 @@ import '../../../watch_party/presentation/widgets/watch_party_floating_reactions
 import '../../../watch_party/presentation/widgets/watch_party_dynamic_island.dart';
 import '../../../history/data/models/watch_history_item.dart';
 import '../../../history/data/repositories/watch_history_repository.dart';
-import '../../../download/domain/models/download_item.dart';
 import '../../../download/data/services/local_stream_server.dart';
 import '../../../download/data/services/offline_mp4_builder.dart';
 import '../../../download/data/services/video_download_service.dart';
 import '../../../download/presentation/providers/download_provider.dart';
 import '../providers/mini_player_provider.dart';
 import '../providers/player_providers.dart';
+import '../../data/services/next_episode_timing_service.dart';
+import '../../data/services/skip_intro_timing_service.dart';
+import '../../domain/models/next_episode_timing.dart';
+import '../../domain/models/skip_intro_timing.dart';
+import '../widgets/auto_next_episode_card.dart';
 import '../widgets/custom_subtitle_overlay.dart';
+import '../widgets/next_episode_timing_panel.dart';
+import '../widgets/skip_intro_floating_pill.dart';
+import '../widgets/skip_intro_timing_panel.dart';
 import '../widgets/player_double_tap_feedback_overlay.dart';
 import '../widgets/player_gesture_tutorial_overlay.dart';
 import '../widgets/scene_bookmark_quote_sheet.dart';
@@ -94,6 +105,8 @@ enum _SidePanelPage {
   info,
   watchParty,
   ratingPrompt,
+  nextEpisodeTiming,
+  skipIntroTiming,
 }
 
 /// Full-featured Cinema Player Screen with edge-to-edge notch rendering,
@@ -162,6 +175,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   StreamSubscription? _posSub;
   StreamSubscription? _durSub;
   StreamSubscription? _playingSub;
+  StreamSubscription? _completedSub;
   StreamSubscription? _bufferingSub;
   StreamSubscription? _trackSub;
   StreamSubscription? _tracksSub;
@@ -181,6 +195,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   // ── Smart Stream Multi-Server & Direct Engine ──
   SmartStreamServer _currentServer = SmartStreamService.servers[0];
   List<SmartStreamServer> _availableServers = SmartStreamService.servers;
+  bool _isManualServerSelection = false;
+  Map<int, int> _tvSeasonEpisodeCounts = const {};
+  bool _tvSeasonMetadataLoaded = false;
+  NextEpisodeCandidate? _cachedOnlineNextEpisode;
+  NextEpisodeTiming? _communityNextTiming;
+  bool _communityTimingLoaded = false;
+  bool _hasPromptedNextTimingInSession = false;
+  SkipIntroTiming? _communitySkipIntro;
+  bool _skipIntroLoaded = false;
+  bool _skipIntroDismissedForCurrentItem = false;
+  SkipIntroEvaluation _skipIntroEval = SkipIntroEvaluation.hidden;
   int? _currentTmdbId;
   String? _currentImdbId;
   bool _isWebPlaying = false;
@@ -318,7 +343,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     child: IconButton(
                       onPressed: _handleExit,
                       splashRadius: 22,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         color: Colors.white,
                         size: 20,
@@ -532,7 +557,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   bool _isSwitchingEpisode = false;
 
   // ── TV Series Episode & Media State (Allows seamless in-place episode skipping) ──
-  late final int? _currentSeason = widget.season;
+  late int? _currentSeason = widget.season;
   late int? _currentEpisode = widget.episode;
   late String? _currentEpisodeTitle =
       widget.episodeTitle ??
@@ -602,6 +627,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       ScreenWakeLockService.acquire(ScreenWakeLockService.holderPlayer),
     );
     _fetchOverviewIfNeeded();
+    _loadCommunityNextEpisodeTiming();
+    _loadCommunitySkipIntroTiming();
     // Immersive landscape cinema mode covering status bar and notch area
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
@@ -609,12 +636,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
-        systemNavigationBarDividerColor: Colors.transparent,
+      CinevaEdgeToEdge.overlayStyleFor(
+        AppColors.isLight ? Brightness.light : Brightness.dark,
       ),
     );
 
@@ -1009,7 +1032,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             constraints: const BoxConstraints(maxWidth: 360),
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
             decoration: BoxDecoration(
-              color: const Color(0xFF141418),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
@@ -1025,7 +1048,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               children: [
                 Text(
                   s.playerFinishedPromptTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -1266,12 +1289,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     await _posSub?.cancel();
     await _durSub?.cancel();
     await _playingSub?.cancel();
+    await _completedSub?.cancel();
     await _bufferingSub?.cancel();
     await _trackSub?.cancel();
     await _tracksSub?.cancel();
     _posSub = null;
     _durSub = null;
     _playingSub = null;
+    _completedSub = null;
     _bufferingSub = null;
     _trackSub = null;
     _tracksSub = null;
@@ -1327,12 +1352,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
     await restoreSystemUiAndOrientations(isTv: gIsTv);
     SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
-        systemNavigationBarDividerColor: Colors.transparent,
+      CinevaEdgeToEdge.overlayStyleFor(
+        AppColors.isLight ? Brightness.light : Brightness.dark,
       ),
     );
     _resetBrightness();
@@ -1407,12 +1428,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     // 3. Immediately restore form-factor orientation BEFORE popping
     await restoreSystemUiAndOrientations(isTv: gIsTv);
     SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
-        systemNavigationBarDividerColor: Colors.transparent,
+      CinevaEdgeToEdge.overlayStyleFor(
+        AppColors.isLight ? Brightness.light : Brightness.dark,
       ),
     );
 
@@ -1486,6 +1503,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _posSub?.cancel();
     _durSub?.cancel();
     _playingSub?.cancel();
+    _completedSub?.cancel();
     _bufferingSub?.cancel();
     _trackSub?.cancel();
     _tracksSub?.cancel();
@@ -1521,10 +1539,95 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     super.dispose();
   }
 
+  String get _effectiveMediaType =>
+      (_currentSeason != null || _currentEpisode != null)
+          ? 'tv'
+          : ((widget.mediaType ?? '').toLowerCase() == 'tv' ? 'tv' : 'movie');
+
+  Future<void> _loadCommunitySkipIntroTiming() async {
+    final tmdbId = widget.tmdbId ?? _currentTmdbId ?? 0;
+    if (tmdbId <= 0) return;
+    final fetched = await SkipIntroTimingService.fetchTiming(
+      mediaType: _effectiveMediaType,
+      tmdbId: tmdbId,
+      season: _currentSeason ?? 0,
+    );
+    if (!mounted) return;
+    setState(() {
+      _communitySkipIntro = fetched;
+      _skipIntroLoaded = true;
+    });
+  }
+
+  bool get _canContributeSkipIntro {
+    final tmdbId = widget.tmdbId ?? _currentTmdbId ?? 0;
+    if (tmdbId <= 0 || !_skipIntroLoaded) return false;
+    return SkipIntroTimingService.shouldAllowContribution(
+      mediaType: _effectiveMediaType,
+      tmdbId: tmdbId,
+      hasCommunityTiming: _communitySkipIntro != null,
+    );
+  }
+
+  Future<void> _handleSkipIntroTap() async {
+    final target = _skipIntroEval.targetPosition;
+    if (target <= Duration.zero) return;
+    setState(() {
+      _skipIntroDismissedForCurrentItem = true;
+      _skipIntroEval = SkipIntroEvaluation.hidden;
+    });
+    try {
+      await _player.seek(target);
+      if (mounted) {
+        setState(() {
+          _position = target;
+          _positionNotifier.value = target;
+        });
+      }
+      _showToastSubtitle(
+        '${ref.read(appStringsProvider).skipIntroLabel} → ${SkipIntroTimingService.formatTimestamp(target.inSeconds)}',
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _loadCommunityNextEpisodeTiming() async {
+    final tmdbId = widget.tmdbId ?? _currentTmdbId ?? 0;
+    final season = _currentSeason;
+    if (tmdbId <= 0 || season == null) return;
+    final fetched = await NextEpisodeTimingService.fetchTimingForSeries(
+      tmdbId: tmdbId,
+      season: season,
+    );
+    if (!mounted) return;
+    setState(() {
+      _communityNextTiming = fetched;
+      _communityTimingLoaded = true;
+    });
+  }
+
+  int get _effectiveNextEpisodeLeadSeconds =>
+      NextEpisodeTimingService.resolveEffectiveLeadSeconds(
+        _communityNextTiming,
+      );
+
+  bool get _canPromptCommunityNextTiming {
+    final tmdbId = widget.tmdbId ?? _currentTmdbId ?? 0;
+    if (_currentSeason == null || tmdbId <= 0 || !_communityTimingLoaded) {
+      return false;
+    }
+    return NextEpisodeTimingService.shouldPromptForSeries(
+      tmdbId: tmdbId,
+      hasCommunityTiming: _communityNextTiming != null,
+    );
+  }
+
   Future<void> _fetchOverviewIfNeeded() async {
     final isTv = _currentSeason != null || _currentEpisode != null;
     final needsTvEpInfo = isTv &&
-        (_currentEpisodeName == null || _currentEpisodeName!.trim().isEmpty);
+        (_currentEpisodeName == null ||
+            _currentEpisodeName!.trim().isEmpty ||
+            !_tvSeasonMetadataLoaded ||
+            _cachedOnlineNextEpisode == null);
     if (!needsTvEpInfo &&
         _currentOverview != null &&
         _currentOverview!.trim().isNotEmpty) {
@@ -1540,8 +1643,42 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
       final isTv = _currentSeason != null || _currentEpisode != null;
       if (isTv && _currentSeason != null && _currentEpisode != null) {
+        final curSeason = _currentSeason!;
+        final curEpisode = _currentEpisode!;
+
+        if (!_tvSeasonMetadataLoaded) {
+          try {
+            final tvRes = await dio.get(
+              '/tv/$tmdbId',
+              queryParameters: {'language': tmdbLang},
+            );
+            if (tvRes.statusCode == 200 && tvRes.data is Map) {
+              final tvData = tvRes.data as Map<String, dynamic>;
+              final rawSeasons = tvData['seasons'];
+              final counts = <int, int>{};
+              if (rawSeasons is List) {
+                for (final entry in rawSeasons) {
+                  if (entry is Map) {
+                    final sn = (entry['season_number'] as num?)?.toInt() ?? 0;
+                    final epCount = (entry['episode_count'] as num?)?.toInt() ?? 0;
+                    if (sn > 0 && epCount > 0) {
+                      counts[sn] = epCount;
+                    }
+                  }
+                }
+              }
+              if (mounted) {
+                setState(() {
+                  _tvSeasonEpisodeCounts = counts;
+                  _tvSeasonMetadataLoaded = true;
+                });
+              }
+            }
+          } catch (_) {}
+        }
+
         final res = await dio.get(
-          '/tv/$tmdbId/season/$_currentSeason/episode/$_currentEpisode',
+          '/tv/$tmdbId/season/$curSeason/episode/$curEpisode',
           queryParameters: {'language': tmdbLang},
         );
         if (res.statusCode == 200 && res.data is Map) {
@@ -1554,13 +1691,57 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               if (epOverview.isNotEmpty) _currentOverview = epOverview;
               if (epName != null && epName.isNotEmpty) {
                 _currentEpisodeTitle =
-                    'S$_currentSeason:E$_currentEpisode $epName';
+                    'S$curSeason:E$curEpisode $epName';
                 _currentEpisodeName = epName.trim();
               }
               if (epStill != null && epStill.isNotEmpty) {
                 _currentBackdropPath = epStill;
               }
             });
+          }
+        }
+
+        if (_tvSeasonMetadataLoaded) {
+          final nextCoords =
+              OfflineNextEpisodeResolver.resolveOnlineNextCoordinates(
+            currentSeason: curSeason,
+            currentEpisode: curEpisode,
+            seasonEpisodeCounts: _tvSeasonEpisodeCounts,
+          );
+          if (nextCoords == null) {
+            if (mounted) {
+              setState(() => _cachedOnlineNextEpisode = null);
+            }
+          } else {
+            String nextTitle = 'Episode ${nextCoords.episode}';
+            String? nextStill =
+                _currentBackdropPath ?? widget.backdropPath ?? widget.posterPath;
+            try {
+              final nextRes = await dio.get(
+                '/tv/$tmdbId/season/${nextCoords.season}/episode/${nextCoords.episode}',
+                queryParameters: {'language': tmdbLang},
+              );
+              if (nextRes.statusCode == 200 && nextRes.data is Map) {
+                final nextData = nextRes.data as Map<String, dynamic>;
+                final rawName = (nextData['name'] as String? ?? '').trim();
+                final rawStill = (nextData['still_path'] as String? ?? '').trim();
+                if (rawName.isNotEmpty) nextTitle = rawName;
+                if (rawStill.isNotEmpty) nextStill = rawStill;
+              }
+            } catch (_) {}
+            if (mounted &&
+                _currentSeason == curSeason &&
+                _currentEpisode == curEpisode) {
+              setState(() {
+                _cachedOnlineNextEpisode = NextEpisodeCandidate(
+                  season: nextCoords.season,
+                  episode: nextCoords.episode,
+                  title: nextTitle,
+                  stillPath: nextStill,
+                  isOffline: false,
+                );
+              });
+            }
           }
         }
       } else {
@@ -1739,89 +1920,123 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         }
       }
 
-      // ── TV Series Next Episode (5s Auto-Play Countdown when enabled in Settings, Manual button when <= 60s) ──
+      final skipEval = SkipIntroTimingService.evaluate(
+        enabled: SettingsService.getSkipIntroEnabled(),
+        position: pos,
+        duration: _duration,
+        communityTiming: _communitySkipIntro,
+        dismissedForCurrentItem: _skipIntroDismissedForCurrentItem,
+      );
+      if (skipEval.visible != _skipIntroEval.visible ||
+          (skipEval.visible &&
+              (skipEval.isCommunity != _skipIntroEval.isCommunity ||
+                  skipEval.targetPosition != _skipIntroEval.targetPosition))) {
+        if (mounted) {
+          setState(() => _skipIntroEval = skipEval);
+        }
+      }
+
       final isTv = _currentSeason != null && _currentEpisode != null;
       if (isTv && _duration.inSeconds > 30) {
-        final remainingSecs = (_duration - pos).inSeconds;
-        final autoPlayEnabled = SettingsService.getAutoPlayNextEpisode();
-
-        if (remainingSecs > 15) {
-          if (_hasAutoPlayedNext) _hasAutoPlayedNext = false;
-          if (_autoPlayCancelledForCurrentEpisode) {
-            _autoPlayCancelledForCurrentEpisode = false;
-          }
-          if (_nextEpisodeCountdownSecs != null && mounted) {
-            setState(() => _nextEpisodeCountdownSecs = null);
-          }
-        }
-
-        if (autoPlayEnabled &&
-            !_autoPlayCancelledForCurrentEpisode &&
-            !_sleepAtEndOfEpisode) {
-          // 5-second interactive countdown window (5..4..3..2..1)
-          if (remainingSecs <= 5 &&
-              remainingSecs > 0 &&
-              !_hasAutoPlayedNext &&
-              !_isSwitchingEpisode) {
-            final clampedCountdown = remainingSecs.clamp(1, 5);
-            if ((_nextEpisodeCountdownSecs != clampedCountdown ||
-                    !_nextEpisodeButtonVisible) &&
-                mounted) {
-              setState(() {
-                _nextEpisodeCountdownSecs = clampedCountdown;
-                _nextEpisodeButtonVisible = true;
-              });
-            }
-          } else if (remainingSecs <= 0 &&
-              remainingSecs >= -5 &&
-              !_hasAutoPlayedNext &&
-              !_isSwitchingEpisode) {
-            // Countdown reached 0 -> Auto-play next episode
-            _hasAutoPlayedNext = true;
-            if (mounted) {
-              setState(() {
-                _nextEpisodeCountdownSecs = null;
-                _nextEpisodeButtonVisible = false;
-              });
-            }
-            _playNextEpisode();
-          } else if (remainingSecs <= 60 &&
-              remainingSecs > 5 &&
-              !_isSwitchingEpisode) {
-            if ((!_nextEpisodeButtonVisible ||
-                    _nextEpisodeCountdownSecs != null) &&
-                mounted) {
-              setState(() {
-                _nextEpisodeCountdownSecs = null;
-                _nextEpisodeButtonVisible = true;
-              });
-            }
-          } else if (remainingSecs > 60 && _nextEpisodeButtonVisible) {
-            if (mounted) {
-              setState(() {
-                _nextEpisodeCountdownSecs = null;
-                _nextEpisodeButtonVisible = false;
-              });
-            }
-          }
-        } else {
-          // Auto-play disabled in Settings or cancelled by user for this episode:
-          // Do NOT auto-advance; keep manual "Next Episode" button visible during last 60s
-          final inManualWindow = remainingSecs <= 60 && remainingSecs >= 0;
-          if (inManualWindow && !_isSwitchingEpisode) {
-            if ((!_nextEpisodeButtonVisible ||
-                    _nextEpisodeCountdownSecs != null) &&
-                mounted) {
-              setState(() {
-                _nextEpisodeCountdownSecs = null;
-                _nextEpisodeButtonVisible = true;
-              });
-            }
-          } else if (_nextEpisodeButtonVisible && mounted) {
+        final nextCandidate = _resolveNextEpisodeCandidate();
+        if (nextCandidate == null) {
+          if (_nextEpisodeButtonVisible && mounted) {
             setState(() {
               _nextEpisodeCountdownSecs = null;
               _nextEpisodeButtonVisible = false;
             });
+          }
+        } else {
+          final remainingSecs = (_duration - pos).inSeconds;
+          final autoPlayEnabled = SettingsService.getAutoPlayNextEpisode();
+          final leadSecs = _effectiveNextEpisodeLeadSeconds;
+
+          if (_canPromptCommunityNextTiming &&
+              !_hasPromptedNextTimingInSession &&
+              !_isSidePanelOpen &&
+              !_showGestureTutorial &&
+              _duration.inSeconds >= 120 &&
+              (pos.inSeconds / _duration.inSeconds) >= 0.70) {
+            _hasPromptedNextTimingInSession = true;
+            _openSidePanel(_SidePanelPage.nextEpisodeTiming);
+          }
+
+          if (remainingSecs > leadSecs + 2) {
+            if (_hasAutoPlayedNext) _hasAutoPlayedNext = false;
+            if (_autoPlayCancelledForCurrentEpisode) {
+              _autoPlayCancelledForCurrentEpisode = false;
+            }
+            if (_nextEpisodeCountdownSecs != null && mounted) {
+              setState(() => _nextEpisodeCountdownSecs = null);
+            }
+          }
+
+          if (autoPlayEnabled &&
+              !_autoPlayCancelledForCurrentEpisode &&
+              !_sleepAtEndOfEpisode) {
+            final remainingMs = (_duration - pos).inMilliseconds;
+            if (remainingMs <= 600 &&
+                remainingMs >= -5000 &&
+                !_hasAutoPlayedNext &&
+                !_isSwitchingEpisode) {
+              _hasAutoPlayedNext = true;
+              if (mounted) {
+                setState(() {
+                  _nextEpisodeCountdownSecs = null;
+                  _nextEpisodeButtonVisible = false;
+                });
+              }
+              _playNextEpisode();
+            } else if (remainingSecs <= 10 &&
+                remainingSecs > 0 &&
+                !_hasAutoPlayedNext &&
+                !_isSwitchingEpisode) {
+              final clampedCountdown = remainingSecs.clamp(1, 10);
+              if ((_nextEpisodeCountdownSecs != clampedCountdown ||
+                      !_nextEpisodeButtonVisible) &&
+                  mounted) {
+                setState(() {
+                  _nextEpisodeCountdownSecs = clampedCountdown;
+                  _nextEpisodeButtonVisible = true;
+                });
+              }
+            } else if (remainingSecs <= leadSecs &&
+                remainingSecs > 10 &&
+                !_isSwitchingEpisode) {
+              if ((!_nextEpisodeButtonVisible ||
+                      _nextEpisodeCountdownSecs != null) &&
+                  mounted) {
+                setState(() {
+                  _nextEpisodeCountdownSecs = null;
+                  _nextEpisodeButtonVisible = true;
+                });
+              }
+            } else if (remainingSecs > leadSecs && _nextEpisodeButtonVisible) {
+              if (mounted) {
+                setState(() {
+                  _nextEpisodeCountdownSecs = null;
+                  _nextEpisodeButtonVisible = false;
+                });
+              }
+            }
+          } else {
+            final inManualWindow =
+                remainingSecs <= leadSecs && remainingSecs >= 0;
+            if (inManualWindow && !_isSwitchingEpisode) {
+              if ((!_nextEpisodeButtonVisible ||
+                      _nextEpisodeCountdownSecs != null) &&
+                  mounted) {
+                setState(() {
+                  _nextEpisodeCountdownSecs = null;
+                  _nextEpisodeButtonVisible = true;
+                });
+              }
+            } else if (_nextEpisodeButtonVisible && mounted) {
+              setState(() {
+                _nextEpisodeCountdownSecs = null;
+                _nextEpisodeButtonVisible = false;
+              });
+            }
           }
         }
       }
@@ -1854,6 +2069,25 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           if (playing && _isBuffering) _isBuffering = false;
         });
       }
+    });
+    _completedSub = _player.stream.completed.listen((completed) {
+      if (!completed || !mounted) return;
+      final isTv = _currentSeason != null && _currentEpisode != null;
+      if (!isTv || _duration.inSeconds <= 30) return;
+      if (!SettingsService.getAutoPlayNextEpisode() ||
+          _autoPlayCancelledForCurrentEpisode ||
+          _sleepAtEndOfEpisode ||
+          _hasAutoPlayedNext ||
+          _isSwitchingEpisode) {
+        return;
+      }
+      if (_resolveNextEpisodeCandidate() == null) return;
+      _hasAutoPlayedNext = true;
+      setState(() {
+        _nextEpisodeCountdownSecs = null;
+        _nextEpisodeButtonVisible = false;
+      });
+      _playNextEpisode();
     });
     _bufferingSub = _player.stream.buffering.listen((buffering) {
       final isOffline =
@@ -2388,12 +2622,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Iconsax.subtitle, color: AppColors.primary, size: 18),
+            Icon(Iconsax.subtitle, color: AppColors.primary, size: 18),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -2786,15 +3020,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       return;
     }
 
-    // Refresh dynamic list of servers
     final loader = ref.read(providerLoaderServiceProvider);
     try {
       final providers = await loader.getAvailableProviders();
+      final combined = SmartStreamService.buildCombinedServers(providers);
+      final currentProv = _currentServer.videoProvider;
+      final currentIsDisabled = currentProv != null &&
+          ProviderControlService.current.isDisabled(
+            currentProv.apiId ?? currentProv.codeName,
+          );
       if (mounted) {
         setState(() {
-          _availableServers = SmartStreamService.buildCombinedServers(
-            providers,
-          );
+          _availableServers = combined;
+          if ((!_isManualServerSelection || currentIsDisabled) &&
+              combined.isNotEmpty) {
+            _currentServer = combined.first;
+          }
         });
       }
     } catch (_) {}
@@ -2802,8 +3043,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     if (_currentServer.isDirectHls) {
       ProviderSelection? selection;
 
-      // 1. If user specifically picked a single direct provider from server menu
-      if (_currentServer.videoProvider != null) {
+      if (_isManualServerSelection && _currentServer.videoProvider != null) {
         if (mounted) {
           final s = ref.read(appStringsProvider);
           setState(() {
@@ -3548,6 +3788,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
 
     setState(() {
+      _isManualServerSelection = true;
       _currentServer = server;
       _activePopup = _PlayerMiniPopup.none;
       _isLoading = true;
@@ -4302,7 +4543,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             constraints: const BoxConstraints(maxWidth: 360),
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
             decoration: BoxDecoration(
-              color: const Color(0xFF141418),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: AppColors.primary.withValues(alpha: 0.35),
@@ -4318,7 +4559,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     color: AppColors.primary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.bedtime_rounded,
                     color: AppColors.primary,
                     size: 28,
@@ -4555,28 +4796,102 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     });
   }
 
-  // ── TV Series Next Episode ──
+  bool get _isCurrentlyOfflineMode {
+    final activePath = _currentLocalVideoPath ?? widget.localVideoPath;
+    return activePath != null && activePath.isNotEmpty;
+  }
+
+  NextEpisodeCandidate? _resolveNextEpisodeCandidate() {
+    if (_currentSeason == null || _currentEpisode == null) return null;
+
+    final downloads = ref.read(downloadManagerProvider);
+    final offlineCandidate = OfflineNextEpisodeResolver.findNextOfflineEpisode(
+      allDownloads: downloads,
+      tmdbId: widget.tmdbId ?? _currentTmdbId,
+      seriesTitle: widget.title,
+      currentSeason: _currentSeason!,
+      currentEpisode: _currentEpisode!,
+    );
+
+    if (_isCurrentlyOfflineMode) {
+      return offlineCandidate;
+    }
+
+    if (_tvSeasonMetadataLoaded) {
+      final nextCoords =
+          OfflineNextEpisodeResolver.resolveOnlineNextCoordinates(
+        currentSeason: _currentSeason!,
+        currentEpisode: _currentEpisode!,
+        seasonEpisodeCounts: _tvSeasonEpisodeCounts,
+      );
+      if (nextCoords == null) return null;
+
+      if (offlineCandidate != null &&
+          offlineCandidate.season == nextCoords.season &&
+          offlineCandidate.episode == nextCoords.episode) {
+        return offlineCandidate;
+      }
+
+      if (_cachedOnlineNextEpisode != null &&
+          _cachedOnlineNextEpisode!.season == nextCoords.season &&
+          _cachedOnlineNextEpisode!.episode == nextCoords.episode) {
+        return _cachedOnlineNextEpisode;
+      }
+
+      return NextEpisodeCandidate(
+        season: nextCoords.season,
+        episode: nextCoords.episode,
+        title: 'Episode ${nextCoords.episode}',
+        stillPath:
+            _currentBackdropPath ?? widget.backdropPath ?? widget.posterPath,
+        isOffline: false,
+      );
+    }
+
+    if (offlineCandidate != null &&
+        offlineCandidate.season == _currentSeason &&
+        offlineCandidate.episode == _currentEpisode! + 1) {
+      return offlineCandidate;
+    }
+
+    final nextEp = _currentEpisode! + 1;
+    return NextEpisodeCandidate(
+      season: _currentSeason!,
+      episode: nextEp,
+      title: 'Episode $nextEp',
+      stillPath: _currentBackdropPath ?? widget.backdropPath ?? widget.posterPath,
+      isOffline: false,
+    );
+  }
 
   Future<void> _playNextEpisode() async {
     if (_isSwitchingEpisode) return;
     _isSwitchingEpisode = true;
 
-    if (_currentSeason == null || _currentEpisode == null) {
+    final candidate = _resolveNextEpisodeCandidate();
+    if (candidate == null) {
       _isSwitchingEpisode = false;
       return;
     }
 
-    final nextEp = _currentEpisode! + 1;
-    // Mark previous episode 100% completed in watch history
     _saveWatchHistory(force: true, markCompleted: true);
     _lastHistorySaveTime = DateTime.now();
 
-    // Advance episode state immediately
-    _currentEpisode = nextEp;
-    _currentEpisodeTitle = 'Episode $nextEp';
-    _currentEpisodeName = null;
+    _currentSeason = candidate.season;
+    _currentEpisode = candidate.episode;
+    _currentEpisodeTitle = candidate.title;
+    _currentEpisodeName = candidate.isOffline ? candidate.title : null;
     _currentOverview = null;
-    _fetchOverviewIfNeeded();
+    _cachedOnlineNextEpisode = null;
+    _isManualServerSelection = false;
+    _skipIntroDismissedForCurrentItem = false;
+    _skipIntroEval = SkipIntroEvaluation.hidden;
+    _loadCommunitySkipIntroTiming();
+    if (!candidate.isOffline) {
+      _fetchOverviewIfNeeded();
+    _loadCommunityNextEpisodeTiming();
+    _loadCommunitySkipIntroTiming();
+    }
 
     if (mounted) {
       setState(() {
@@ -4593,8 +4908,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       });
     }
 
-    // 1. COMPLETE SOUND AND STREAM TERMINATION:
-    // Mute and stop native player immediately to eliminate any previous audio bleed
     try {
       await _player.setVolume(0.0);
       await _player.pause();
@@ -4605,7 +4918,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       );
     }
 
-    // 2. Kill WebView playback & audio if web player was active
     try {
       await _webViewController?.runJavaScript(
         'var v = document.querySelector("video"); if (v) { v.pause(); v.src = ""; v.load(); }',
@@ -4616,14 +4928,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       debugPrint('[PlayerScreen] Error clearing webview on next episode: $e');
     }
 
-    // 3. Instantly clear subtitles
     ref.read(activeSubtitleCuesProvider.notifier).state = [];
     _availableSubtitles = [];
     _streamSubtitles = [];
     _selectedSubtitle = null;
     _isSubtitleTranslated = false;
 
-    // 4. Reset playback timeline & state
     _position = Duration.zero;
     _positionNotifier.value = Duration.zero;
     _duration = Duration.zero;
@@ -4633,38 +4943,19 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _initialPositionMs = null;
     _activePopup = _PlayerMiniPopup.none;
 
-    // Check if the next episode was downloaded locally
     String? nextLocalVideo;
     String? nextLocalSub;
-    try {
-      final downloadItems = ref.read(downloadManagerProvider);
-      final nextDownload = downloadItems
-          .where(
-            (d) =>
-                d.tmdbId == widget.tmdbId &&
-                d.mediaType == 'tv' &&
-                d.seasonNumber == _currentSeason &&
-                d.episodeNumber == nextEp &&
-                d.status == DownloadStatus.completed,
-          )
-          .firstOrNull;
-
-      if (nextDownload != null) {
-        final f = File(nextDownload.videoPath);
-        if (f.existsSync() && f.lengthSync() > 10000) {
-          nextLocalVideo = nextDownload.videoPath;
-          nextLocalSub = nextDownload.subtitlePath;
-          debugPrint(
-            '[PlayerScreen] Next episode found in offline downloads: $nextLocalVideo',
-          );
-        }
+    if (candidate.offlineItem != null) {
+      final f = File(candidate.offlineItem!.videoPath);
+      if (f.existsSync()) {
+        nextLocalVideo = candidate.offlineItem!.videoPath;
+        nextLocalSub = candidate.offlineItem!.subtitlePath;
       }
-    } catch (_) {}
+    }
 
     _currentLocalVideoPath = nextLocalVideo;
     _currentLocalSubtitlePath = nextLocalSub;
 
-    // 6. Restore volume setting for the next episode
     try {
       await _player.setVolume(_volume);
     } catch (_) {}
@@ -4674,12 +4965,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       return;
     }
 
-    // 7. Initialize streaming for next episode in-place
     try {
-      if ((_currentLocalVideoPath != null &&
-              _currentLocalVideoPath!.isNotEmpty) ||
-          (widget.localVideoPath != null &&
-              widget.localVideoPath!.isNotEmpty)) {
+      if (_currentLocalVideoPath != null && _currentLocalVideoPath!.isNotEmpty) {
         await _initOfflinePlayback();
       } else {
         await _initOnlineStreaming();
@@ -4692,134 +4979,29 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   Widget _buildNextEpisodeCountdownWidget(AppStrings s) {
-    final nextEp = (_currentEpisode ?? 1) + 1;
-    final countdown = _nextEpisodeCountdownSecs;
+    final candidate = _resolveNextEpisodeCandidate();
+    if (candidate == null) return const SizedBox.shrink();
 
-    if (countdown != null && countdown > 0) {
-      return Container(
-        key: ValueKey('tv_next_ep_countdown_${nextEp}_$countdown'),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF141418).withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.55),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.55),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Play Now Action
-            TvFocusable(
-              autofocus: true,
-              onTap: _playNextEpisode,
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CircularProgressIndicator(
-                            value: (countdown / 5.0).clamp(0.0, 1.0),
-                            strokeWidth: 2.2,
-                            backgroundColor: Colors.black26,
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              Colors.black,
-                            ),
-                          ),
-                          Center(
-                            child: Text(
-                              '$countdown',
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.skip_next_rounded,
-                      color: Colors.black,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      s.playerNextEpisodeInSecs(nextEp, countdown),
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Cancel Auto-Play Action
-            TvFocusable(
-              onTap: () {
-                setState(() {
-                  _autoPlayCancelledForCurrentEpisode = true;
-                  _nextEpisodeCountdownSecs = null;
-                });
-                _showToastSubtitle(s.playerAutoPlayCancelledToast);
-              },
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Text(
-                  s.playerAutoPlayCancel,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return _buildSkipPillButton(
-      key: ValueKey('tv_next_episode_$_currentEpisode'),
-      icon: Icons.skip_next_rounded,
-      label: s.playerNextEpisodePill(nextEp),
-      onTap: _playNextEpisode,
+    return AutoNextEpisodeCard(
+      key: ValueKey(
+        'tv_next_ep_card_${candidate.season}_${candidate.episode}_${_nextEpisodeCountdownSecs ?? 0}',
+      ),
+      candidate: candidate,
+      countdownSeconds: _nextEpisodeCountdownSecs,
+      totalCountdownSeconds: 10,
+      s: s,
+      onPlayNow: _playNextEpisode,
+      onSetTiming: _canPromptCommunityNextTiming
+          ? () => _openSidePanel(_SidePanelPage.nextEpisodeTiming)
+          : null,
+      onCancel: () {
+        setState(() {
+          _autoPlayCancelledForCurrentEpisode = true;
+          _nextEpisodeCountdownSecs = null;
+          _nextEpisodeButtonVisible = false;
+        });
+        _showToastSubtitle(s.playerAutoPlayCancelledToast);
+      },
     );
   }
 
@@ -4852,7 +5034,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               ),
               child: Text(
                 badge,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.primary,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
@@ -4922,51 +5104,6 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  Widget _buildSkipPillButton({
-    Key? key,
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      key: key,
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.65),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 8,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: Colors.white.withValues(alpha: 0.9), size: 18),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: 0.2,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   String _formatDuration(Duration d) {
     final hours = d.inHours;
     final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -4992,7 +5129,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             padding: const EdgeInsets.only(bottom: 8, left: 4),
             child: Text(
               '${s.playerQualityTitle}: $_resolutionLabel',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -5038,7 +5175,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       child: Text(
                         label,
                         style: TextStyle(
-                          color: isSelected ? AppColors.primary : Colors.white,
+                          color: isSelected ? AppColors.primary : AppColors.textPrimary,
                           fontSize: 12,
                           fontWeight: isSelected
                               ? FontWeight.w700
@@ -5073,7 +5210,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     ? 'Boost: ${_volume.toInt()}%'
                     : 'Level: ${_volume.toInt()}%',
                 style: TextStyle(
-                  color: _volume > 100.0 ? AppColors.primary : Colors.white,
+                  color: _volume > 100.0 ? AppColors.primary : AppColors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),
@@ -5090,7 +5227,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                   child: Text(
                     s.playerAudioBoost,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -5105,7 +5242,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
               activeTrackColor: _volume > 100.0
                   ? AppColors.primary
-                  : Colors.white,
+                  : AppColors.textPrimary,
             ),
             child: Slider(
               value: _volume,
@@ -5144,7 +5281,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.black : Colors.white,
+            color: isSelected ? Colors.black : AppColors.textPrimary,
             fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
@@ -5166,11 +5303,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           ? GestureDetector(
               onTap: () =>
                   setState(() => _isShowingSubtitleSettingsInPopup = false),
-              child: const Padding(
-                padding: EdgeInsets.only(right: 4),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 4),
                 child: Icon(
                   Icons.arrow_back_rounded,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   size: 18,
                 ),
               ),
@@ -5189,7 +5326,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Iconsax.setting_2,
                       size: 12,
                       color: AppColors.primary,
@@ -5197,7 +5334,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     const SizedBox(width: 4),
                     Text(
                       s.playerSubSettings,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -5289,8 +5426,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 const SizedBox(width: 10),
                 Text(
                   s.playerDisableSubtitle,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
@@ -5308,13 +5445,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.subtleFillStrong,
               borderRadius: BorderRadius.circular(10),
               // TANPA BORDER
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Iconsax.setting_2,
                   size: 16,
                   color: AppColors.primary,
@@ -5323,14 +5460,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 Expanded(
                   child: Text(
                     s.playerSubSettings,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
                   color: AppColors.primary,
@@ -5348,12 +5485,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.subtleFillStrong,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.file_upload_outlined,
                   size: 16,
                   color: AppColors.primary,
@@ -5366,15 +5503,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     children: [
                       Text(
                         s.playerUploadSubtitle,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         s.playerUploadSubtitleHint,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 10,
                         ),
@@ -5382,7 +5519,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.add_circle_outline_rounded,
                   size: 16,
                   color: AppColors.primary,
@@ -5393,7 +5530,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         ),
 
         // Border pembatas yang smooth
-        const Divider(color: Colors.white12, height: 16),
+        Divider(color: AppColors.hairline, height: 16),
 
         // 3. 1-Tap Auto-Translate Action (TANPA BORDER, border pembatas smooth)
         if (_selectedSubtitle != null &&
@@ -5409,7 +5546,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             Center(
               child: Text(
                 s.playerTranslatingTo(targetLangObj.name),
-                style: const TextStyle(color: AppColors.primary, fontSize: 11),
+                style: TextStyle(color: AppColors.primary, fontSize: 11),
               ),
             ),
           ] else ...[
@@ -5435,7 +5572,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Iconsax.magic_star,
                       color: AppColors.primary,
                       size: 14,
@@ -5447,7 +5584,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               targetLangCode.toUpperCase(),
                             )
                           : s.playerTranslateTo(targetLangObj.name),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -5458,7 +5595,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               ),
             ),
           ],
-          const Divider(color: Colors.white12, height: 16),
+          Divider(color: AppColors.hairline, height: 16),
         ],
 
         // 4. Subtitle tracks list (fluid dan ikut scroll penuh dalam mini popup)
@@ -5468,7 +5605,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             child: Center(
               child: Text(
                 s.playerNoSubtitleFound,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 12,
                 ),
@@ -5549,7 +5686,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               ? AppColors.primary
                               : (isPreferred
                                   ? AppColors.success
-                                  : Colors.white70),
+                                  : AppColors.textSecondary),
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -5562,7 +5699,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             ? sub.fileName
                             : sub.languageName,
                         style: TextStyle(
-                          color: isSelected ? AppColors.primary : Colors.white,
+                          color: isSelected ? AppColors.primary : AppColors.textPrimary,
                           fontSize: 12,
                           fontWeight: isSelected
                               ? FontWeight.w600
@@ -5599,10 +5736,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           margin: const EdgeInsets.fromLTRB(16, 6, 16, 12),
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: AppColors.subtleFill,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
               width: 0.8,
             ),
           ),
@@ -5641,12 +5778,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.03),
+                    color: AppColors.subtleFill,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: style.syncOffsetMs != 0
                           ? AppColors.primary.withValues(alpha: 0.4)
-                          : Colors.white.withValues(alpha: 0.08),
+                          : AppColors.hairline,
                       width: 0.8,
                     ),
                   ),
@@ -5657,7 +5794,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         children: [
                           Text(
                             s.tr('Status Sinkronisasi', 'Sync Status', 'सिंक स्थिति'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -5703,7 +5840,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           color: style.syncOffsetMs != 0
                               ? AppColors.primary
-                              : Colors.white,
+                              : AppColors.textPrimary,
                           fontSize: 26,
                           fontWeight: FontWeight.w600,
                         ),
@@ -5727,7 +5864,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                     'Subtitle appears earlier',
                                     'सबटाइटल पहले दिखाई देता है',
                                   )),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 11,
                         ),
@@ -5762,12 +5899,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 9),
                             decoration: BoxDecoration(
                               color: style.syncOffsetMs == 0
-                                  ? Colors.white.withValues(alpha: 0.05)
+                                  ? AppColors.subtleFill
                                   : AppColors.primary.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: style.syncOffsetMs == 0
-                                    ? Colors.white.withValues(alpha: 0.08)
+                                    ? AppColors.hairline
                                     : AppColors.primary,
                                 width: 0.8,
                               ),
@@ -5777,7 +5914,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                 'Reset (0s)',
                                 style: TextStyle(
                                   color: style.syncOffsetMs == 0
-                                      ? Colors.white70
+                                      ? AppColors.textSecondary
                                       : AppColors.primary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
@@ -5808,7 +5945,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     trackHeight: 3,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                     activeTrackColor: AppColors.primary,
-                    inactiveTrackColor: Colors.white12,
+                    inactiveTrackColor: AppColors.hairline,
                     thumbColor: AppColors.primary,
                     overlayColor: AppColors.primary.withValues(alpha: 0.2),
                   ),
@@ -5829,17 +5966,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.03),
+                    color: AppColors.subtleFill,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.hairline,
                       width: 0.8,
                     ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline_rounded,
                         color: AppColors.textMuted,
                         size: 14,
@@ -5852,7 +5989,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             'Tap [-] if subtitle appears after dialogue, or [+] if subtitle appears before dialogue.',
                             'यदि सबटाइटल संवाद के बाद आता है तो [-] दबाएं, या यदि पहले आता है तो [+] दबाएं।',
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
                             height: 1.35,
@@ -5874,7 +6011,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
               ),
@@ -5927,7 +6064,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     trackHeight: 3,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                     activeTrackColor: AppColors.primary,
-                    inactiveTrackColor: Colors.white12,
+                    inactiveTrackColor: AppColors.hairline,
                     thumbColor: AppColors.primary,
                     overlayColor: AppColors.primary.withValues(alpha: 0.2),
                   ),
@@ -5949,7 +6086,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
               ),
@@ -6004,7 +6141,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
               ),
@@ -6051,7 +6188,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     trackHeight: 3,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                     activeTrackColor: AppColors.primary,
-                    inactiveTrackColor: Colors.white12,
+                    inactiveTrackColor: AppColors.hairline,
                     thumbColor: AppColors.primary,
                     overlayColor: AppColors.primary.withValues(alpha: 0.2),
                   ),
@@ -6073,7 +6210,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
               ),
@@ -6120,7 +6257,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     trackHeight: 3,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                     activeTrackColor: AppColors.primary,
-                    inactiveTrackColor: Colors.white12,
+                    inactiveTrackColor: AppColors.hairline,
                     thumbColor: AppColors.primary,
                     overlayColor: AppColors.primary.withValues(alpha: 0.2),
                   ),
@@ -6142,7 +6279,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
               ),
@@ -6189,7 +6326,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     trackHeight: 3,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                     activeTrackColor: AppColors.primary,
-                    inactiveTrackColor: Colors.white12,
+                    inactiveTrackColor: AppColors.hairline,
                     thumbColor: AppColors.primary,
                     overlayColor: AppColors.primary.withValues(alpha: 0.2),
                   ),
@@ -6216,20 +6353,20 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: AppColors.subtleFill,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                       width: 0.8,
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.refresh_rounded,
                         size: 14,
-                        color: Colors.white70,
+                        color: AppColors.textSecondary,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -6238,8 +6375,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           'Reset Appearance to Default',
                           'डिफ़ॉल्ट दिखावट रीसेट करें',
                         ),
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -6269,8 +6406,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             const SizedBox(width: 6),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: AppColors.textPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -6285,7 +6422,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           ),
           child: Text(
             valueLabel,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primary,
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -6334,13 +6471,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               Icon(
                 icon,
                 size: 15,
-                color: isSelected ? Colors.black : Colors.white70,
+                color: isSelected ? Colors.black : AppColors.textSecondary,
               ),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? Colors.black : Colors.white70,
+                  color: isSelected ? Colors.black : AppColors.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -6363,18 +6500,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: AppColors.hairline,
                 width: 0.8,
               ),
             ),
             child: Center(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
@@ -6403,12 +6540,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.primary.withValues(alpha: 0.2)
-                  : Colors.white.withValues(alpha: 0.04),
+                  : AppColors.subtleFill,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: isSelected
                     ? AppColors.primary
-                    : Colors.white.withValues(alpha: 0.08),
+                    : AppColors.hairline,
                 width: 0.8,
               ),
             ),
@@ -6416,7 +6553,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? AppColors.primary : Colors.white70,
+                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   fontSize: 10,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -6449,12 +6586,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.primary.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.04),
+                  : AppColors.subtleFill,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: isSelected
                     ? AppColors.primary
-                    : Colors.white.withValues(alpha: 0.08),
+                    : AppColors.hairline,
                 width: 0.8,
               ),
             ),
@@ -6468,7 +6605,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     color: color,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : Colors.white38,
+                      color: isSelected ? AppColors.primary : AppColors.textMuted,
                       width: 1.2,
                     ),
                   ),
@@ -6486,7 +6623,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 Text(
                   name,
                   style: TextStyle(
-                    color: isSelected ? AppColors.primary : Colors.white70,
+                    color: isSelected ? AppColors.primary : AppColors.textSecondary,
                     fontSize: 10,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -6514,7 +6651,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             padding: const EdgeInsets.only(bottom: 8, left: 4),
             child: Text(
               s.playerServerDesc,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
@@ -6563,7 +6700,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             style: TextStyle(
                               color: isSelected
                                   ? AppColors.primary
-                                  : Colors.white,
+                                  : AppColors.textPrimary,
                               fontSize: 12,
                               fontWeight: isSelected
                                   ? FontWeight.w700
@@ -6572,7 +6709,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           ),
                           Text(
                             srv.description,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 10,
                             ),
@@ -6591,15 +6728,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       decoration: BoxDecoration(
                         color: srv.isDirectHls
                             ? const Color(0xFF00E676).withValues(alpha: 0.15)
-                            : Colors.white.withValues(alpha: 0.1),
+                            : AppColors.subtleFillStrong,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         srv.isDirectHls ? 'DIRECT' : 'HD',
                         style: TextStyle(
                           color: srv.isDirectHls
-                              ? const Color(0xFF00E676)
-                              : Colors.white70,
+                              ? AppColors.success
+                              : AppColors.textSecondary,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                         ),
@@ -6635,15 +6772,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           constraints: BoxConstraints(maxHeight: maxPopupHeight),
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.82),
+            color: AppColors.surface.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.18),
-              width: 1.2,
+              color: AppColors.hairline,
+              width: 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: Colors.black.withValues(
+                  alpha: AppColors.isLight ? 0.16 : 0.5,
+                ),
                 blurRadius: 18,
                 spreadRadius: 2,
               ),
@@ -6668,8 +6807,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       const SizedBox(width: 8),
                       Text(
                         title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
@@ -6693,13 +6832,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         },
                         child: Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.white10,
+                          decoration: BoxDecoration(
+                            color: AppColors.subtleFillStrong,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
-                            color: Colors.white70,
+                            color: AppColors.textSecondary,
                             size: 14,
                           ),
                         ),
@@ -6768,24 +6907,34 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         title = s.tr('Rating & Saran', 'Rating & Feedback', 'रेटिंग और सुझाव');
         icon = Icons.star_rounded;
         break;
+      case _SidePanelPage.nextEpisodeTiming:
+        title = s.nextEpTimingTitle;
+        icon = Icons.timer_outlined;
+        break;
+      case _SidePanelPage.skipIntroTiming:
+        title = s.skipIntroPanelTitle;
+        icon = Icons.fast_forward_rounded;
+        break;
     }
 
     final isSubPage = _sidePanelPage != _SidePanelPage.main &&
         _sidePanelPage != _SidePanelPage.info &&
         _sidePanelPage != _SidePanelPage.watchParty &&
-        _sidePanelPage != _SidePanelPage.ratingPrompt;
+        _sidePanelPage != _SidePanelPage.ratingPrompt &&
+        _sidePanelPage != _SidePanelPage.nextEpisodeTiming &&
+        _sidePanelPage != _SidePanelPage.skipIntroTiming;
 
     return Container(
       width: drawerWidth,
       height: totalHeight,
       decoration: BoxDecoration(
         color: AppColors.background,
-        border: const Border(
-          left: BorderSide(color: Colors.white12, width: 0.8),
+        border: Border(
+          left: BorderSide(color: AppColors.hairline, width: 0.8),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.8),
+            color: Colors.black.withValues(alpha: AppColors.isLight ? 0.18 : 0.8),
             blurRadius: 20,
             offset: const Offset(-4, 0),
           ),
@@ -6807,11 +6956,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         onTap: () =>
                             _navigateToSidePanelPage(_SidePanelPage.main),
                         borderRadius: BorderRadius.circular(8),
-                        child: const Padding(
-                          padding: EdgeInsets.all(6),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
                           child: Icon(
                             Icons.arrow_back_rounded,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             size: 20,
                           ),
                         ),
@@ -6833,7 +6982,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     child: Text(
                       title,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -6846,11 +6995,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     child: InkWell(
                       onTap: _closeSidePanel,
                       borderRadius: BorderRadius.circular(8),
-                      child: const Padding(
-                        padding: EdgeInsets.all(6),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
                         child: Icon(
                           Icons.close_rounded,
-                          color: Colors.white70,
+                          color: AppColors.textSecondary,
                           size: 20,
                         ),
                       ),
@@ -6859,7 +7008,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 ],
               ),
             ),
-            const Divider(color: Colors.white12, height: 1),
+            Divider(color: AppColors.hairline, height: 1),
 
             // ── Slide Transition Body ──
             Expanded(
@@ -6934,6 +7083,72 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           config: prompt,
           isSidePanel: true,
           onClose: _closeSidePanel,
+        );
+      case _SidePanelPage.nextEpisodeTiming:
+        final tmdbId = widget.tmdbId ?? _currentTmdbId ?? 0;
+        return NextEpisodeTimingPanel(
+          key: ValueKey('panel_next_ep_timing_${tmdbId}_${_currentSeason ?? 0}'),
+          tmdbId: tmdbId,
+          season: _currentSeason ?? 1,
+          episode: _currentEpisode,
+          seriesTitle: widget.title,
+          currentPosition: _position,
+          totalDuration: _duration,
+          s: s,
+          onSubmitted: (timing) {
+            if (mounted) {
+              setState(() {
+                _communityNextTiming = timing;
+                _communityTimingLoaded = true;
+              });
+            }
+            _closeSidePanel();
+            _showToastSubtitle(
+              s.nextEpTimingSavedToast(
+                NextEpisodeTimingService.formatLeadDuration(
+                  timing.secondsBeforeEnd,
+                ),
+              ),
+            );
+          },
+          onSkip: () {
+            NextEpisodeTimingService.markSeriesPrompted(tmdbId);
+            _closeSidePanel();
+          },
+        );
+      case _SidePanelPage.skipIntroTiming:
+        final tmdbId = widget.tmdbId ?? _currentTmdbId ?? 0;
+        return SkipIntroTimingPanel(
+          key: ValueKey(
+            'panel_skip_intro_${_effectiveMediaType}_${tmdbId}_${_currentSeason ?? 0}',
+          ),
+          mediaType: _effectiveMediaType,
+          tmdbId: tmdbId,
+          season: _currentSeason ?? 0,
+          episode: _currentEpisode,
+          title: widget.title,
+          currentPosition: _position,
+          totalDuration: _duration,
+          s: s,
+          onSubmitted: (timing) {
+            if (mounted) {
+              setState(() {
+                _communitySkipIntro = timing;
+                _skipIntroLoaded = true;
+                _skipIntroDismissedForCurrentItem = false;
+              });
+            }
+            _closeSidePanel();
+            _showToastSubtitle(
+              s.skipIntroSavedToast(
+                SkipIntroTimingService.formatTimestamp(timing.introEndSeconds),
+              ),
+            );
+          },
+          onSkip: () {
+            SkipIntroTimingService.markPrompted(_effectiveMediaType, tmdbId);
+            _closeSidePanel();
+          },
         );
     }
   }
@@ -7025,7 +7240,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   fit: BoxFit.cover,
                   placeholder: (context, url) => Container(
                     color: AppColors.background,
-                    child: const Center(
+                    child: Center(
                       child: SizedBox(
                         width: 22,
                         height: 22,
@@ -7038,7 +7253,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                   errorWidget: (context, url, error) => Container(
                     color: AppColors.background,
-                    child: const Center(
+                    child: Center(
                       child: Icon(
                         Iconsax.video,
                         color: AppColors.textMuted,
@@ -7050,7 +7265,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               else
                 Container(
                   color: AppColors.background,
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Iconsax.video,
                       color: AppColors.textMuted,
@@ -7067,8 +7282,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.8),
-                        Colors.black.withValues(alpha: 0.15),
+                        AppColors.background.withValues(alpha: 0.88),
+                        AppColors.background.withValues(alpha: 0.15),
                         AppColors.background,
                       ],
                       stops: const [0.0, 0.45, 1.0],
@@ -7087,10 +7302,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.65),
+                    color: AppColors.isLight
+                        ? AppColors.surface.withValues(alpha: 0.92)
+                        : Colors.black.withValues(alpha: 0.65),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: AppColors.hairline,
                       width: 0.6,
                     ),
                   ),
@@ -7121,7 +7338,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   height: 1.25,
                 ),
               ),
@@ -7155,13 +7372,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               ],
 
               const SizedBox(height: 14),
-              const Divider(color: Colors.white12, height: 1),
+              Divider(color: AppColors.hairline, height: 1),
               const SizedBox(height: 14),
 
               // Section Header: "Sinopsis" / "Synopsis"
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Iconsax.document_text,
                     size: 14,
                     color: AppColors.primary,
@@ -7172,7 +7389,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -7186,7 +7403,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.5,
                     height: 1.55,
-                    color: Colors.white.withValues(alpha: 0.88),
+                    color: AppColors.textPrimary,
                   ),
                 )
               else
@@ -7197,9 +7414,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     vertical: 18,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: AppColors.subtleFill,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white10, width: 0.8),
+                    border: Border.all(color: AppColors.hairline, width: 0.8),
                   ),
                   child: Column(
                     children: [
@@ -7303,6 +7520,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           onTap: () => _navigateToSidePanelPage(_SidePanelPage.speed),
         ),
 
+        if ((widget.tmdbId ?? _currentTmdbId ?? 0) > 0)
+          _buildSidePanelMenuItem(
+            icon: Icons.fast_forward_rounded,
+            title: s.skipIntroPanelTitle,
+            subtitle: _communitySkipIntro != null
+                ? '→ ${SkipIntroTimingService.formatTimestamp(_communitySkipIntro!.introEndSeconds)}'
+                : s.skipIntroDefaultLabel,
+            onTap: () =>
+                _navigateToSidePanelPage(_SidePanelPage.skipIntroTiming),
+          ),
+
         // 7. Interactive Control / Gesture Guide Replay
         _buildSidePanelMenuItem(
           icon: _isDesktopPlatform
@@ -7331,9 +7559,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       scaleOnFocus: 1.0,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: Colors.white12, width: 0.8),
+            bottom: BorderSide(color: AppColors.hairline, width: 0.8),
           ),
         ),
         child: Row(
@@ -7355,7 +7583,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   Text(
                     title,
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -7363,7 +7591,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
                     ),
@@ -7374,9 +7602,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               ),
             ),
             trailing ??
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Colors.white38,
+                  color: AppColors.textMuted,
                   size: 20,
                 ),
           ],
@@ -7412,14 +7640,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       children: [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: Colors.white12, width: 0.8),
+              bottom: BorderSide(color: AppColors.hairline, width: 0.8),
             ),
           ),
           child: Text(
             '${s.playerQualityTitle}: $_resolutionLabel',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -7443,9 +7671,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   horizontal: 16,
                   vertical: 13,
                 ),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: Colors.white12, width: 0.8),
+                    bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                   ),
                 ),
                 child: Row(
@@ -7464,7 +7692,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       child: Text(
                         label,
                         style: TextStyle(
-                          color: isSelected ? AppColors.primary : Colors.white,
+                          color: isSelected ? AppColors.primary : AppColors.textPrimary,
                           fontSize: 13,
                           fontWeight: isSelected
                               ? FontWeight.w700
@@ -7484,7 +7712,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         ),
                         child: Text(
                           s.tr('AKTIF', 'ACTIVE', 'सक्रिय'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
@@ -7520,9 +7748,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         // Volume Level & Status
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: Colors.white12, width: 0.8),
+              bottom: BorderSide(color: AppColors.hairline, width: 0.8),
             ),
           ),
           child: Column(
@@ -7541,7 +7769,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                   : Icons.volume_down_rounded),
                         color: _volume > 100.0
                             ? AppColors.primary
-                            : Colors.white,
+                            : AppColors.textPrimary,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -7552,7 +7780,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         style: TextStyle(
                           color: _volume > 100.0
                               ? AppColors.primary
-                              : Colors.white,
+                              : AppColors.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -7571,7 +7799,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       ),
                       child: Text(
                         '+${(_volume - 100).toInt()}% BOOST',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.primary,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
@@ -7589,11 +7817,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ),
                   activeTrackColor: _volume > 100.0
                       ? AppColors.primary
-                      : Colors.white,
-                  inactiveTrackColor: Colors.white12,
+                      : AppColors.textPrimary,
+                  inactiveTrackColor: AppColors.hairline,
                   thumbColor: _volume > 100.0
                       ? AppColors.primary
-                      : Colors.white,
+                      : AppColors.textPrimary,
                   overlayColor: AppColors.primary.withValues(alpha: 0.2),
                 ),
                 child: Slider(
@@ -7626,9 +7854,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         if (_useNativePlayer) ...[
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: Colors.white12, width: 0.8),
+                bottom: BorderSide(color: AppColors.hairline, width: 0.8),
               ),
             ),
             child: Row(
@@ -7636,7 +7864,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 Expanded(
                   child: Text(
                     s.playerAudioEmbeddedSection,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -7649,7 +7877,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 11,
                           height: 11,
                           child: CircularProgressIndicator(
@@ -7660,7 +7888,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         const SizedBox(width: 6),
                         Text(
                           s.playerAudioScanningDubbing,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w500,
@@ -7681,7 +7909,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.refresh_rounded,
                               size: 13,
                               color: AppColors.primary,
@@ -7689,7 +7917,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             const SizedBox(width: 4),
                             Text(
                               s.playerAudioRescanDubbing,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -7712,14 +7940,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           if (alternateDubs.isNotEmpty) ...[
             Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Colors.white12, width: 0.8),
+                  bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                 ),
               ),
               child: Text(
                 s.playerAudioDubbingSourcesSection,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -7740,7 +7968,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
               child: Text(
                 s.playerAudioOnlyOriginal,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 11.5,
                   height: 1.4,
@@ -7766,9 +7994,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       scaleOnFocus: 1.0,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: Colors.white12, width: 0.8),
+            bottom: BorderSide(color: AppColors.hairline, width: 0.8),
           ),
         ),
         child: Row(
@@ -7789,7 +8017,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   Text(
                     label,
                     style: TextStyle(
-                      color: isSelected ? AppColors.primary : Colors.white,
+                      color: isSelected ? AppColors.primary : AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: isSelected
                           ? FontWeight.w600
@@ -7802,7 +8030,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 11,
                       ),
@@ -7822,7 +8050,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 ),
                 child: Text(
                   s.playerAudioActiveLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 9,
                     fontWeight: FontWeight.w600,
@@ -7848,10 +8076,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.primary.withValues(alpha: 0.2)
-                  : Colors.white.withValues(alpha: 0.05),
+                  : AppColors.subtleFill,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
-                color: isSelected ? AppColors.primary : Colors.white12,
+                color: isSelected ? AppColors.primary : AppColors.hairline,
                 width: 0.8,
               ),
             ),
@@ -7859,7 +8087,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? AppColors.primary : Colors.white70,
+                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   fontSize: 11,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -7893,9 +8121,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Colors.white12, width: 0.8),
+                  bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                 ),
               ),
               child: Row(
@@ -7915,7 +8143,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     style: TextStyle(
                       color: _selectedSubtitle == null
                           ? AppColors.primary
-                          : Colors.white,
+                          : AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: _selectedSubtitle == null
                           ? FontWeight.w700
@@ -7936,14 +8164,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 _navigateToSidePanelPage(_SidePanelPage.subtitleSettings),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Colors.white12, width: 0.8),
+                  bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Iconsax.setting_2,
                     size: 17,
                     color: AppColors.primary,
@@ -7952,14 +8180,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   Expanded(
                     child: Text(
                       s.playerSubSettings,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 20,
                     color: AppColors.primary,
@@ -7977,14 +8205,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             onTap: _pickAndUploadSubtitle,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Colors.white12, width: 0.8),
+                  bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.file_upload_outlined,
                     size: 18,
                     color: AppColors.primary,
@@ -7996,8 +8224,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       children: [
                         Text(
                           s.playerUploadSubtitle,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -8005,7 +8233,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         const SizedBox(height: 2),
                         Text(
                           s.playerUploadSubtitleHint,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 11,
                           ),
@@ -8013,7 +8241,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.add_circle_outline_rounded,
                     size: 18,
                     color: AppColors.primary,
@@ -8043,7 +8271,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   const SizedBox(height: 6),
                   Text(
                     s.playerTranslatingTo(targetLangObj.name),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 11,
                     ),
@@ -8066,14 +8294,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: Colors.white12, width: 0.8),
+                      bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Iconsax.magic_star,
                         color: AppColors.primary,
                         size: 16,
@@ -8086,7 +8314,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                   targetLangCode.toUpperCase(),
                                 )
                               : s.playerTranslateTo(targetLangObj.name),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -8104,14 +8332,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         // 4. Subtitle Tracks Header
         Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: Colors.white12, width: 0.8),
+              bottom: BorderSide(color: AppColors.hairline, width: 0.8),
             ),
           ),
           child: Text(
             s.tr('Daftar Subtitle Tersedia', 'Available Subtitles', 'उपलब्ध सबटाइटल'),
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -8127,7 +8355,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             child: Center(
               child: Text(
                 s.playerNoSubtitleFound,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textMuted,
                   fontSize: 12,
                 ),
@@ -8163,9 +8391,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(color: Colors.white12, width: 0.8),
+                      bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                     ),
                   ),
                   child: Row(
@@ -8202,7 +8430,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                 ? AppColors.primary
                                 : (isPreferred
                                     ? AppColors.success
-                                    : Colors.white70),
+                                    : AppColors.textSecondary),
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -8217,7 +8445,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           style: TextStyle(
                             color: isSelected
                                 ? AppColors.primary
-                                : Colors.white,
+                                : AppColors.textPrimary,
                             fontSize: 12,
                             fontWeight: isSelected
                                 ? FontWeight.w600
@@ -8252,14 +8480,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       children: [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: Colors.white12, width: 0.8),
+              bottom: BorderSide(color: AppColors.hairline, width: 0.8),
             ),
           ),
           child: Text(
             s.playerServerDesc,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 11,
             ),
@@ -8276,9 +8504,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   horizontal: 16,
                   vertical: 13,
                 ),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: Colors.white12, width: 0.8),
+                    bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                   ),
                 ),
                 child: Row(
@@ -8302,7 +8530,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             style: TextStyle(
                               color: isSelected
                                   ? AppColors.primary
-                                  : Colors.white,
+                                  : AppColors.textPrimary,
                               fontSize: 13,
                               fontWeight: isSelected
                                   ? FontWeight.w700
@@ -8312,7 +8540,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           const SizedBox(height: 2),
                           Text(
                             srv.description,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 11,
                             ),
@@ -8332,7 +8560,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         ),
                         child: Text(
                           s.tr('AKTIF', 'ACTIVE', 'सक्रिय'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 9,
                             fontWeight: FontWeight.w600,
@@ -8365,9 +8593,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             onTap: () => _setPlaybackSpeed(sp),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Colors.white12, width: 0.8),
+                  bottom: BorderSide(color: AppColors.hairline, width: 0.8),
                 ),
               ),
               child: Row(
@@ -8384,7 +8612,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     child: Text(
                       label,
                       style: TextStyle(
-                        color: isSelected ? AppColors.primary : Colors.white,
+                        color: isSelected ? AppColors.primary : AppColors.textPrimary,
                         fontSize: 13,
                         fontWeight: isSelected
                             ? FontWeight.w700
@@ -8404,7 +8632,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       ),
                       child: Text(
                         s.isIndonesian ? 'AKTIF' : 'ACTIVE',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.primary,
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
@@ -8438,7 +8666,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     color: Colors.white.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_back,
                     color: Colors.white,
                     size: 20,
@@ -8465,7 +8693,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             width: 1.5,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.videocam_off_rounded,
                           color: AppColors.primary,
                           size: 38,
@@ -8477,7 +8705,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
@@ -8487,7 +8715,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       Text(
                         s.playerStreamNotFoundTitle,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.primary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -8521,7 +8749,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               });
                               _switchServer(webServer);
                             },
-                            icon: const Icon(Icons.public_rounded, size: 16),
+                            icon: Icon(Icons.public_rounded, size: 16),
                             label: Text(
                               s.tr(
                                 'Coba Server Web (VidLink)',
@@ -8819,7 +9047,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 color: Colors.black.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back_rounded,
                 color: Colors.white,
                 size: 20,
@@ -8834,7 +9062,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               children: [
                 Text(
                   widget.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -8849,7 +9077,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       Flexible(
                         child: Text(
                           _formattedEpisodeSubtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -9474,7 +9702,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.fast_forward_rounded,
                                           color: AppColors.primary,
                                           size: 18,
@@ -9482,7 +9710,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                         const SizedBox(width: 6),
                                         Text(
                                           s.playerHold2xSpeedBadge,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: Colors.white,
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w700,
@@ -9576,7 +9804,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                     const SizedBox(width: 10),
                                     Text(
                                       '${s.playerBrightness}: ${(_brightness * 100).round()}%',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
@@ -9596,7 +9824,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               _isBuffering &&
                               !_isLoading &&
                               !_showGestureTutorial)
-                            const IgnorePointer(
+                            IgnorePointer(
                               child: Center(
                                 child: SizedBox(
                                   width: 52,
@@ -9840,9 +10068,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                                      ),
                                                     Text(
                                                       _formatDuration(_duration),
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         color: AppColors
-                                                            .textSecondary,
+                                                            .darkTextSecondary,
                                                         fontSize: 12,
                                                       ),
                                                     ),
@@ -9976,7 +10204,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Iconsax.lock_1,
                                             color: AppColors.primary,
                                             size: 18,
@@ -10008,6 +10236,40 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                       ),
                                     ),
                                   ),
+                                ),
+                              ),
+                            ),
+
+                          if (!_isLoading &&
+                              !_isInNativePip &&
+                              !_nextEpisodeButtonVisible &&
+                              _skipIntroEval.visible)
+                            Positioned(
+                              bottom: (_showControls && !_isScreenLocked)
+                                  ? 78
+                                  : 28,
+                              right: 28,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 260),
+                                child: SkipIntroFloatingPill(
+                                  key: ValueKey(
+                                    'skip_intro_pill_${_skipIntroEval.isCommunity}_${_skipIntroEval.targetPosition.inSeconds}',
+                                  ),
+                                  evaluation: _skipIntroEval,
+                                  s: s,
+                                  onSkip: _handleSkipIntroTap,
+                                  onDismiss: () {
+                                    setState(() {
+                                      _skipIntroDismissedForCurrentItem = true;
+                                      _skipIntroEval =
+                                          SkipIntroEvaluation.hidden;
+                                    });
+                                  },
+                                  onSetTiming: _canContributeSkipIntro
+                                      ? () => _openSidePanel(
+                                            _SidePanelPage.skipIntroTiming,
+                                          )
+                                      : null,
                                 ),
                               ),
                             ),
@@ -10267,7 +10529,7 @@ class _WatchPartyMessagePreviewBubbleState
               constraints: const BoxConstraints(maxWidth: 220),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF14141E).withValues(alpha: 0.92),
+                color: AppColors.surface.withValues(alpha: 0.92),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: AppColors.primary.withValues(alpha: 0.6),

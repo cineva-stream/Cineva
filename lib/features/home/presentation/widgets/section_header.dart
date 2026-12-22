@@ -69,7 +69,7 @@ class SectionHeader extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: CinevaTokens.s4),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       size: 16,
                       color: AppColors.textMuted,

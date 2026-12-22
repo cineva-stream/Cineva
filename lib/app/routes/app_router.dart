@@ -1,8 +1,12 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
+
+import '../theme/app_theme.dart';
+import '../../core/platform/edge_to_edge.dart';
 
 import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -51,6 +55,16 @@ import '../../shared/widgets/shell_pop_scope.dart';
 /// Uses a [ShellRoute] for the bottom navigation bar, with nested
 /// routes for each tab. Detail and player screens navigate outside
 /// the shell (full-screen) with smooth transitions.
+Widget _cinemaDarkRoute(Widget child) {
+  return Theme(
+    data: AppTheme.darkTheme,
+    child: AnnotatedRegion<SystemUiOverlayStyle>(
+      value: CinevaEdgeToEdge.overlayStyle,
+      child: child,
+    ),
+  );
+}
+
 final GoRouter appRouter = GoRouter(
   initialLocation: '/splash',
   redirect: (context, state) {
@@ -199,7 +213,7 @@ final GoRouter appRouter = GoRouter(
         final period = StoryPeriod.fromKey(state.uri.queryParameters['period']);
         return CustomTransitionPage(
           key: state.pageKey,
-          child: CinevaStoryScreen(initialPeriod: period),
+          child: _cinemaDarkRoute(CinevaStoryScreen(initialPeriod: period)),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             final scaleTween = Tween<double>(begin: 0.96, end: 1.0)
                 .chain(CurveTween(curve: Curves.easeOutCubic));

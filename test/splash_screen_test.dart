@@ -244,6 +244,74 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
     });
+
+    testWidgets('Uses logo_cineva_light.png in light mode and logo_cineva.png in dark mode', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(() => AppColors.setBrightness(Brightness.dark));
+
+      bool hasLogoAsset(String assetPath) {
+        return find.byWidgetPredicate((w) {
+          if (w is Image && w.image is AssetImage) {
+            return (w.image as AssetImage).assetName == assetPath;
+          }
+          return false;
+        }).evaluate().isNotEmpty;
+      }
+
+      // Light mode: intro and language phases must use logo_cineva_light.png
+      AppColors.setBrightness(Brightness.light);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appLanguageProvider.overrideWith(
+              (ref) => _InMemoryLanguageNotifier(AppLanguage.id),
+            ),
+          ],
+          child: MaterialApp(
+            theme: ThemeData.light(),
+            home: const MediaQuery(
+              data: MediaQueryData(size: Size(390, 844)),
+              child: SplashScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(hasLogoAsset('assets/images/logo_cineva_light.png'), isTrue);
+      expect(hasLogoAsset('assets/images/logo_cineva.png'), isFalse);
+
+      await advancePastIntro(tester);
+      expect(hasLogoAsset('assets/images/logo_cineva_light.png'), isTrue);
+      expect(hasLogoAsset('assets/images/logo_cineva.png'), isFalse);
+
+      // Dark mode: intro phase must use logo_cineva.png
+      AppColors.setBrightness(Brightness.dark);
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            appLanguageProvider.overrideWith(
+              (ref) => _InMemoryLanguageNotifier(AppLanguage.id),
+            ),
+          ],
+          child: MaterialApp(
+            theme: ThemeData.dark(),
+            home: const MediaQuery(
+              data: MediaQueryData(size: Size(390, 844)),
+              child: SplashScreen(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(hasLogoAsset('assets/images/logo_cineva.png'), isTrue);
+      expect(hasLogoAsset('assets/images/logo_cineva_light.png'), isFalse);
+
+      await advancePastIntro(tester);
+    });
   });
 }
 

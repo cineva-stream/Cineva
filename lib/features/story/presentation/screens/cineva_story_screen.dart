@@ -226,7 +226,7 @@ class _CinevaStoryScreenState extends ConsumerState<CinevaStoryScreen>
         final isAndroid = !kIsWeb && Platform.isAndroid;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: AppColors.surfaceElevated,
+            backgroundColor: AppColors.darkSurfaceElevated,
             behavior: SnackBarBehavior.floating,
             content: Text(
               isAndroid ? s.storyShareSuccess : s.storyShareSaved,
@@ -302,7 +302,7 @@ class _CinevaStoryScreenState extends ConsumerState<CinevaStoryScreen>
       onKeyEvent: (node, event) =>
           _handleKeyEvent(node, event, hasSlides ? slides.length : 0),
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.darkBackground,
         body: !hasSlides
             ? Stack(
                 children: [
@@ -657,7 +657,7 @@ class _CinevaStoryScreenState extends ConsumerState<CinevaStoryScreen>
                         Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),

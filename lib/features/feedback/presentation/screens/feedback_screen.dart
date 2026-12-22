@@ -119,7 +119,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         content: Text(
           message,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -189,7 +189,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 18.5,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -257,9 +257,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 22,
           ),
           onPressed: () => Navigator.pop(context),
@@ -269,7 +269,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 18.5,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             letterSpacing: -0.2,
           ),
         ),
@@ -307,7 +307,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                           color: AppColors.primary.withValues(alpha: 0.16),
                           shape: BoxShape.circle,
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(
                             Iconsax.message_favorite,
                             color: AppColors.primary,
@@ -337,7 +337,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -357,7 +357,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -374,7 +374,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -422,7 +422,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -451,7 +451,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -475,7 +475,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     minLines: 5,
                     maxLines: 8,
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 13.5,
                     ),
                     cursorColor: AppColors.primary,
@@ -499,12 +499,12 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: AppColors.subtleFill,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.smartphone_rounded,
                         color: AppColors.primary,
                         size: 20,
@@ -519,7 +519,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -664,7 +664,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.textSecondary,
+                color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
               ),
             ),
           ],
@@ -687,7 +687,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13.5),
+        style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary, fontSize: 13.5),
         cursorColor: AppColors.primary,
         decoration: InputDecoration(
           hintText: hintText,

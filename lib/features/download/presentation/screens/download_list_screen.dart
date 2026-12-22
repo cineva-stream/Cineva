@@ -97,14 +97,14 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
                 context.go('/');
               }
             },
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+            icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 20),
           ),
           title: Text(
             s.downloadTitle,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.textPrimary,
               letterSpacing: -0.3,
             ),
           ),
@@ -119,7 +119,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Iconsax.folder_favorite, size: 14, color: AppColors.primary),
+                  Icon(Iconsax.folder_favorite, size: 14, color: AppColors.primary),
                   const SizedBox(width: 6),
                   Text(
                     _formatBytes(totalUsedBytes),
@@ -411,7 +411,11 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.background,
+      useRootNavigator: true,
+      backgroundColor: AppColors.surface,
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.72,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -427,7 +431,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: AppColors.hairline,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -438,14 +442,14 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                '${item.resolution} â€¢ ${item.formattedTotalSize}${item.subtitlePath != null ? ' â€¢ SUB ${item.selectedSubtitleLang.toUpperCase()}' : ''}',
+                '${item.resolution} • ${item.formattedTotalSize}${item.subtitlePath != null ? ' • SUB ${item.selectedSubtitleLang.toUpperCase()}' : ''}',
                 style: GoogleFonts.jetBrainsMono(
                   color: AppColors.textSecondary,
                   fontSize: 11.5,
@@ -454,14 +458,14 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
               const SizedBox(height: 16),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.play_arrow_rounded,
                   color: AppColors.primary,
                 ),
                 title: Text(
-                  s.tr('Putar Offline', 'Play Offline', 'à¤‘à¤«à¤¼à¤²à¤¾à¤‡à¤¨ à¤šà¤²à¤¾à¤à¤‚'),
+                  s.tr('Putar Offline', 'Play Offline', 'ऑफ़लाइन चलाएं'),
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -470,7 +474,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
                   _playOfflineMovie(context, item);
                 },
               ),
-              Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+              Divider(color: AppColors.hairline, height: 1),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Iconsax.trash, color: Colors.redAccent),
@@ -520,7 +524,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.black : Colors.white70,
+                color: isSelected ? Colors.black : AppColors.textSecondary,
               ),
             ),
             if (count > 0) ...[
@@ -575,7 +579,7 @@ class _DownloadListScreenState extends ConsumerState<DownloadListScreen> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
@@ -773,7 +777,7 @@ class _InProgressCard extends ConsumerWidget {
                     width: 54,
                     height: 76,
                     color: AppColors.surface,
-                    child: const Icon(Icons.movie, color: AppColors.textMuted),
+                    child: Icon(Icons.movie, color: AppColors.textMuted),
                   ),
                 ),
               ),
@@ -789,7 +793,7 @@ class _InProgressCard extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -797,8 +801,8 @@ class _InProgressCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       item.isTv
-                          ? 'S${item.seasonNumber} E${item.episodeNumber}${item.episodeTitle != null ? ' â€¢ ${item.episodeTitle}' : ''}'
-                          : '${item.releaseYear} â€¢ ${item.resolution}',
+                          ? 'S${item.seasonNumber} E${item.episodeNumber}${item.episodeTitle != null ? ' • ${item.episodeTitle}' : ''}'
+                          : '${item.releaseYear} • ${item.resolution}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: AppColors.textSecondary,
@@ -823,7 +827,7 @@ class _InProgressCard extends ConsumerWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const SizedBox(
+                                SizedBox(
                                   width: 8,
                                   height: 8,
                                   child: CircularProgressIndicator(
@@ -885,7 +889,7 @@ class _InProgressCard extends ConsumerWidget {
                         s.downloadFinalizingHint,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 10,
-                          color: Colors.white.withValues(alpha: 0.72),
+                          color: AppColors.textSecondary,
                           height: 1.25,
                         ),
                         maxLines: 1,
@@ -899,7 +903,7 @@ class _InProgressCard extends ConsumerWidget {
               // Cancel button
               IconButton(
                 onPressed: () => notifier.cancelDownload(item.id),
-                icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.textMuted),
+                icon: Icon(Icons.close_rounded, size: 20, color: AppColors.textMuted),
                 tooltip: s.dialogCancel,
               ),
             ],
@@ -916,7 +920,7 @@ class _InProgressCard extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: item.progress.clamp(0.0, 1.0),
                     backgroundColor: AppColors.surfaceElevated,
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
                     minHeight: 5,
                   ),
                 ),

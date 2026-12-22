@@ -64,12 +64,14 @@ class _DownloadFeatureAnnouncementDialogState
             color: AppColors.surfaceVariant,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: AppColors.hairline,
               width: 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.65),
+                color: Colors.black.withValues(
+                  alpha: AppColors.isLight ? 0.16 : 0.65,
+                ),
                 blurRadius: 28,
                 offset: const Offset(0, 12),
               ),
@@ -96,7 +98,7 @@ class _DownloadFeatureAnnouncementDialogState
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -125,7 +127,7 @@ class _DownloadFeatureAnnouncementDialogState
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.only(top: 1.5),
                                 child: Icon(
                                   Icons.info_outline_rounded,
@@ -139,7 +141,7 @@ class _DownloadFeatureAnnouncementDialogState
                                   s.downloadModalNote,
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11.5,
-                                    color: Colors.white.withValues(alpha: 0.9),
+                                    color: AppColors.textSecondary,
                                     height: 1.4,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -171,8 +173,7 @@ class _DownloadFeatureAnnouncementDialogState
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     side: BorderSide(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.38),
+                                      color: AppColors.borderFocused,
                                       width: 1.5,
                                     ),
                                     onChanged: (val) {
@@ -188,8 +189,7 @@ class _DownloadFeatureAnnouncementDialogState
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.85),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -271,7 +271,9 @@ class _DownloadFeatureAnnouncementDialogState
                 end: Alignment.bottomCenter,
                 stops: const [0.0, 0.45, 1.0],
                 colors: [
-                  Colors.black.withValues(alpha: 0.45),
+                  AppColors.isLight
+                      ? AppColors.background.withValues(alpha: 0.35)
+                      : Colors.black.withValues(alpha: 0.45),
                   AppColors.surfaceVariant.withValues(alpha: 0.75),
                   AppColors.surfaceVariant,
                 ],
@@ -284,16 +286,20 @@ class _DownloadFeatureAnnouncementDialogState
             top: 10,
             right: 10,
             child: Material(
-              color: Colors.black.withValues(alpha: 0.45),
+              color: AppColors.isLight
+                  ? AppColors.surface.withValues(alpha: 0.9)
+                  : Colors.black.withValues(alpha: 0.45),
               shape: const CircleBorder(),
               child: InkWell(
                 onTap: _handleDismiss,
                 customBorder: const CircleBorder(),
-                child: const Padding(
-                  padding: EdgeInsets.all(6),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
                   child: Icon(
                     Icons.close_rounded,
-                    color: Colors.white70,
+                    color: AppColors.isLight
+                        ? AppColors.textPrimary
+                        : Colors.white70,
                     size: 18,
                   ),
                 ),
@@ -351,14 +357,16 @@ class _DownloadFeatureAnnouncementDialogState
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     letterSpacing: 0.4,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.8),
-                        blurRadius: 8,
-                      ),
-                    ],
+                    shadows: AppColors.isLight
+                        ? null
+                        : [
+                            Shadow(
+                              color: Colors.black.withValues(alpha: 0.8),
+                              blurRadius: 8,
+                            ),
+                          ],
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -368,14 +376,16 @@ class _DownloadFeatureAnnouncementDialogState
                   s.downloadModalPosterSubtitle,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
-                    color: Colors.white.withValues(alpha: 0.88),
+                    color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.8),
-                        blurRadius: 6,
-                      ),
-                    ],
+                    shadows: AppColors.isLight
+                        ? null
+                        : [
+                            Shadow(
+                              color: Colors.black.withValues(alpha: 0.8),
+                              blurRadius: 6,
+                            ),
+                          ],
                   ),
                 ),
               ],

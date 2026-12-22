@@ -160,13 +160,13 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                               fit: BoxFit.cover,
                               placeholder: (context, url) => Container(
                                 color: AppColors.surfaceVariant,
-                                child: const Center(
+                                child: Center(
                                   child: Icon(Icons.movie, size: 48, color: AppColors.textMuted),
                                 ),
                               ),
                               errorWidget: (context, url, error) => Container(
                                 color: AppColors.surfaceVariant,
-                                child: const Icon(Icons.movie, size: 48, color: AppColors.textMuted),
+                                child: Icon(Icons.movie, size: 48, color: AppColors.textMuted),
                               ),
                             ),
 
@@ -180,9 +180,15 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                     end: Alignment.centerRight,
                                     stops: const [0.0, 0.40, 0.70, 1.0],
                                     colors: [
-                                      Colors.black.withValues(alpha: 0.94),
-                                      Colors.black.withValues(alpha: 0.75),
-                                      Colors.black.withValues(alpha: 0.20),
+                                      AppColors.isLight
+                                          ? AppColors.background.withValues(alpha: 0.95)
+                                          : Colors.black.withValues(alpha: 0.94),
+                                      AppColors.isLight
+                                          ? AppColors.background.withValues(alpha: 0.80)
+                                          : Colors.black.withValues(alpha: 0.75),
+                                      AppColors.isLight
+                                          ? AppColors.background.withValues(alpha: 0.25)
+                                          : Colors.black.withValues(alpha: 0.20),
                                       Colors.transparent,
                                     ],
                                   ),
@@ -212,9 +218,13 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                     end: Alignment.bottomCenter,
                                     stops: const [0.0, 0.25, 0.55, 0.82, 1.0],
                                     colors: [
-                                      Colors.black.withValues(alpha: 0.55),
+                                      AppColors.isLight
+                                          ? AppColors.background.withValues(alpha: 0.55)
+                                          : Colors.black.withValues(alpha: 0.55),
                                       Colors.transparent,
-                                      Colors.black.withValues(alpha: 0.4),
+                                      AppColors.isLight
+                                          ? AppColors.background.withValues(alpha: 0.45)
+                                          : Colors.black.withValues(alpha: 0.4),
                                       AppColors.background.withValues(alpha: 0.92),
                                       AppColors.background,
                                     ],
@@ -231,7 +241,9 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                   end: Alignment.bottomCenter,
                                   stops: const [0.0, 0.22],
                                   colors: [
-                                    Colors.black.withValues(alpha: 0.5),
+                                    AppColors.isLight
+                                        ? AppColors.background.withValues(alpha: 0.55)
+                                        : Colors.black.withValues(alpha: 0.5),
                                     Colors.transparent,
                                   ],
                                 ),
@@ -258,7 +270,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                         Container(
                                           width: 6,
                                           height: 6,
-                                          decoration: const BoxDecoration(
+                                          decoration: BoxDecoration(
                                             color: AppColors.primary,
                                             shape: BoxShape.circle,
                                           ),
@@ -300,13 +312,15 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                         color: AppColors.textPrimary,
                                         height: 1.12,
                                         letterSpacing: isWide ? -0.6 : -0.3,
-                                        shadows: [
-                                          Shadow(
-                                            color: Colors.black.withValues(alpha: 0.65),
-                                            blurRadius: 12,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
+                                        shadows: AppColors.isLight
+                                            ? null
+                                            : [
+                                                Shadow(
+                                                  color: Colors.black.withValues(alpha: 0.65),
+                                                  blurRadius: 12,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
                                       ),
                                     ),
 
@@ -315,7 +329,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                     // Metadata Info Row (Tabular Rating, Year, Genres)
                                     Row(
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.star_rounded,
                                           color: AppColors.primary,
                                           size: 16,
@@ -398,7 +412,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  const Icon(
+                                                  Icon(
                                                     Icons.play_arrow_rounded,
                                                     color: AppColors.primaryActionFg,
                                                     size: 20,
@@ -437,7 +451,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  const Icon(
+                                                  Icon(
                                                     Icons.info_outline_rounded,
                                                     color: AppColors.textPrimary,
                                                     size: 18,
@@ -467,7 +481,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                               height: 44,
                                               child: ElevatedButton.icon(
                                                 onPressed: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
-                                                icon: const Icon(
+                                                icon: Icon(
                                                   Icons.play_arrow_rounded,
                                                   color: AppColors.primaryActionFg,
                                                   size: 20,
@@ -502,7 +516,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                               height: 44,
                                               child: OutlinedButton.icon(
                                                 onPressed: () => context.push(movie.mediaType == 'tv' ? '/tv/${movie.id}' : '/movie/${movie.id}'),
-                                                icon: const Icon(
+                                                icon: Icon(
                                                   Icons.info_outline_rounded,
                                                   color: AppColors.textPrimary,
                                                   size: 16,
@@ -520,7 +534,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                                                 ),
                                                 style: OutlinedButton.styleFrom(
                                                   backgroundColor: AppColors.surfaceElevated.withValues(alpha: 0.78),
-                                                  side: const BorderSide(
+                                                  side: BorderSide(
                                                     color: AppColors.borderFocused,
                                                     width: 1,
                                                   ),
@@ -563,14 +577,22 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
+                          color: AppColors.isLight
+                              ? AppColors.surface.withValues(alpha: 0.9)
+                              : Colors.black.withValues(alpha: 0.55),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: AppColors.borderFocused,
                             width: 1,
                           ),
                         ),
-                        child: const Icon(Icons.chevron_left_rounded, color: Colors.white, size: 28),
+                        child: Icon(
+                          Icons.chevron_left_rounded,
+                          color: AppColors.isLight
+                              ? AppColors.textPrimary
+                              : Colors.white,
+                          size: 28,
+                        ),
                       ),
                     ),
                   ),
@@ -589,14 +611,22 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
+                          color: AppColors.isLight
+                              ? AppColors.surface.withValues(alpha: 0.9)
+                              : Colors.black.withValues(alpha: 0.55),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: AppColors.borderFocused,
                             width: 1,
                           ),
                         ),
-                        child: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 28),
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.isLight
+                              ? AppColors.textPrimary
+                              : Colors.white,
+                          size: 28,
+                        ),
                       ),
                     ),
                   ),
@@ -637,7 +667,7 @@ class _MovieCarouselState extends ConsumerState<MovieCarousel> {
       margin: const EdgeInsets.symmetric(horizontal: 8),
       width: 3.5,
       height: 3.5,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.textMuted,
         shape: BoxShape.circle,
       ),

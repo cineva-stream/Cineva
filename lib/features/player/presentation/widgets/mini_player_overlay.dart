@@ -286,7 +286,7 @@ class _MiniPlayerOverlayState extends ConsumerState<MiniPlayerOverlay>
 
                               // 2. Buffering Indicator
                               if (session.isBuffering)
-                                const IgnorePointer(
+                                IgnorePointer(
                                   child: Center(
                                     child: SizedBox(
                                       width: 26,
@@ -355,7 +355,7 @@ class _MiniPlayerOverlayState extends ConsumerState<MiniPlayerOverlay>
                                                         session.episode != null)
                                                       Text(
                                                         'S${session.season}:E${session.episode}',
-                                                        style: const TextStyle(
+                                                        style: TextStyle(
                                                           color:
                                                               AppColors.primary,
                                                           fontSize: 9.5,
@@ -522,7 +522,7 @@ class _MiniPlayerOverlayState extends ConsumerState<MiniPlayerOverlay>
                                       minHeight: 3.0,
                                       backgroundColor: Colors.white24,
                                       valueColor:
-                                          const AlwaysStoppedAnimation<Color>(
+                                          AlwaysStoppedAnimation<Color>(
                                             AppColors.primary,
                                           ),
                                     );

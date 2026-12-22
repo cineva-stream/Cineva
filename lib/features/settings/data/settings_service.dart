@@ -7,6 +7,7 @@ import 'legal_content.dart';
 /// Centralized service for user preferences stored in Hive.
 class SettingsService {
   static const String keyAppLanguage = 'app_language';
+  static const String keyAppThemeMode = 'app_theme_mode';
   static const String keyDefaultSubtitleLang = 'default_subtitle_lang';
   static const String keyAutoTranslate = 'auto_translate_indonesian';
   static const String keyDefaultQuality = 'default_quality';
@@ -19,6 +20,9 @@ class SettingsService {
       'local_preferences_updated_at_ms';
   static const String keyHasSeenPlayerGestureTutorial =
       'has_seen_player_gesture_tutorial_v1';
+  static const String keyReleaseRemindersEnabled =
+      'watchlist_release_reminders_enabled';
+  static const String keySkipIntroEnabled = 'skip_intro_enabled';
 
   static Box get _box => Hive.box(AppConstants.settingsBox);
 
@@ -86,6 +90,24 @@ class SettingsService {
   static Future<void> setAppLanguage(String lang) async {
     await _box.put(keyAppLanguage, lang);
     await markLocalPreferencesUpdated();
+  }
+
+  /// App theme preference: 'dark' (default), 'light', or 'system'.
+  static String getAppThemeMode() {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return 'dark';
+      return _box.get(keyAppThemeMode, defaultValue: 'dark') as String;
+    } catch (_) {
+      return 'dark';
+    }
+  }
+
+  static Future<void> setAppThemeMode(String mode) async {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return;
+      await _box.put(keyAppThemeMode, mode);
+      await markLocalPreferencesUpdated();
+    } catch (_) {}
   }
 
   /// Whether the user has ticked "I understand" on the PlayerScreen gesture/keyboard
@@ -415,10 +437,46 @@ class SettingsService {
     return true;
   }
 
+  static bool getReleaseRemindersEnabled() {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return true;
+      return _box.get(keyReleaseRemindersEnabled, defaultValue: true) as bool;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> setReleaseRemindersEnabled(bool enabled) async {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return;
+      await _box.put(keyReleaseRemindersEnabled, enabled);
+      await markLocalPreferencesUpdated();
+    } catch (_) {}
+  }
+
+  /// Whether Skip Intro button is enabled on Movies & TV Series (default OFF).
+  static bool getSkipIntroEnabled() {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return false;
+      return _box.get(keySkipIntroEnabled, defaultValue: false) as bool;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setSkipIntroEnabled(bool enabled) async {
+    try {
+      if (!Hive.isBoxOpen(AppConstants.settingsBox)) return;
+      await _box.put(keySkipIntroEnabled, enabled);
+      await markLocalPreferencesUpdated();
+    } catch (_) {}
+  }
+
   /// Exports portable user preferences for cross-device synchronization.
   static Map<String, dynamic> exportPreferences() {
     return {
       keyAppLanguage: getAppLanguage(),
+      keyAppThemeMode: getAppThemeMode(),
       keyContentPreference: getContentPreference(),
       keyDefaultSubtitleLang: getDefaultSubtitleLang(),
       keyAutoTranslate: getAutoTranslate(),
@@ -430,7 +488,9 @@ class SettingsService {
       keySubtitleTextColor: _box.get(keySubtitleTextColor),
       keyHardwareAcceleration: getHardwareAcceleration(),
       keyAutoPlayNextEpisode: getAutoPlayNextEpisode(),
+      keySkipIntroEnabled: getSkipIntroEnabled(),
       keyWifiOnlySeeding: getWifiOnlySeeding(),
+      keyReleaseRemindersEnabled: getReleaseRemindersEnabled(),
     };
   }
 

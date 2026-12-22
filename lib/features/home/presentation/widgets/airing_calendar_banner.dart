@@ -160,7 +160,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(
                         Iconsax.calendar_tick,
@@ -220,7 +220,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                           ),
                         ),
                         const SizedBox(width: CinevaTokens.s4),
-                        const Icon(
+                        Icon(
                           Icons.arrow_forward_rounded,
                           color: AppColors.textSecondary,
                           size: 14,
@@ -335,7 +335,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                         ),
                       ),
                       const Spacer(),
-                      const Icon(
+                      Icon(
                         Iconsax.calendar_tick,
                         color: AppColors.textMuted,
                         size: 18,
@@ -389,10 +389,10 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: AppColors.subtleFill,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.09),
+                              color: AppColors.hairline,
                               width: 0.8,
                             ),
                           ),
@@ -455,11 +455,11 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                                           ),
                                         ),
                                         const SizedBox(width: 6),
-                                        const Icon(Icons.star_rounded, color: AppColors.star, size: 12),
+                                        Icon(Icons.star_rounded, color: AppColors.star, size: 12),
                                         const SizedBox(width: 2),
                                         Text(
                                           item.voteAverage.toStringAsFixed(1),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                             fontSize: 10,
                                             fontWeight: FontWeight.w600,
@@ -515,7 +515,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Iconsax.calendar_1,
                           color: AppColors.textPrimary,
                           size: 16,
@@ -537,7 +537,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                           ),
                         ),
                         const SizedBox(width: CinevaTokens.s4),
-                        const Icon(
+                        Icon(
                           Icons.arrow_forward_rounded,
                           color: AppColors.textSecondary,
                           size: 14,
@@ -558,10 +558,10 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: AppColors.subtleFill,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.hairline,
           width: 0.8,
         ),
       ),
@@ -669,7 +669,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                           width: 1.0,
                         ),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Icon(
                           Iconsax.calendar_tick,
                           color: AppColors.textPrimary,
@@ -689,7 +689,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                               Container(
                                 width: 6,
                                 height: 6,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
@@ -762,7 +762,7 @@ class _AiringCalendarBannerState extends ConsumerState<AiringCalendarBanner> {
                             ),
                           ),
                           const SizedBox(width: CinevaTokens.s4),
-                          const Icon(
+                          Icon(
                             Icons.arrow_forward_rounded,
                             color: AppColors.textPrimary,
                             size: 14,

@@ -165,9 +165,9 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_rounded,
-              color: Colors.white,
+              color: AppColors.textPrimary,
               size: 20,
             ),
             onPressed: () {
@@ -182,7 +182,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           title: Text(
             s.legalAgreementTitle,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
               fontSize: 20,
               letterSpacing: -0.3,
@@ -194,13 +194,13 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
               children: [
                 Container(
                   height: 2.5,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                 ),
                 FractionallySizedBox(
                   widthFactor: _scrollProgress,
                   child: Container(
                     height: 2.5,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: AppColors.primaryGradient,
                     ),
                   ),
@@ -249,7 +249,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                       border: Border.all(
                         color: _hasScrolledToBottom
                             ? AppColors.primary.withValues(alpha: 0.45)
-                            : Colors.white.withValues(alpha: 0.08),
+                            : AppColors.hairline,
                         width: _hasScrolledToBottom ? 1.2 : 0.8,
                       ),
                     ),
@@ -280,7 +280,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                                   ),
                             style: GoogleFonts.plusJakartaSans(
                               color: _hasScrolledToBottom
-                                  ? Colors.white
+                                  ? AppColors.textPrimary
                                   : AppColors.textMuted,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w500,
@@ -332,7 +332,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                 'दस्तावेज़ $docIndex / $totalDocs',
               ),
               style: GoogleFonts.plusJakartaSans(
-                color: AppColors.primaryLight,
+                color: AppColors.primary,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
@@ -346,7 +346,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
         Text(
           doc.title,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 26,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.5,
@@ -367,7 +367,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
         Text(
           s.legalLastUpdated(doc.lastUpdated),
           style: GoogleFonts.jetBrainsMono(
-            color: AppColors.primaryLight,
+            color: AppColors.primary,
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
           ),
@@ -379,19 +379,19 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.03),
+            color: AppColors.subtleFill,
             borderRadius: const BorderRadius.only(
               topRight: Radius.circular(8),
               bottomRight: Radius.circular(8),
             ),
-            border: const Border(
+            border: Border(
               left: BorderSide(color: AppColors.primary, width: 3.5),
             ),
           ),
           child: Text(
             doc.calloutSummary,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white.withValues(alpha: 0.95),
+              color: AppColors.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
               height: 1.55,
@@ -413,7 +413,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
             color: AppColors.surfaceVariant.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: AppColors.subtleFill,
               width: 0.8,
             ),
           ),
@@ -422,9 +422,9 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.public_rounded,
-                    color: AppColors.primaryLight,
+                    color: AppColors.primary,
                     size: 16,
                   ),
                   const SizedBox(width: 8),
@@ -432,7 +432,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                     child: Text(
                       s.legalJurisdictionNotice,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -469,7 +469,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
               Text(
                 '§${sec.number}',
                 style: GoogleFonts.plusJakartaSans(
-                  color: AppColors.primaryLight,
+                  color: AppColors.primary,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
@@ -479,7 +479,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                 child: Text(
                   sec.title,
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.2,
@@ -492,7 +492,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           Container(
             height: 1,
             width: double.infinity,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.subtleFill,
           ),
           const SizedBox(height: 12),
 
@@ -521,7 +521,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                       child: Container(
                         width: 5,
                         height: 5,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
@@ -556,7 +556,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           Expanded(
             child: Container(
               height: 1,
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
             ),
           ),
           Padding(
@@ -567,11 +567,11 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                 color: AppColors.surfaceVariant,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.shield_outlined,
                 size: 16,
                 color: AppColors.primary,
@@ -581,7 +581,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
           Expanded(
             child: Container(
               height: 1,
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
             ),
           ),
         ],
@@ -598,13 +598,15 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
         color: AppColors.background.withValues(alpha: 0.96),
         border: Border(
           top: BorderSide(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: AppColors.hairline,
             width: 1,
           ),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.6),
+            color: Colors.black.withValues(
+              alpha: AppColors.isLight ? 0.12 : 0.6,
+            ),
             blurRadius: 20,
             offset: const Offset(0, -6),
           ),
@@ -631,7 +633,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                               : Icons.arrow_downward_rounded,
                           size: 14,
                           color: _hasScrolledToBottom
-                              ? AppColors.primaryLight
+                              ? AppColors.primary
                               : AppColors.textMuted,
                         ),
                         const SizedBox(width: 6),
@@ -645,7 +647,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                                 ? FontWeight.w600
                                 : FontWeight.w400,
                             color: _hasScrolledToBottom
-                                ? AppColors.primaryLight
+                                ? AppColors.primary
                                 : AppColors.textMuted,
                           ),
                         ),
@@ -671,7 +673,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(
+                              Icon(
                                 Icons.keyboard_double_arrow_down_rounded,
                                 size: 14,
                                 color: AppColors.primary,
@@ -707,7 +709,7 @@ class _LegalAgreementScreenState extends ConsumerState<LegalAgreementScreen> {
                     border: _hasScrolledToBottom
                         ? null
                         : Border.all(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColors.hairline,
                             width: 1,
                           ),
                     boxShadow: _hasScrolledToBottom

@@ -87,7 +87,7 @@ class InAppUpdateBanner extends ConsumerWidget {
               width: 1,
             ),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.system_update_rounded,
             color: AppColors.primary,
             size: 22,
@@ -111,7 +111,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Container(
@@ -140,7 +140,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                         color: AppColors.surfaceVariant,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: Colors.white12,
+                          color: AppColors.hairline,
                           width: 0.6,
                         ),
                       ),
@@ -204,9 +204,9 @@ class InAppUpdateBanner extends ConsumerWidget {
             width: 180,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -241,8 +241,8 @@ class InAppUpdateBanner extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: updateState.progress,
                     minHeight: 4,
-                    backgroundColor: Colors.white12,
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    backgroundColor: AppColors.hairline,
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),
               ],
@@ -305,7 +305,7 @@ class InAppUpdateBanner extends ConsumerWidget {
 
         IconButton(
           onPressed: isDownloading ? null : notifier.dismiss,
-          icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+          icon: Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
           tooltip: s.updateDismissTooltip,
@@ -340,7 +340,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                       color: AppColors.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.system_update_rounded,
                       color: AppColors.primary,
                       size: 18,
@@ -356,7 +356,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -387,7 +387,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                   ),
                   IconButton(
                     onPressed: isDownloading ? null : notifier.dismiss,
-                    icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
+                    icon: Icon(Icons.close_rounded, size: 18, color: AppColors.textMuted),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                     tooltip: s.updateDismissTooltip,
@@ -429,7 +429,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 10,
                         color: AppColors.primary,
@@ -474,8 +474,8 @@ class InAppUpdateBanner extends ConsumerWidget {
                       child: LinearProgressIndicator(
                         value: updateState.progress,
                         minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.1),
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                        backgroundColor: AppColors.hairline,
+                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -513,7 +513,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primary),
+                        Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primary),
                         const SizedBox(width: 5),
                         Text(
                           info.formattedSize,
@@ -595,7 +595,7 @@ class InAppUpdateBanner extends ConsumerWidget {
                               color: AppColors.surfaceVariant,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.12),
+                                color: AppColors.hairline,
                                 width: 0.6,
                               ),
                             ),

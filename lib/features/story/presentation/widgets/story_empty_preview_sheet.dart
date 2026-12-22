@@ -44,7 +44,7 @@ class StoryEmptyPreviewView extends StatelessWidget {
                     color: AppColors.primary.withValues(alpha: 0.34),
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Iconsax.video_play,
                   color: AppColors.primary,
                   size: 32,
@@ -65,7 +65,7 @@ class StoryEmptyPreviewView extends StatelessWidget {
                 s.storyEmptyTitle,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
@@ -88,9 +88,9 @@ class StoryEmptyPreviewView extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () => onSwitchPeriod!(StoryPeriod.allTime),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.textPrimary,
                       side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: AppColors.borderFocused,
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(

@@ -172,7 +172,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, _, _) => Container(
                                             color: AppColors.surfaceVariant,
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.system_update_alt_rounded,
                                               color: AppColors.primary,
                                               size: 28,
@@ -190,7 +190,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: isCompact ? 22 : 25,
                                       fontWeight: FontWeight.w700,
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                       letterSpacing: -0.3,
                                       height: 1.2,
                                     ),
@@ -222,14 +222,10 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                       maxHeight: 240,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.025,
-                                      ),
+                                      color: AppColors.subtleFill,
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.08,
-                                        ),
+                                        color: AppColors.hairline,
                                         width: 1,
                                       ),
                                     ),
@@ -256,7 +252,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                                   style: GoogleFonts.plusJakartaSans(
                                                     fontSize: 13.5,
                                                     fontWeight: FontWeight.w600,
-                                                    color: Colors.white,
+                                                    color: AppColors.textPrimary,
                                                     letterSpacing: 0.1,
                                                   ),
                                                 ),
@@ -281,9 +277,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                         ),
                                         Divider(
                                           height: 1,
-                                          color: Colors.white.withValues(
-                                            alpha: 0.07,
-                                          ),
+                                          color: AppColors.hairline,
                                         ),
                                         Flexible(
                                           child: SingleChildScrollView(
@@ -346,12 +340,10 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                   height: 48,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.04),
+                                    color: AppColors.subtleFill,
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.12,
-                                      ),
+                                      color: AppColors.borderFocused,
                                       width: 1,
                                     ),
                                   ),
@@ -360,7 +352,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -429,10 +421,10 @@ class MandatoryUpdateScreen extends ConsumerWidget {
         horizontal: 12,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.025),
+        color: AppColors.subtleFill,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.hairline,
           width: 1,
         ),
       ),
@@ -450,20 +442,20 @@ class MandatoryUpdateScreen extends ConsumerWidget {
             VerticalDivider(
               width: 1,
               thickness: 1,
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
             ),
             Expanded(
               child: _buildMetricColumn(
                 label: s.mandatoryUpdateLatestLabel,
                 value: 'v${info.latestVersion}',
-                valueColor: Colors.white,
+                valueColor: AppColors.textPrimary,
                 isCompact: isCompact,
               ),
             ),
             VerticalDivider(
               width: 1,
               thickness: 1,
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
             ),
             Expanded(
               child: _buildMetricColumn(
@@ -547,7 +539,7 @@ class MandatoryUpdateScreen extends ConsumerWidget {
               '$pct%  •  $sizeProgress',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -559,8 +551,8 @@ class MandatoryUpdateScreen extends ConsumerWidget {
           child: LinearProgressIndicator(
             value: updateState.progress > 0 ? updateState.progress : null,
             minHeight: 4,
-            backgroundColor: Colors.white.withValues(alpha: 0.08),
-            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+            backgroundColor: AppColors.hairline,
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
           ),
         ),
       ],
@@ -581,17 +573,17 @@ class MandatoryUpdateScreen extends ConsumerWidget {
         h1: GoogleFonts.plusJakartaSans(
           fontSize: 14.5,
           fontWeight: FontWeight.w700,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         h2: GoogleFonts.plusJakartaSans(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: AppColors.textPrimary,
         ),
         h3: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Colors.white.withValues(alpha: 0.9),
+          color: AppColors.textPrimary,
         ),
         p: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
@@ -605,17 +597,17 @@ class MandatoryUpdateScreen extends ConsumerWidget {
         strong: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
-          color: Colors.white.withValues(alpha: 0.92),
+          color: AppColors.textPrimary,
         ),
         code: GoogleFonts.jetBrainsMono(
           fontSize: 11.5,
-          color: Colors.white70,
-          backgroundColor: Colors.white.withValues(alpha: 0.06),
+          color: AppColors.textSecondary,
+          backgroundColor: AppColors.subtleFill,
         ),
         horizontalRuleDecoration: BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
               width: 1.0,
             ),
           ),

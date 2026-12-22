@@ -92,7 +92,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               '${s.profileGalleryError}: $e',
-              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
             ),
           ),
         );
@@ -121,13 +121,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded,
+              Icon(Icons.check_circle_rounded,
                   color: AppColors.primary, size: 20),
               const SizedBox(width: 10),
               Text(
                 s.profileUpdatedSuccess,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -151,9 +151,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 20,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -162,7 +162,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         title: Text(
           s.profileEditTitle,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
             fontSize: 20,
             letterSpacing: -0.3,
@@ -171,7 +171,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: AppColors.hairline,
             height: 0.8,
           ),
         ),
@@ -244,7 +244,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
-                    color: AppColors.primaryLight,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -282,7 +282,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.primary
-                                    : Colors.white.withValues(alpha: 0.12),
+                                    : AppColors.hairline,
                                 width: isSelected ? 2.5 : 1.2,
                               ),
                             ),
@@ -309,7 +309,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -331,7 +331,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -427,7 +427,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             border: Border.all(
               color: isCustomSelected
                   ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.2),
+                  : AppColors.borderFocused,
               width: isCustomSelected ? 2.5 : 1.2,
             ),
           ),
@@ -437,7 +437,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               Icon(
                 Iconsax.gallery_add,
                 size: 20,
-                color: isCustomSelected ? AppColors.primary : Colors.white,
+                color: isCustomSelected ? AppColors.primary : AppColors.textPrimary,
               ),
               const SizedBox(height: 2),
               Text(
@@ -470,7 +470,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.hairline,
           width: 1,
         ),
       ),
@@ -479,7 +479,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         textCapitalization: textCapitalization,
         inputFormatters: inputFormatters,
         style: GoogleFonts.plusJakartaSans(
-          color: Colors.white,
+          color: AppColors.textPrimary,
           fontSize: 14.5,
           fontWeight: FontWeight.w500,
         ),
@@ -522,12 +522,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF16161F),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: googleSync.isSignedIn
               ? const Color(0xFF34A853).withValues(alpha: 0.35)
-              : Colors.white.withValues(alpha: 0.1),
+              : AppColors.hairline,
           width: 1.0,
         ),
       ),
@@ -546,7 +546,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -592,13 +592,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12.5,
               fontWeight: FontWeight.w400,
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.textSecondary,
               height: 1.35,
             ),
           ),
           const SizedBox(height: 14),
           if (googleSync.isLoading)
-            const Center(
+            Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 4),
                 child: SizedBox(
@@ -632,7 +632,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         backgroundColor: AppColors.surfaceElevated,
                         content: Text(
                           s.googleSyncSuccess,
-                          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                          style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
                         ),
                       ),
                     );
@@ -644,13 +644,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1F1F1F),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF1F1F1F),
+                  backgroundColor: AppColors.surfaceVariant,
+                  foregroundColor: AppColors.textPrimary,
                   elevation: 0,
+                  side: BorderSide(color: AppColors.hairline),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -674,25 +675,25 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               backgroundColor: AppColors.surfaceElevated,
                               content: Text(
                                 ok ? s.googleSyncSuccess : s.googleSyncFailed,
-                                style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                                style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
                               ),
                             ),
                           );
                         }
                       },
-                      icon: const Icon(Icons.sync_rounded,
+                      icon: Icon(Icons.sync_rounded,
                           size: 16, color: AppColors.primary),
                       label: Text(
                         s.googleSyncNow,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.15)),
+                            color: AppColors.hairline),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -705,7 +706,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   height: 38,
                   child: TextButton.icon(
                     onPressed: () => _confirmDisconnectGoogle(s),
-                    icon: const Icon(Icons.link_off_rounded,
+                    icon: Icon(Icons.link_off_rounded,
                         size: 16, color: AppColors.error),
                     label: Text(
                       s.googleDisconnect,
@@ -732,7 +733,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         title: Text(
           s.googleDisconnectConfirmTitle,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -762,7 +763,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             child: Text(
               s.googleDisconnectBtn,
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),

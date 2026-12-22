@@ -237,13 +237,13 @@ class _WatchPartyDirectJoinScreenState
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const CircularProgressIndicator(color: AppColors.primary),
+                        CircularProgressIndicator(color: AppColors.primary),
                         const SizedBox(height: 20),
                         Text(
                           s.watchPartyConnectingToRoom(_cleanCode),
                           textAlign: TextAlign.center,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -267,7 +267,7 @@ class _WatchPartyDirectJoinScreenState
         color: AppColors.surfaceVariant.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.hairline,
           width: 0.8,
         ),
       ),
@@ -290,7 +290,7 @@ class _WatchPartyDirectJoinScreenState
           Text(
             s.watchPartyRoomNotFoundTitle,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
@@ -350,7 +350,7 @@ class _WatchPartyDirectJoinScreenState
             color: AppColors.surfaceVariant.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
               width: 0.8,
             ),
             boxShadow: [
@@ -378,7 +378,7 @@ class _WatchPartyDirectJoinScreenState
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Container(
                             color: AppColors.surface,
-                            child: const Icon(Icons.movie_rounded, color: Colors.white24, size: 48),
+                            child: Icon(Icons.movie_rounded, color: AppColors.hairline, size: 48),
                           ),
                         )
                       else if (media.posterPath != null && media.posterPath!.isNotEmpty)
@@ -387,13 +387,13 @@ class _WatchPartyDirectJoinScreenState
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Container(
                             color: AppColors.surface,
-                            child: const Icon(Icons.movie_rounded, color: Colors.white24, size: 48),
+                            child: Icon(Icons.movie_rounded, color: AppColors.hairline, size: 48),
                           ),
                         )
                       else
                         Container(
                           color: AppColors.surface,
-                          child: const Icon(Icons.movie_rounded, color: Colors.white24, size: 48),
+                          child: Icon(Icons.movie_rounded, color: AppColors.hairline, size: 48),
                         ),
                       // Gradient overlay
                       DecoratedBox(
@@ -455,7 +455,7 @@ class _WatchPartyDirectJoinScreenState
                                   Text(
                                     _cleanCode,
                                     style: GoogleFonts.plusJakartaSans(
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -480,7 +480,7 @@ class _WatchPartyDirectJoinScreenState
                     Text(
                       media.title,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
                       ),
@@ -506,13 +506,13 @@ class _WatchPartyDirectJoinScreenState
                         Text(
                           'Host: ${room.hostName}',
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white70,
+                            color: AppColors.textSecondary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                         const Spacer(),
-                        const Icon(Iconsax.people, color: AppColors.textSecondary, size: 14),
+                        Icon(Iconsax.people, color: AppColors.textSecondary, size: 14),
                         const SizedBox(width: 5),
                         Text(
                           s.watchPartySpectators(room.members.length),
@@ -536,7 +536,7 @@ class _WatchPartyDirectJoinScreenState
         Text(
           s.watchPartyYourRoomName,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white70,
+            color: AppColors.textSecondary,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
           ),
@@ -544,24 +544,24 @@ class _WatchPartyDirectJoinScreenState
         const SizedBox(height: 6),
         TextField(
           controller: _nameController,
-          style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
+          style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary, fontSize: 14),
           decoration: InputDecoration(
             hintText: s.watchPartyEnterYourNameHint,
-            hintStyle: GoogleFonts.plusJakartaSans(color: Colors.white30),
-            prefixIcon: const Icon(Iconsax.user, color: AppColors.textSecondary, size: 18),
+            hintStyle: GoogleFonts.plusJakartaSans(color: AppColors.textMuted),
+            prefixIcon: Icon(Iconsax.user, color: AppColors.textSecondary, size: 18),
             filled: true,
             fillColor: AppColors.surfaceVariant.withValues(alpha: 0.4),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              borderSide: BorderSide(color: AppColors.hairline),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              borderSide: BorderSide(color: AppColors.hairline),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.primary),
+              borderSide: BorderSide(color: AppColors.primary),
             ),
           ),
         ),
@@ -571,12 +571,12 @@ class _WatchPartyDirectJoinScreenState
           const SizedBox(height: 16),
           Row(
             children: [
-              const Icon(Iconsax.lock, color: Color(0xFFFFD54F), size: 14),
+              Icon(Iconsax.lock, color: AppColors.primary, size: 14),
               const SizedBox(width: 6),
               Text(
                 s.watchPartyRoomPin4Digits,
                 style: GoogleFonts.plusJakartaSans(
-                  color: const Color(0xFFFFD54F),
+                  color: AppColors.primary,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -591,7 +591,7 @@ class _WatchPartyDirectJoinScreenState
             maxLength: 4,
             obscureText: true,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 18,
               letterSpacing: 4,
               fontWeight: FontWeight.w700,
@@ -599,21 +599,21 @@ class _WatchPartyDirectJoinScreenState
             decoration: InputDecoration(
               counterText: '',
               hintText: '••••',
-              hintStyle: GoogleFonts.plusJakartaSans(color: Colors.white24, letterSpacing: 4),
-              prefixIcon: const Icon(Iconsax.key, color: Color(0xFFFFD54F), size: 18),
+              hintStyle: GoogleFonts.plusJakartaSans(color: AppColors.hairline, letterSpacing: 4),
+              prefixIcon: Icon(Iconsax.key, color: AppColors.primary, size: 18),
               filled: true,
               fillColor: AppColors.surfaceVariant.withValues(alpha: 0.4),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+                borderSide: BorderSide(color: AppColors.hairline),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: const Color(0xFFFFD54F).withValues(alpha: 0.3)),
+                borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.35)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFFFD54F)),
+                borderSide: BorderSide(color: AppColors.primary),
               ),
             ),
           ),
@@ -668,8 +668,8 @@ class _WatchPartyDirectJoinScreenState
               child: OutlinedButton(
                 onPressed: () => context.go('/home'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white70,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                  foregroundColor: AppColors.textSecondary,
+                  side: BorderSide(color: AppColors.hairline),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -689,8 +689,8 @@ class _WatchPartyDirectJoinScreenState
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.black,
-                  disabledBackgroundColor: Colors.white12,
-                  disabledForegroundColor: Colors.white30,
+                  disabledBackgroundColor: AppColors.surfaceVariant,
+                  disabledForegroundColor: AppColors.textMuted,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

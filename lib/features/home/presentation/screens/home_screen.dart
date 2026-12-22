@@ -27,6 +27,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../../profile/presentation/widgets/avatar_display.dart';
+import '../../../calendar/presentation/widgets/watchlist_release_banner.dart';
 import '../../../updater/presentation/widgets/in_app_update_banner.dart';
 import '../../../sync/presentation/widgets/handoff_top_capsule.dart';
 import '../../../watch_party/presentation/widgets/watch_party_join_banner.dart';
@@ -217,7 +218,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     margin: const EdgeInsets.only(left: 4, top: 6),
                     width: 5,
                     height: 5,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
@@ -237,7 +238,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.all(8.0),
                               child: Icon(
                                 Icons.download_rounded,
@@ -252,7 +253,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 child: Container(
                                   width: 8,
                                   height: 8,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: AppColors.primary,
                                     shape: BoxShape.circle,
                                   ),
@@ -271,7 +272,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       focusedScale: 1.08,
                       borderRadius: BorderRadius.circular(20),
                       onTap: () => context.go('/watchlist'),
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(8.0),
                         child: Icon(
                           Icons.bookmark_border_rounded,
@@ -530,12 +531,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         color: AppColors.surfaceVariant,
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.12,
-                                          ),
+                                          color: AppColors.hairline,
                                         ),
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.close_rounded,
                                         size: 15,
                                         color: AppColors.primary,
@@ -553,11 +552,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
 
-            // ── In-App Update Notification Banner ──
             const SliverToBoxAdapter(child: InAppUpdateBanner()),
 
-            // ── Seamless Device Hand-Off Capsule ──
             const SliverToBoxAdapter(child: HandOffTopCapsule()),
+
+            const SliverToBoxAdapter(child: WatchlistReleaseBanner()),
 
             // ── Hero Billboard Carousel + Parallel Companion Banners (Tablet/Windows/TV: Right Side Top-Bottom) ──
             if (activeFilter == HomeCategoryFilter.all ||
@@ -1019,7 +1018,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       if (paginatedMoviesState.isLoadingMore)
-                        const SliverToBoxAdapter(
+                        SliverToBoxAdapter(
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 24),
                             child: Center(

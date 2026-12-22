@@ -78,7 +78,9 @@ class MediaFilterBottomSheet extends ConsumerStatefulWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.78),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.78,
+      ),
       builder: (_) => MediaFilterBottomSheet(
         initialSort: initialSort,
         initialYear: initialYear,
@@ -181,7 +183,7 @@ class _MediaFilterBottomSheetState
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
+                    color: AppColors.borderFocused,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -201,7 +203,7 @@ class _MediaFilterBottomSheetState
                         color: AppColors.primary.withValues(alpha: 0.45),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.tune_rounded,
                       color: AppColors.primary,
                       size: 19,
@@ -217,7 +219,7 @@ class _MediaFilterBottomSheetState
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         Text(
@@ -399,7 +401,7 @@ class _MediaFilterBottomSheetState
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13.5,
             fontWeight: FontWeight.w700,
-            color: Colors.white.withValues(alpha: 0.9),
+            color: AppColors.textPrimary,
             letterSpacing: 0.2,
           ),
         ),
@@ -427,7 +429,7 @@ class _MediaFilterBottomSheetState
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.14),
+                : AppColors.hairline,
             width: isSelected ? 1.3 : 1.0,
           ),
         ),

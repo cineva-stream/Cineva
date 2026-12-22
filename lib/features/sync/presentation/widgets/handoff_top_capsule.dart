@@ -104,8 +104,8 @@ class HandOffTopCapsule extends ConsumerWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         text: TextSpan(
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w400,
                             height: 1.25,
@@ -120,15 +120,15 @@ class HandOffTopCapsule extends ConsumerWidget {
                             ),
                             TextSpan(
                               text: session.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             if (session.episode != null)
                               TextSpan(
                                 text: ' (S${session.season ?? 1} E${session.episode})',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 12,
                                 ),
@@ -184,7 +184,7 @@ class HandOffTopCapsule extends ConsumerWidget {
                         .dismissCurrentHandOff();
                   },
                   tooltip: s.handoffDismiss,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     size: 18,
                     color: AppColors.textSecondary,

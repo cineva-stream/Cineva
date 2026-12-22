@@ -19,8 +19,12 @@ class EditProfileBottomSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.72,
+      ),
       builder: (ctx) => const EditProfileBottomSheet(),
     );
   }
@@ -92,7 +96,7 @@ class _EditProfileBottomSheetState
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               '${s.profileGalleryError}: $e',
-              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
             ),
           ),
         );
@@ -125,13 +129,13 @@ class _EditProfileBottomSheetState
           backgroundColor: AppColors.surfaceElevated,
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded,
+              Icon(Icons.check_circle_rounded,
                   color: AppColors.success, size: 20),
               const SizedBox(width: 10),
               Text(
                 s.profileUpdatedSuccess,
                 style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white, fontWeight: FontWeight.w600),
+                    color: AppColors.textPrimary, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -146,7 +150,7 @@ class _EditProfileBottomSheetState
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -163,7 +167,7 @@ class _EditProfileBottomSheetState
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: AppColors.borderFocused,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -178,12 +182,12 @@ class _EditProfileBottomSheetState
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded,
+                  icon: Icon(Icons.close_rounded,
                       color: AppColors.textSecondary, size: 22),
                 ),
               ],
@@ -271,7 +275,7 @@ class _EditProfileBottomSheetState
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.primary
-                                  : Colors.white.withValues(alpha: 0.1),
+                                  : AppColors.hairline,
                               width: isSelected ? 2.2 : 1,
                             ),
                           ),
@@ -296,7 +300,7 @@ class _EditProfileBottomSheetState
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
@@ -314,7 +318,7 @@ class _EditProfileBottomSheetState
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
@@ -393,7 +397,7 @@ class _EditProfileBottomSheetState
             border: Border.all(
               color: isCustomSelected
                   ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.2),
+                  : AppColors.borderFocused,
               width: isCustomSelected ? 2.2 : 1,
             ),
           ),
@@ -403,7 +407,7 @@ class _EditProfileBottomSheetState
               Icon(
                 Iconsax.gallery_add,
                 size: 18,
-                color: isCustomSelected ? AppColors.primary : Colors.white,
+                color: isCustomSelected ? AppColors.primary : AppColors.textPrimary,
               ),
               const SizedBox(height: 1),
               Text(
@@ -434,14 +438,14 @@ class _EditProfileBottomSheetState
         color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.hairline,
           width: 1,
         ),
       ),
       child: TextField(
         controller: controller,
         style: GoogleFonts.plusJakartaSans(
-          color: Colors.white,
+          color: AppColors.textPrimary,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),

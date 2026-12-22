@@ -40,6 +40,21 @@ class AppEnv {
     defaultValue: '',
   );
 
+  static const String _envSupabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: '',
+  );
+
+  static const String _envSupabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: '',
+  );
+
+  static const String _envSupabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: '',
+  );
+
   static final Map<String, String> _localProps = <String, String>{};
   static bool _isInitialized = false;
 
@@ -110,4 +125,14 @@ class AppEnv {
   /// Cineva Scraper / Streaming Proxy API Fallback Base URL
   static String get cinevaScraperFallbackUrl =>
       _resolve(_envScraperFallbackUrl, 'CINEVA_SCRAPER_FALLBACK_URL');
+
+  /// Supabase Project URL (`https://<ref>.supabase.co`)
+  static String get supabaseUrl => _resolve(_envSupabaseUrl, 'SUPABASE_URL');
+
+  /// Supabase Publishable Key (`sb_publishable_...`), with fallback to legacy `SUPABASE_ANON_KEY`.
+  static String get supabasePublishableKey {
+    final pub = _resolve(_envSupabasePublishableKey, 'SUPABASE_PUBLISHABLE_KEY');
+    if (pub.isNotEmpty) return pub;
+    return _resolve(_envSupabaseAnonKey, 'SUPABASE_ANON_KEY');
+  }
 }

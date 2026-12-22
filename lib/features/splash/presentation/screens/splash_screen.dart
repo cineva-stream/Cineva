@@ -125,7 +125,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               s.onboardingGoogleSyncSuccessGoHome,
-              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
             ),
           ),
         );
@@ -140,7 +140,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               backgroundColor: AppColors.surfaceElevated,
-              content: Text(err, style: GoogleFonts.plusJakartaSans(color: Colors.white)),
+              content: Text(err, style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary)),
             ),
           );
         }
@@ -165,7 +165,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 result.watchlistCount,
                 result.historyCount,
               ),
-              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
             ),
           ),
         );
@@ -178,7 +178,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               result.errorMessage ?? s.backupImportFailed,
-              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
             ),
           ),
         );
@@ -433,7 +433,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.10),
+          color: AppColors.hairline,
           width: 0.8,
         ),
         image: DecorationImage(
@@ -446,12 +446,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     );
   }
 
+  String _logoAsset(BuildContext context) {
+    final isLight =
+        Theme.of(context).brightness == Brightness.light || AppColors.isLight;
+    return isLight
+        ? 'assets/images/logo_cineva_light.png'
+        : 'assets/images/logo_cineva.png';
+  }
+
   Widget _buildIntroPhase(AppStrings s) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Image.asset(
-              'assets/images/logo_cineva.png',
+              _logoAsset(context),
               height: 92,
               fit: BoxFit.contain,
             )
@@ -500,7 +508,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           child: RepaintBoundary(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(2),
-              child: const LinearProgressIndicator(
+              child: LinearProgressIndicator(
                 backgroundColor: AppColors.surfaceElevated,
                 valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
               ),
@@ -527,7 +535,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         Image.asset(
-          'assets/images/logo_cineva.png',
+          _logoAsset(context),
           height: 68,
           fit: BoxFit.contain,
         ),
@@ -572,7 +580,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             color: AppColors.background,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: AppColors.borderFocused,
               width: 1.0,
             ),
           ),
@@ -591,7 +599,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (_isGoogleSigningIn)
-                      const SizedBox(
+                      SizedBox(
                         width: 19,
                         height: 19,
                         child: CircularProgressIndicator(
@@ -631,7 +639,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             color: AppColors.background,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: AppColors.borderFocused,
               width: 1.0,
             ),
           ),
@@ -650,7 +658,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (_isRestoringFile)
-                      const SizedBox(
+                      SizedBox(
                         width: 19,
                         height: 19,
                         child: CircularProgressIndicator(
@@ -659,7 +667,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         ),
                       )
                     else
-                      const Icon(
+                      Icon(
                         Iconsax.import_1,
                         color: AppColors.textPrimary,
                         size: 19,
@@ -692,7 +700,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             Expanded(
               child: Container(
                 height: 0.8,
-                color: Colors.white.withValues(alpha: 0.12),
+                color: AppColors.hairline,
               ),
             ),
             Padding(
@@ -709,7 +717,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             Expanded(
               child: Container(
                 height: 0.8,
-                color: Colors.white.withValues(alpha: 0.12),
+                color: AppColors.hairline,
               ),
             ),
           ],
@@ -725,7 +733,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             color: AppColors.background,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: AppColors.borderFocused,
               width: 1.0,
             ),
           ),
@@ -743,7 +751,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.person_outline_rounded,
                       color: AppColors.textPrimary,
                       size: 19,
@@ -803,7 +811,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.14),
+                : AppColors.borderFocused,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -823,7 +831,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
-                  color: isSelected ? AppColors.primary : Colors.white,
+                  color: isSelected ? AppColors.primary : AppColors.textPrimary,
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -831,7 +839,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ),
             if (isSelected) ...[
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
                 color: AppColors.primary,
                 size: 15,

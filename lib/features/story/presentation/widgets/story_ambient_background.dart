@@ -21,7 +21,7 @@ class StorySlidePalette {
   static StorySlidePalette forSlide(StorySlideType type) {
     switch (type) {
       case StorySlideType.intro:
-        return const StorySlidePalette(
+        return StorySlidePalette(
           primaryGlow: Color(0xFFFF6B00),
           secondaryGlow: Color(0xFFFF9E3D),
           accent: AppColors.primary,
@@ -57,7 +57,7 @@ class StorySlidePalette {
           accent: Color(0xFFFDBA74),
         );
       case StorySlideType.summaryCard:
-        return const StorySlidePalette(
+        return StorySlidePalette(
           primaryGlow: Color(0xFFFF6B00),
           secondaryGlow: Color(0xFF6366F1),
           accent: AppColors.primary,
@@ -90,7 +90,7 @@ class StoryAmbientBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         // Pure Cineva Black base
-        const ColoredBox(color: AppColors.background),
+        ColoredBox(color: AppColors.background),
 
         // Optional softly blurred poster/backdrop art from user's #1 watched title
         if (hasBackdrop)

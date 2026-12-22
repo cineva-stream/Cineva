@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../backup/presentation/providers/backup_providers.dart';
+import '../../calendar/data/services/watchlist_release_reminder_service.dart';
 
 /// Represents a watchlist item stored in Hive.
 class WatchlistItem {
@@ -124,12 +125,18 @@ class WatchlistNotifier extends StateNotifier<List<WatchlistItem>> {
   Future<void> importItems(List<WatchlistItem> items) async {
     await _repo.importItems(items);
     state = _repo.getAll();
+    WatchlistReleaseReminderService.syncNativeBackgroundData(
+      watchlistOverride: state,
+    );
   }
 
   Future<bool> toggle(WatchlistItem item) async {
     final added = await _repo.toggle(item);
     state = _repo.getAll();
     _scheduleAutoSync();
+    WatchlistReleaseReminderService.syncNativeBackgroundData(
+      watchlistOverride: state,
+    );
     return added;
   }
 
@@ -137,6 +144,9 @@ class WatchlistNotifier extends StateNotifier<List<WatchlistItem>> {
     await _repo.remove(id, type);
     state = _repo.getAll();
     _scheduleAutoSync();
+    WatchlistReleaseReminderService.syncNativeBackgroundData(
+      watchlistOverride: state,
+    );
   }
 
   void _scheduleAutoSync() {

@@ -87,8 +87,9 @@ class MainActivity : FlutterActivity() {
 
         try {
             UpdateCheckWorker.schedule(applicationContext)
+            ReleaseReminderWorker.schedule(applicationContext)
         } catch (t: Throwable) {
-            Log.w(TAG, "Non-fatal: Failed to schedule update check in onCreate: ${t.message}")
+            Log.w(TAG, "Non-fatal: Failed to schedule background workers in onCreate: ${t.message}")
         }
     }
 
@@ -173,10 +174,10 @@ class MainActivity : FlutterActivity() {
     override fun onStop() {
         super.onStop()
         try {
-            // Re-arm background periodic & fast one-time checks when the app is backgrounded or closed
             UpdateCheckWorker.schedule(applicationContext)
+            ReleaseReminderWorker.schedule(applicationContext)
         } catch (t: Throwable) {
-            Log.w(TAG, "Non-fatal: Failed to schedule update check in onStop: ${t.message}")
+            Log.w(TAG, "Non-fatal: Failed to schedule background workers in onStop: ${t.message}")
         }
     }
 
@@ -271,6 +272,57 @@ class MainActivity : FlutterActivity() {
                             Log.w(TAG, "Failed to update FLAG_KEEP_SCREEN_ON: ${t.message}")
                             result.success(false)
                         }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        val releaseNotifChannel = "com.cinevagroup.cinevastream/release_notifications"
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, releaseNotifChannel).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "showReleaseNotification" -> {
+                    val notifId = call.argument<Int>("id") ?: 3001
+                    val title = call.argument<String>("title") ?: "Cineva"
+                    val body = call.argument<String>("body") ?: ""
+                    val deepLink = call.argument<String>("deepLink")
+                    val dedupKey = call.argument<String>("dedupKey")
+                    try {
+                        val posted = ReleaseReminderWorker.showReleaseNotification(
+                            context = applicationContext,
+                            notifId = notifId,
+                            title = title,
+                            body = body,
+                            deepLink = deepLink,
+                            dedupKey = dedupKey
+                        )
+                        result.success(posted)
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "Failed to post release notification: ${t.message}")
+                        result.success(false)
+                    }
+                }
+                "syncBackgroundWatchlist" -> {
+                    try {
+                        val enabled = call.argument<Boolean>("enabled") ?: true
+                        val lang = call.argument<String>("lang") ?: "id"
+                        val tmdbToken = call.argument<String>("tmdbToken") ?: ""
+                        val tmdbApiKey = call.argument<String>("tmdbApiKey") ?: ""
+                        val watchlistJson = call.argument<String>("watchlistJson") ?: "[]"
+                        val notifiedKeys = call.argument<List<String>>("notifiedKeys") ?: emptyList()
+                        ReleaseReminderWorker.syncConfig(
+                            context = applicationContext,
+                            enabled = enabled,
+                            lang = lang,
+                            tmdbToken = tmdbToken,
+                            tmdbApiKey = tmdbApiKey,
+                            watchlistJson = watchlistJson,
+                            notifiedKeys = notifiedKeys
+                        )
+                        result.success(true)
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "Failed to sync background watchlist reminders: ${t.message}")
+                        result.success(false)
                     }
                 }
                 else -> result.notImplemented()

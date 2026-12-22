@@ -1022,7 +1022,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                   color: AppColors.background,
                                   border: Border(
                                     left: BorderSide(
-                                      color: Colors.white.withValues(alpha: 0.08),
+                                      color: AppColors.hairline,
                                       width: 0.8,
                                     ),
                                   ),
@@ -1047,7 +1047,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                                 child: Column(
                                                   mainAxisSize: MainAxisSize.min,
                                                   children: [
-                                                    const Icon(
+                                                    Icon(
                                                       Icons.tv_off_rounded,
                                                       size: 44,
                                                       color: AppColors.textMuted,
@@ -1136,7 +1136,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Icons.tv_off_rounded,
                                               size: 44,
                                               color: AppColors.textMuted,
@@ -1210,7 +1210,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline_rounded,
                       color: AppColors.error,
                       size: 36,
@@ -1253,7 +1253,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
 
             // Buffering Spinner
             if (_isLoading && !_hasError)
-              const Center(
+              Center(
                 child: SizedBox(
                   width: 38,
                   height: 38,
@@ -1431,7 +1431,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
   /// Cover displayed when video controller is not ready or during testing
   Widget _buildStreamCover(LiveTvChannel channel) {
     return Container(
-      color: const Color(0xFF0F172A),
+      color: AppColors.surfaceVariant,
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1442,7 +1442,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
               height: 58,
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: AppColors.hairline,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: CachedNetworkImage(
@@ -1452,7 +1452,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
                 },
                 fit: BoxFit.contain,
-                errorWidget: (_, _, _) => const Icon(
+                errorWidget: (_, _, _) => Icon(
                   Icons.tv_rounded,
                   color: AppColors.primary,
                   size: 32,
@@ -1460,14 +1460,14 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
               ),
             )
           else
-            const Icon(Icons.tv_rounded, color: AppColors.primary, size: 40),
+            Icon(Icons.tv_rounded, color: AppColors.primary, size: 40),
           const SizedBox(height: 10),
           Text(
             channel.name,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
@@ -1512,7 +1512,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
         color: AppColors.surface,
         border: Border(
           bottom: BorderSide(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.hairline,
             width: 0.8,
           ),
         ),
@@ -1525,7 +1525,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
             height: 44,
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: AppColors.primary.withValues(alpha: 0.4),
@@ -1536,13 +1536,13 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                 ? CachedNetworkImage(
                     imageUrl: channel.logoUrl!,
                     fit: BoxFit.contain,
-                    errorWidget: (_, _, _) => const Icon(
+                    errorWidget: (_, _, _) => Icon(
                       Icons.tv_rounded,
                       color: AppColors.primary,
                       size: 20,
                     ),
                   )
-                : const Icon(
+                : Icon(
                     Icons.tv_rounded,
                     color: AppColors.primary,
                     size: 20,
@@ -1565,7 +1565,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -1614,7 +1614,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
             },
             icon: Icon(
               isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: isFav ? Colors.redAccent : Colors.white60,
+              color: isFav ? Colors.redAccent : AppColors.textMuted,
               size: 22,
             ),
             tooltip: isFav ? s.liveTvRemoveFavorite : s.liveTvAddFavorite,
@@ -1633,11 +1633,11 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: AppColors.hairline),
         ),
         child: TextField(
           controller: _searchController,
-          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Colors.white),
+          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textPrimary),
           onChanged: (val) {
             ref.read(liveTvSearchQueryProvider.notifier).state = val;
           },
@@ -1647,14 +1647,14 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
               fontSize: 13,
               color: AppColors.textMuted,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.search_rounded,
               color: AppColors.textMuted,
               size: 18,
             ),
             suffixIcon: _searchController.text.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.clear_rounded,
                       color: AppColors.textMuted,
                       size: 16,
@@ -1705,7 +1705,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                 border: Border.all(
                   color: isSelected
                       ? AppColors.primary
-                      : Colors.white.withValues(alpha: 0.08),
+                      : AppColors.hairline,
                   width: 0.8,
                 ),
               ),
@@ -1715,7 +1715,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? Colors.black : Colors.white70,
+                  color: isSelected ? Colors.black : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -1768,7 +1768,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
             bottom: BorderSide(
               color: isPlaying
                   ? AppColors.primary.withValues(alpha: 0.4)
-                  : Colors.white.withValues(alpha: 0.08),
+                  : AppColors.hairline,
               width: 0.8,
             ),
           ),
@@ -1792,13 +1792,13 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                         Icons.tv_rounded,
                         color: isPlaying
                             ? AppColors.primary
-                            : Colors.white70,
+                            : AppColors.textSecondary,
                         size: 20,
                       ),
                     )
                   : Icon(
                       Icons.tv_rounded,
-                      color: isPlaying ? AppColors.primary : Colors.white70,
+                      color: isPlaying ? AppColors.primary : AppColors.textSecondary,
                       size: 20,
                     ),
             ),
@@ -1819,7 +1819,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                 : FontWeight.w500,
                             color: isPlaying
                                 ? AppColors.primary
-                                : Colors.white,
+                                : AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -1869,7 +1869,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
               isPlaying
                   ? Icons.pause_circle_filled_rounded
                   : Icons.play_circle_fill_rounded,
-              color: isPlaying ? AppColors.primary : Colors.white60,
+              color: isPlaying ? AppColors.primary : AppColors.textMuted,
               size: 26,
             ),
           ],
@@ -1932,7 +1932,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
 
                       // Buffering Indicator
                       if (_isLoading && !_hasError)
-                        const Center(
+                        Center(
                           child: SizedBox(
                             width: 44,
                             height: 44,
@@ -1958,7 +1958,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.error_outline_rounded,
                                   color: AppColors.error,
                                   size: 40,
@@ -2263,7 +2263,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
         color: AppColors.background,
         border: Border(
           left: BorderSide(
-            color: Colors.white.withValues(alpha: 0.12),
+            color: AppColors.borderFocused,
             width: 0.8,
           ),
         ),
@@ -2277,7 +2277,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
               padding: const EdgeInsets.fromLTRB(16, 10, 8, 8),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.live_tv_rounded,
                     color: AppColors.primary,
                     size: 18,
@@ -2288,7 +2288,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -2298,7 +2298,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
+                      color: AppColors.subtleFillStrong,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -2306,15 +2306,15 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white70,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
-                      color: Colors.white70,
+                      color: AppColors.textSecondary,
                       size: 20,
                     ),
                     onPressed: _toggleLandscapeChannelDrawer,
@@ -2353,12 +2353,12 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? AppColors.primary
-                            : Colors.white.withValues(alpha: 0.08),
+                            : AppColors.hairline,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: isSelected
                               ? AppColors.primary
-                              : Colors.white.withValues(alpha: 0.12),
+                              : AppColors.borderFocused,
                           width: 0.8,
                         ),
                       ),
@@ -2370,7 +2370,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                             fontWeight: isSelected
                                 ? FontWeight.w700
                                 : FontWeight.w500,
-                            color: isSelected ? Colors.black : Colors.white70,
+                            color: isSelected ? Colors.black : AppColors.textSecondary,
                           ),
                         ),
                       ),
@@ -2383,7 +2383,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
 
             // Subtle smooth divider
             Divider(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
               height: 1,
               thickness: 0.8,
             ),
@@ -2427,7 +2427,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                 bottom: BorderSide(
                                   color: isPlaying
                                       ? AppColors.primary.withValues(alpha: 0.4)
-                                      : Colors.white.withValues(alpha: 0.08),
+                                      : AppColors.hairline,
                                   width: 0.8,
                                 ),
                               ),
@@ -2456,7 +2456,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                             Icons.tv_rounded,
                                             color: isPlaying
                                                 ? AppColors.primary
-                                                : Colors.white70,
+                                                : AppColors.textSecondary,
                                             size: 18,
                                           ),
                                         )
@@ -2464,7 +2464,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                           Icons.tv_rounded,
                                           color: isPlaying
                                               ? AppColors.primary
-                                              : Colors.white70,
+                                              : AppColors.textSecondary,
                                           size: 18,
                                         ),
                                 ),
@@ -2488,7 +2488,7 @@ class _LiveTvPlayerScreenState extends ConsumerState<LiveTvPlayerScreen> {
                                               : FontWeight.w500,
                                           color: isPlaying
                                               ? AppColors.primary
-                                              : Colors.white,
+                                              : AppColors.textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 2),

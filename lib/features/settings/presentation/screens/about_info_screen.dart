@@ -134,11 +134,13 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
             leading: Padding(
               padding: const EdgeInsets.all(8.0),
               child: CircleAvatar(
-                backgroundColor: Colors.black.withValues(alpha: 0.6),
+                backgroundColor: AppColors.isLight
+                    ? AppColors.surface.withValues(alpha: 0.9)
+                    : Colors.black.withValues(alpha: 0.6),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     size: 18,
                   ),
                   onPressed: () => Navigator.of(context).pop(),
@@ -239,7 +241,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                             Text(
                               AppConstants.appName,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 fontSize: 30,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: -0.5,
@@ -290,7 +292,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                       'समुदाय और डेवलपर',
                     ),
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -321,13 +323,13 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                               width: 44,
                               height: 44,
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.08),
+                                color: AppColors.hairline,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: GithubBrandIcon(
                                   size: 22,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -341,7 +343,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                       Text(
                                         'Cineva Group',
                                         style: GoogleFonts.plusJakartaSans(
-                                          color: Colors.white,
+                                          color: AppColors.textPrimary,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -382,7 +384,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                 ],
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.north_east_rounded,
                               color: AppColors.primaryLight,
                               size: 18,
@@ -443,7 +445,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.plusJakartaSans(
-                                            color: Colors.white,
+                                            color: AppColors.textPrimary,
                                             fontSize: 16,
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -535,7 +537,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                 ),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Icon(
                                   Iconsax.sms,
                                   color: AppColors.primary,
@@ -555,7 +557,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                       'डेवलपर संपर्क',
                                     ),
                                     style: GoogleFonts.plusJakartaSans(
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -585,7 +587,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.copy_rounded,
                                 color: AppColors.textMuted,
                                 size: 18,
@@ -620,7 +622,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                       'ऐप के बारे में',
                     ),
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -646,7 +648,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                       'विशेषताएं और आर्किटेक्चर',
                     ),
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -693,7 +695,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.favorite_rounded,
                               color: AppColors.primary,
                               size: 16,
@@ -702,7 +704,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                             Text(
                               s.aboutCreditsTitle,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
                               ),
@@ -740,7 +742,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.favorite_rounded,
                               color: AppColors.primary,
                               size: 15,
@@ -897,7 +899,7 @@ class _AboutInfoScreenState extends ConsumerState<AboutInfoScreen> {
                   Text(
                     title,
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
                     ),

@@ -338,16 +338,16 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: AppColors.hairline,
                     width: 1,
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.person_outline_rounded,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -358,7 +358,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                         'अतिथि के रूप में जारी रखें',
                       ),
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -390,7 +390,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.keyboard_outlined,
                         color: AppColors.primary,
                         size: 18,
@@ -434,7 +434,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.refresh_rounded,
                       color: AppColors.textSecondary,
                       size: 17,
@@ -550,7 +550,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: AppColors.borderFocused),
         ),
-        child: const Center(
+        child: Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
@@ -568,7 +568,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.wifi_off_rounded,
               color: AppColors.primary,
               size: 40,
@@ -604,7 +604,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
                 child: Text(
                   s.tr('Coba Lagi', 'Retry', 'पुनः प्रयास करें'),
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: Colors.black,
                     fontWeight: FontWeight.w700,
                     fontSize: 12.5,
                   ),
@@ -627,7 +627,9 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.75),
+            color: Colors.black.withValues(
+              alpha: AppColors.isLight ? 0.16 : 0.75,
+            ),
             blurRadius: 28,
             offset: const Offset(0, 10),
           ),
@@ -659,11 +661,11 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
               version: QrVersions.auto,
               size: qrSize,
               backgroundColor: Colors.white,
-              eyeStyle: const QrEyeStyle(
+              eyeStyle: QrEyeStyle(
                 eyeShape: QrEyeShape.square,
                 color: AppColors.background,
               ),
-              dataModuleStyle: const QrDataModuleStyle(
+              dataModuleStyle: QrDataModuleStyle(
                 dataModuleShape: QrDataModuleShape.square,
                 color: AppColors.background,
               ),
@@ -684,7 +686,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (_isReceiving) ...[
-                const SizedBox(
+                SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
@@ -810,7 +812,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_rounded,
                   color: AppColors.primary,
                   size: 24,
@@ -870,7 +872,7 @@ class _TvQrSyncViewState extends ConsumerState<TvQrSyncView> {
 
             const SizedBox(height: 18),
 
-            const SizedBox(
+            SizedBox(
               width: 24,
               height: 24,
               child: CircularProgressIndicator(

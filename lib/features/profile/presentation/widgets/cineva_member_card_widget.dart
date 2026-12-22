@@ -231,7 +231,7 @@ class _ModernMemberIdCardLayout extends StatelessWidget {
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [AppColors.primary, Color(0xFFFF8F00)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -258,7 +258,7 @@ class _ModernMemberIdCardLayout extends StatelessWidget {
                           margin: const EdgeInsets.only(left: 3, top: 4),
                           width: 5.5,
                           height: 5.5,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
@@ -305,7 +305,7 @@ class _ModernMemberIdCardLayout extends StatelessWidget {
                       padding: const EdgeInsets.all(3.5),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [
                             AppColors.primary,
                             kVerifiedBlueColor,
@@ -636,7 +636,7 @@ class _ExecutiveMetalCardLayout extends StatelessWidget {
                       margin: const EdgeInsets.only(left: 3, top: 4),
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),

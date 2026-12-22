@@ -68,7 +68,7 @@ class TvUniverseBanner extends ConsumerWidget {
                     width: 0.8,
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Iconsax.hierarchy,
                   color: AppColors.primary,
                   size: 22,
@@ -142,10 +142,10 @@ class TvUniverseBanner extends ConsumerWidget {
                   color: AppColors.surfaceVariant,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.hairline,
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_forward_rounded,
                   color: AppColors.primary,
                   size: 15,

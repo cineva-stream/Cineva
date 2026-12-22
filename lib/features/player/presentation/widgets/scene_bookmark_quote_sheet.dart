@@ -205,7 +205,7 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
                   padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.bookmark_added_rounded,
                         color: AppColors.primary,
                         size: 20,
@@ -223,7 +223,7 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
                           color: AppColors.textSecondary,
                           size: 20,
@@ -309,7 +309,7 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.schedule_rounded,
                       size: 14,
                       color: AppColors.primary,
@@ -334,7 +334,7 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     hintText: s.sceneBookmarkInputHint,
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),
@@ -544,7 +544,7 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
                               Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
@@ -648,7 +648,7 @@ class _SceneBookmarkQuoteSheetState extends State<SceneBookmarkQuoteSheet>
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     hintText: s.sceneBookmarkInputHint,
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 12,
                     ),

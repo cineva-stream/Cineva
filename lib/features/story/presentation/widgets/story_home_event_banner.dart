@@ -68,7 +68,7 @@ class StoryHomeEventBanner extends ConsumerWidget {
                     color: AppColors.primary.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Iconsax.magic_star,
                     color: AppColors.primary,
                     size: 22,
@@ -84,7 +84,7 @@ class StoryHomeEventBanner extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
                         ),
@@ -95,7 +95,7 @@ class StoryHomeEventBanner extends ConsumerWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white.withValues(alpha: 0.72),
+                          color: AppColors.textSecondary,
                           fontSize: 12,
                           height: 1.3,
                         ),
@@ -139,7 +139,7 @@ class StoryHomeEventBanner extends ConsumerWidget {
                   icon: Icon(
                     Icons.close_rounded,
                     size: 18,
-                    color: Colors.white.withValues(alpha: 0.55),
+                    color: AppColors.textMuted,
                   ),
                 ),
               ],

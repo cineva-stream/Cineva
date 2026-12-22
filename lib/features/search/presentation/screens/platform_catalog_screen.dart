@@ -79,13 +79,13 @@ class PlatformCatalogScreen extends ConsumerWidget {
                           color: AppColors.surfaceVariant.withValues(alpha: 0.8),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: AppColors.hairline,
                             width: 0.8,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_rounded,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 20,
                         ),
                       ),
@@ -96,11 +96,17 @@ class PlatformCatalogScreen extends ConsumerWidget {
                       height: 42,
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: const Color(0xFFFFFFFF),
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.hairline,
+                          width: 1.0,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
+                            color: Colors.black.withValues(
+                              alpha: AppColors.isLight ? 0.08 : 0.2,
+                            ),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -126,7 +132,7 @@ class PlatformCatalogScreen extends ConsumerWidget {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               letterSpacing: 0.3,
                             ),
                           ),
@@ -315,7 +321,7 @@ class PlatformCatalogScreen extends ConsumerWidget {
             ),
           ),
           if (moviesState.isLoadingMore || tvState.isLoadingMore)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(
@@ -395,7 +401,7 @@ class PlatformCatalogScreen extends ConsumerWidget {
             ),
           ),
           if (moviesState.isLoadingMore)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Center(
@@ -519,10 +525,10 @@ class _CatalogFilterChip extends StatelessWidget {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? activeColor.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+          color: isSelected ? activeColor.withValues(alpha: 0.2) : AppColors.subtleFill,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.1),
+            color: isSelected ? activeColor : AppColors.hairline,
             width: isSelected ? 1.2 : 0.8,
           ),
         ),
@@ -531,7 +537,7 @@ class _CatalogFilterChip extends StatelessWidget {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : AppColors.textSecondary,
+            color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
           ),
         ),
       ),
@@ -584,7 +590,7 @@ class _PlatformMovieCard extends ConsumerWidget {
                     ),
                     errorWidget: (context, url, error) => Container(
                       color: AppColors.surfaceVariant,
-                      child: const Center(
+                      child: Center(
                         child: Icon(Icons.broken_image_rounded, color: AppColors.textMuted, size: 24),
                       ),
                     ),
@@ -593,7 +599,7 @@ class _PlatformMovieCard extends ConsumerWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.hairline,
                           width: 0.8,
                         ),
                         borderRadius: BorderRadius.circular(10),
@@ -636,7 +642,7 @@ class _PlatformMovieCard extends ConsumerWidget {
             movie.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -646,17 +652,17 @@ class _PlatformMovieCard extends ConsumerWidget {
           const SizedBox(height: 2),
           Row(
             children: [
-              const Icon(Icons.star, size: 12, color: AppColors.star),
+              Icon(Icons.star, size: 12, color: AppColors.star),
               const SizedBox(width: 3),
               Text(
                 movie.voteAverage.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
               if (movie.year.isNotEmpty) ...[
                 const SizedBox(width: 6),
                 Text(
                   movie.year,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
               ],
             ],
@@ -697,13 +703,13 @@ class _PlatformTvCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       color: AppColors.surfaceVariant,
-                      child: const Center(
+                      child: Center(
                         child: Icon(Icons.tv_rounded, color: AppColors.textMuted, size: 22),
                       ),
                     ),
                     errorWidget: (context, url, error) => Container(
                       color: AppColors.surfaceVariant,
-                      child: const Center(
+                      child: Center(
                         child: Icon(Icons.broken_image_rounded, color: AppColors.textMuted, size: 24),
                       ),
                     ),
@@ -712,7 +718,7 @@ class _PlatformTvCard extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.hairline,
                           width: 0.8,
                         ),
                         borderRadius: BorderRadius.circular(10),
@@ -728,7 +734,7 @@ class _PlatformTvCard extends StatelessWidget {
             tv.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -738,17 +744,17 @@ class _PlatformTvCard extends StatelessWidget {
           const SizedBox(height: 2),
           Row(
             children: [
-              const Icon(Icons.star, size: 12, color: AppColors.star),
+              Icon(Icons.star, size: 12, color: AppColors.star),
               const SizedBox(width: 3),
               Text(
                 tv.voteAverage.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
               if (tv.year.isNotEmpty) ...[
                 const SizedBox(width: 6),
                 Text(
                   tv.year,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
               ],
             ],

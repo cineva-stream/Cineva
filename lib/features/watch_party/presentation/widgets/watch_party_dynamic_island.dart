@@ -150,11 +150,17 @@ class _WatchPartyDynamicIslandState extends State<WatchPartyDynamicIsland>
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: AppColors.hairline,
+                        width: 0.8,
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.75),
+                          color: Colors.black.withValues(
+                            alpha: AppColors.isLight ? 0.16 : 0.75,
+                          ),
                           blurRadius: 24,
                           spreadRadius: 2,
                           offset: const Offset(0, 6),
@@ -186,7 +192,7 @@ class _WatchPartyDynamicIslandState extends State<WatchPartyDynamicIsland>
                                     '👑',
                                     style: TextStyle(fontSize: 13),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Iconsax.messages_2,
                                     size: 15,
                                     color: AppColors.primary,
@@ -211,8 +217,8 @@ class _WatchPartyDynamicIslandState extends State<WatchPartyDynamicIsland>
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: msg.isHost
-                                            ? const Color(0xFFFFD54F)
-                                            : Colors.white,
+                                            ? AppColors.primary
+                                            : AppColors.textPrimary,
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
                                         letterSpacing: 0.2,
@@ -266,7 +272,7 @@ class _WatchPartyDynamicIslandState extends State<WatchPartyDynamicIsland>
                             shape: BoxShape.circle,
                             color: Colors.white.withValues(alpha: 0.08),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 10,
                             color: AppColors.textSecondary,

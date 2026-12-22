@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_theme_provider.dart';
 import '../../../../app/theme/cineva_tokens.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/localization/app_strings.dart';
@@ -17,6 +18,7 @@ import '../../../../shared/widgets/modern_flag_badge.dart';
 import '../../../../shared/widgets/tv_focusable.dart';
 import '../../../backup/data/auto_backup_service.dart';
 import '../../../backup/data/backup_restore_service.dart';
+import '../../../calendar/data/services/watchlist_release_reminder_service.dart';
 import '../../../home/presentation/providers/home_providers.dart';
 import '../../data/settings_service.dart';
 import '../../data/subtitle_languages.dart';
@@ -48,7 +50,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _subtitleBg = 'Transparan';
   bool _hwAcceleration = true;
   bool _autoPlayNextEpisode = true;
+  bool _skipIntroEnabled = false;
   bool _alwaysOnDisplay = false;
+  bool _releaseRemindersEnabled = true;
   double _cacheSizeMb = 38.4;
   String _appVersion = AppConstants.appVersion;
   String _buildNumber = AppConstants.appBuildNumber;
@@ -85,8 +89,133 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _subtitleBg = SettingsService.getSubtitleBackground();
       _hwAcceleration = SettingsService.getHardwareAcceleration();
       _autoPlayNextEpisode = SettingsService.getAutoPlayNextEpisode();
+      _skipIntroEnabled = SettingsService.getSkipIntroEnabled();
       _alwaysOnDisplay = SettingsService.getAlwaysOnDisplay();
+      _releaseRemindersEnabled = SettingsService.getReleaseRemindersEnabled();
     });
+  }
+
+  void _showThemePickerBottomSheet(
+    AppStrings s,
+    AppThemePreference current,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      backgroundColor: AppColors.surface,
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.72,
+      ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.hairline,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                s.settingsAppTheme,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                s.settingsAppThemeDesc,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.textSecondary,
+                  fontSize: 12.5,
+                ),
+              ),
+              const SizedBox(height: 14),
+              ...AppThemePreference.values.map((pref) {
+                final selected = pref == current;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      key: Key('theme_option_${pref.wireKey}'),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 2,
+                      ),
+                      leading: Icon(
+                        pref.icon,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                        size: 20,
+                      ),
+                      title: Text(
+                        pref.localizedLabel(s),
+                        style: GoogleFonts.plusJakartaSans(
+                          color: AppColors.textPrimary,
+                          fontSize: 14.5,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                      trailing: Icon(
+                        selected
+                            ? Icons.radio_button_checked_rounded
+                            : Icons.radio_button_off_rounded,
+                        color: selected
+                            ? AppColors.primary
+                            : AppColors.textMuted,
+                        size: 20,
+                      ),
+                      onTap: () async {
+                        final platformBrightness = WidgetsBinding
+                            .instance
+                            .platformDispatcher
+                            .platformBrightness;
+                        final shouldShowWarning =
+                            AppThemePreference.shouldShowLightDevWarning(
+                              previous: current,
+                              next: pref,
+                              platformBrightness: platformBrightness,
+                            );
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                        if (shouldShowWarning) {
+                          ref
+                                  .read(
+                                    pendingLightThemeWarningProvider.notifier,
+                                  )
+                                  .state =
+                              true;
+                        }
+                        await ref
+                            .read(appThemePreferenceProvider.notifier)
+                            .setPreference(pref);
+                      },
+                    ),
+                    if (pref != AppThemePreference.values.last)
+                      Divider(color: AppColors.hairline, height: 1),
+                  ],
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   String _localizedFontSize(String size, AppStrings s) {
@@ -127,7 +256,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 560),
       backgroundColor: AppColors.surface,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.75,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(CinevaTokens.radiusSheet),
@@ -176,7 +307,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ),
-              const Divider(color: AppColors.hairline, height: 1),
+              Divider(color: AppColors.hairline, height: 1),
               // Scrollable content list
               Flexible(
                 child: SingleChildScrollView(
@@ -238,14 +369,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _showModalSheet(
       header: Row(
         children: [
-          const Icon(Iconsax.video_play, color: AppColors.primary, size: 22),
+          Icon(Iconsax.video_play, color: AppColors.primary, size: 22),
           const SizedBox(width: 10),
           Text(
             s.settingsDefaultQuality,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -268,7 +399,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             border: Border.all(
               color: isSelected
                   ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.05),
+                  : AppColors.subtleFill,
               width: isSelected ? 1.2 : 0.6,
             ),
           ),
@@ -279,7 +410,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(
               opt['label']!,
               style: GoogleFonts.plusJakartaSans(
-                color: isSelected ? AppColors.primary : Colors.white,
+                color: isSelected ? AppColors.primary : AppColors.textPrimary,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
               ),
@@ -292,7 +423,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             trailing: isSelected
-                ? const Icon(
+                ? Icon(
                     Icons.check_circle_rounded,
                     color: AppColors.primary,
                     size: 20,
@@ -316,7 +447,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 560),
       backgroundColor: AppColors.surface,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.75,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -386,14 +519,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _showModalSheet(
       header: Row(
         children: [
-          const Icon(Iconsax.text, color: AppColors.primary, size: 22),
+          Icon(Iconsax.text, color: AppColors.primary, size: 22),
           const SizedBox(width: 10),
           Text(
             s.settingsSubFontSize,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -415,7 +548,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             border: Border.all(
               color: isSelected
                   ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.05),
+                  : AppColors.subtleFill,
               width: isSelected ? 1.2 : 0.6,
             ),
           ),
@@ -426,7 +559,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(
               item['label']!,
               style: GoogleFonts.plusJakartaSans(
-                color: isSelected ? AppColors.primary : Colors.white,
+                color: isSelected ? AppColors.primary : AppColors.textPrimary,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
               ),
@@ -439,7 +572,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             trailing: isSelected
-                ? const Icon(
+                ? Icon(
                     Icons.check_circle_rounded,
                     color: AppColors.primary,
                     size: 20,
@@ -491,7 +624,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _showModalSheet(
       header: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.format_paint_rounded,
             color: AppColors.primary,
             size: 22,
@@ -502,7 +635,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -524,7 +657,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             border: Border.all(
               color: isSelected
                   ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.05),
+                  : AppColors.subtleFill,
               width: isSelected ? 1.2 : 0.6,
             ),
           ),
@@ -535,7 +668,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(
               bg['label']!,
               style: GoogleFonts.plusJakartaSans(
-                color: isSelected ? AppColors.primary : Colors.white,
+                color: isSelected ? AppColors.primary : AppColors.textPrimary,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
               ),
@@ -548,7 +681,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             trailing: isSelected
-                ? const Icon(
+                ? Icon(
                     Icons.check_circle_rounded,
                     color: AppColors.primary,
                     size: 20,
@@ -597,7 +730,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               color: AppColors.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.shield_outlined,
               color: AppColors.primary,
               size: 20,
@@ -613,7 +746,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AppColors.textPrimary,
             ),
           ),
         ],
@@ -630,7 +763,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             color: AppColors.surfaceVariant,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.subtleFill,
               width: 0.6,
             ),
           ),
@@ -641,7 +774,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             leading: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: AppColors.subtleFill,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -653,7 +786,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(
               doc['title'] as String,
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
@@ -665,7 +798,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 fontSize: 11,
               ),
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.arrow_forward_ios_rounded,
               color: AppColors.textMuted,
               size: 13,
@@ -690,7 +823,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: Text(
           s.settingsClearCache,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -726,7 +859,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   backgroundColor: AppColors.surfaceElevated,
                   content: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_rounded,
                         color: AppColors.success,
                         size: 20,
@@ -735,7 +868,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       Text(
                         '${s.dialogCacheCleaned} (0.0 MB)',
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -768,7 +901,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: Text(
           s.settingsClearHistory,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -798,7 +931,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     backgroundColor: AppColors.surfaceElevated,
                     content: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.check_circle_rounded,
                           color: AppColors.success,
                           size: 20,
@@ -807,7 +940,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         Text(
                           s.dialogHistoryCleared,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -837,7 +970,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         backgroundColor: AppColors.surfaceElevated,
         content: Row(
           children: [
-            const SizedBox(
+            SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(
@@ -848,7 +981,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(width: 12),
             Text(
               s.backupCreating,
-              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
             ),
           ],
         ),
@@ -865,7 +998,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
                 color: AppColors.primary,
                 size: 20,
@@ -875,7 +1008,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Text(
                   '${s.backupExportSuccess} (${result.watchlistCount} watchlist, ${result.historyCount} riwayat)',
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -891,7 +1024,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             result.errorMessage ?? s.backupExportFailed,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
           ),
         ),
       );
@@ -909,7 +1042,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
                 color: AppColors.primary,
                 size: 20,
@@ -922,7 +1055,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     result.historyCount,
                   ),
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -938,7 +1071,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           backgroundColor: AppColors.surfaceElevated,
           content: Text(
             result.errorMessage ?? s.backupImportFailed,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
+            style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
           ),
         ),
       );
@@ -949,6 +1082,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(appStringsProvider);
     final currentAppLang = ref.watch(appLanguageProvider);
+    final currentThemePref = ref.watch(appThemePreferenceProvider);
     final currentContentPref = ref.watch(contentPreferenceProvider);
     final currentSubLang = SubtitleLanguageCatalog.findByCode(
       _defaultSubtitleLang,
@@ -1056,7 +1190,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             ),
                             const SizedBox(width: CinevaTokens.s8),
-                            const Icon(
+                            Icon(
                               Icons.chevron_right_rounded,
                               color: AppColors.textMuted,
                               size: 18,
@@ -1119,7 +1253,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         const SizedBox(width: CinevaTokens.s4),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
                           color: AppColors.textMuted,
                           size: 18,
@@ -1127,6 +1261,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ],
                     ),
                     onTap: () => context.push('/settings/language'),
+                  ),
+                  _buildCardDivider(),
+                  _SettingsTileItem(
+                    icon: currentThemePref.icon,
+                    title: s.settingsAppTheme,
+                    subtitle: s.settingsAppThemeDesc,
+                    trailingWidget: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          currentThemePref.localizedLabel(s),
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(width: CinevaTokens.s4),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textMuted,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                    onTap: () => _showThemePickerBottomSheet(s, currentThemePref),
                   ),
                   _buildCardDivider(),
                   _SettingsTileItem(
@@ -1149,7 +1309,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         const SizedBox(width: CinevaTokens.s4),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
                           color: AppColors.textMuted,
                           size: 18,
@@ -1204,6 +1364,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _buildCardDivider(),
                   _SettingsToggleItem(
+                    key: const Key('settings_skip_intro_toggle'),
+                    icon: Icons.fast_forward_rounded,
+                    title: s.settingsSkipIntro,
+                    subtitle: s.settingsSkipIntroDesc,
+                    value: _skipIntroEnabled,
+                    onChanged: (v) async {
+                      await SettingsService.setSkipIntroEnabled(v);
+                      _loadSettings();
+                    },
+                  ),
+                  _buildCardDivider(),
+                  _SettingsToggleItem(
                     key: const Key('settings_always_on_display_toggle'),
                     icon: Icons.light_mode_rounded,
                     title: s.settingsAlwaysOnDisplay,
@@ -1212,6 +1384,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onChanged: (v) async {
                       await SettingsService.setAlwaysOnDisplay(v);
                       await ScreenWakeLockService.syncWithSetting();
+                      _loadSettings();
+                    },
+                  ),
+                  _buildCardDivider(),
+                  _SettingsToggleItem(
+                    key: const Key('settings_release_reminders_toggle'),
+                    icon: Icons.notifications_active_outlined,
+                    title: s.settingsReleaseReminders,
+                    subtitle: s.settingsReleaseRemindersDesc,
+                    value: _releaseRemindersEnabled,
+                    onChanged: (v) async {
+                      await SettingsService.setReleaseRemindersEnabled(v);
+                      await WatchlistReleaseReminderService
+                          .syncNativeBackgroundData();
                       _loadSettings();
                     },
                   ),
@@ -1247,7 +1433,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(
+                        Icon(
                           Icons.arrow_forward_ios_rounded,
                           color: AppColors.textMuted,
                           size: 13,
@@ -1348,7 +1534,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     icon: Iconsax.export_3,
                     title: s.backupExportTitle,
                     subtitle: s.backupExportDesc,
-                    trailingWidget: const Icon(
+                    trailingWidget: Icon(
                       Icons.file_download_outlined,
                       color: AppColors.primary,
                       size: 18,
@@ -1361,7 +1547,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     icon: Iconsax.import_1,
                     title: s.backupImportTitle,
                     subtitle: s.backupImportDesc,
-                    trailingWidget: const Icon(
+                    trailingWidget: Icon(
                       Icons.file_upload_outlined,
                       color: AppColors.primary,
                       size: 18,
@@ -1382,7 +1568,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     icon: Iconsax.message_favorite,
                     title: s.feedbackMenuTitle,
                     subtitle: s.feedbackMenuSubtitle,
-                    trailingWidget: const Icon(
+                    trailingWidget: Icon(
                       Icons.arrow_forward_ios_rounded,
                       color: AppColors.textMuted,
                       size: 14,
@@ -1394,7 +1580,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     icon: Icons.history_edu_rounded,
                     title: s.settingsReleaseNotesTitle,
                     subtitle: s.settingsReleaseNotesSubtitle,
-                    trailingWidget: const Icon(
+                    trailingWidget: Icon(
                       Icons.arrow_forward_ios_rounded,
                       color: AppColors.textMuted,
                       size: 14,
@@ -1407,7 +1593,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: s.settingsInfoTitle,
                     subtitle:
                         '$_appVersion ($_buildNumber) • ${s.settingsInfoSubtitle}',
-                    trailingWidget: const Icon(
+                    trailingWidget: Icon(
                       Icons.arrow_forward_ios_rounded,
                       color: AppColors.textMuted,
                       size: 14,
@@ -1427,7 +1613,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       'Privacy Policy, Terms of Service, & Disclaimer',
                       'गोपनीयता नीति, सेवा की शर्तें और अस्वीकरण',
                     ),
-                    trailingWidget: const Icon(
+                    trailingWidget: Icon(
                       Icons.arrow_forward_ios_rounded,
                       color: AppColors.textMuted,
                       size: 14,
@@ -1477,7 +1663,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             : null,
         border: isWide
             ? Border.all(color: AppColors.hairline, width: 1.0)
-            : const Border(
+            : Border(
                 top: BorderSide(color: AppColors.hairline, width: 1.0),
                 bottom: BorderSide(color: AppColors.hairline, width: 1.0),
               ),
@@ -1487,7 +1673,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _buildCardDivider() {
-    return const Divider(
+    return Divider(
       color: AppColors.hairline,
       height: 1,
       thickness: 1.0,
@@ -1579,13 +1765,13 @@ class _SettingsTileItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: CinevaTokens.s4),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
                 color: AppColors.textMuted,
               ),
             ] else
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
                 color: AppColors.textMuted,
@@ -1740,7 +1926,7 @@ class _SubtitleLanguagePickerSheetState
                 width: 38,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
+                  color: AppColors.borderFocused,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1751,7 +1937,7 @@ class _SubtitleLanguagePickerSheetState
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Iconsax.translate,
                     color: AppColors.primary,
                     size: 22,
@@ -1763,12 +1949,12 @@ class _SubtitleLanguagePickerSheetState
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
                       color: AppColors.textMuted,
                       size: 20,
@@ -1787,13 +1973,13 @@ class _SubtitleLanguagePickerSheetState
                   color: AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: AppColors.hairline,
                     width: 0.8,
                   ),
                 ),
                 child: TextField(
                   controller: _searchCtrl,
-                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
+                  style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary, fontSize: 14),
                   cursorColor: AppColors.primary,
                   decoration: InputDecoration(
                     hintText: widget.strings.settingsSearchLanguage,
@@ -1801,14 +1987,14 @@ class _SubtitleLanguagePickerSheetState
                       color: AppColors.textMuted,
                       fontSize: 13,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Iconsax.search_normal,
                       color: AppColors.primary,
                       size: 18,
                     ),
                     suffixIcon: _searchCtrl.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
                               color: AppColors.textMuted,
                               size: 16,
@@ -1868,7 +2054,7 @@ class _SubtitleLanguagePickerSheetState
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.primary
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  : AppColors.subtleFill,
                               width: isSelected ? 1.2 : 0.6,
                             ),
                           ),
@@ -1886,13 +2072,11 @@ class _SubtitleLanguagePickerSheetState
                                     width: 28,
                                     height: 19,
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.06,
-                                      ),
+                                      color: AppColors.subtleFillStrong,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     alignment: Alignment.center,
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.subtitles_off_rounded,
                                       color: AppColors.textMuted,
                                       size: 14,
@@ -1909,7 +2093,7 @@ class _SubtitleLanguagePickerSheetState
                               style: GoogleFonts.plusJakartaSans(
                                 color: isSelected
                                     ? AppColors.primary
-                                    : Colors.white,
+                                    : AppColors.textPrimary,
                                 fontWeight: isSelected
                                     ? FontWeight.w700
                                     : FontWeight.w500,
@@ -1917,7 +2101,7 @@ class _SubtitleLanguagePickerSheetState
                               ),
                             ),
                             trailing: isSelected
-                                ? const Icon(
+                                ? Icon(
                                     Icons.check_circle_rounded,
                                     color: AppColors.primary,
                                     size: 20,

@@ -98,7 +98,7 @@ class _OnboardingProfileScreenState
             backgroundColor: AppColors.surfaceElevated,
             content: Text(
               '${s.profileGalleryError}: $e',
-              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
             ),
           ),
         );
@@ -149,7 +149,7 @@ class _OnboardingProfileScreenState
 
     // 1. Android TV: 10-Foot UI with QR Pairing, no manual keyboard form
     if (isTv) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AppColors.background,
         body: TvQrSyncView(
           showManualOption: false,
@@ -211,7 +211,7 @@ class _OnboardingProfileScreenState
                         margin: const EdgeInsets.only(left: 4, top: 2),
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
@@ -236,7 +236,7 @@ class _OnboardingProfileScreenState
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
+                        Icon(
                           Icons.arrow_forward_ios_rounded,
                           size: 11,
                           color: AppColors.textSecondary,
@@ -258,7 +258,7 @@ class _OnboardingProfileScreenState
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   letterSpacing: -0.5,
                 ),
               )
@@ -382,7 +382,7 @@ class _OnboardingProfileScreenState
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.primary
-                                    : Colors.white.withValues(alpha: 0.1),
+                                    : AppColors.hairline,
                                 width: isSelected ? 2.5 : 1.2,
                               ),
                               boxShadow: isSelected
@@ -422,7 +422,7 @@ class _OnboardingProfileScreenState
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -444,7 +444,7 @@ class _OnboardingProfileScreenState
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -539,7 +539,7 @@ class _OnboardingProfileScreenState
         color: AppColors.background,
         border: Border(
           bottom: BorderSide(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.subtleFill,
           ),
         ),
       ),
@@ -551,7 +551,7 @@ class _OnboardingProfileScreenState
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: AppColors.hairline,
             ),
           ),
           child: Row(
@@ -673,7 +673,7 @@ class _OnboardingProfileScreenState
             border: Border.all(
               color: isCustomSelected
                   ? AppColors.primary
-                  : Colors.white.withValues(alpha: 0.25),
+                  : AppColors.borderFocused,
               width: isCustomSelected ? 2.5 : 1.2,
             ),
             boxShadow: isCustomSelected
@@ -692,7 +692,7 @@ class _OnboardingProfileScreenState
               Icon(
                 Iconsax.gallery_add,
                 size: 20,
-                color: isCustomSelected ? AppColors.primary : Colors.white,
+                color: isCustomSelected ? AppColors.primary : AppColors.textPrimary,
               ),
               const SizedBox(height: 2),
               Text(
@@ -725,7 +725,7 @@ class _OnboardingProfileScreenState
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.hairline,
           width: 1,
         ),
       ),
@@ -734,7 +734,7 @@ class _OnboardingProfileScreenState
         textCapitalization: textCapitalization,
         inputFormatters: inputFormatters,
         style: GoogleFonts.plusJakartaSans(
-          color: Colors.white,
+          color: AppColors.textPrimary,
           fontSize: 14.5,
           fontWeight: FontWeight.w500,
         ),

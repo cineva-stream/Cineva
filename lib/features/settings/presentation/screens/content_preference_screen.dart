@@ -53,27 +53,29 @@ class ContentPreferenceScreen extends ConsumerWidget {
       width: 28,
       height: 19,
       decoration: BoxDecoration(
-        color: const Color(0xFF1E2028),
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: isSelected
               ? AppColors.primary.withValues(alpha: 0.45)
-              : Colors.white.withValues(alpha: 0.16),
+              : AppColors.hairline,
           width: 0.8,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 3,
-            offset: const Offset(0, 1),
-          ),
-        ],
+        boxShadow: AppColors.isLight
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
+                ),
+              ],
       ),
       alignment: Alignment.center,
       child: Icon(
         pref.icon,
         size: 13,
-        color: isSelected ? AppColors.primary : Colors.white70,
+        color: isSelected ? AppColors.primary : AppColors.textSecondary,
       ),
     );
   }
@@ -95,9 +97,9 @@ class ContentPreferenceScreen extends ConsumerWidget {
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 19,
           ),
           onPressed: () {
@@ -113,7 +115,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -139,7 +141,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const Divider(
+                Divider(
                   height: 1,
                   thickness: 1,
                   color: AppColors.hairline,
@@ -154,7 +156,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                     separatorBuilder: (_, _) => Divider(
                       height: 1,
                       thickness: 1,
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                     ),
                     itemBuilder: (context, index) {
                       final pref = ContentPreference.values[index];
@@ -170,9 +172,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                                   .setPreference(pref);
                             },
                             splashColor: Colors.transparent,
-                            highlightColor: Colors.white.withValues(
-                              alpha: 0.03,
-                            ),
+                            highlightColor: AppColors.subtleFill,
                             hoverColor: Colors.transparent,
                             focusColor: Colors.transparent,
                             child: Padding(
@@ -201,7 +201,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                                                 : FontWeight.w500,
                                             color: isSelected
                                                 ? AppColors.primary
-                                                : Colors.white,
+                                                : AppColors.textPrimary,
                                           ),
                                         ),
                                         const SizedBox(height: 2),
@@ -223,7 +223,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                                     ),
                                   ),
                                   if (isSelected)
-                                    const Icon(
+                                    Icon(
                                       Icons.check_rounded,
                                       color: AppColors.primary,
                                       size: 22,
@@ -236,7 +236,7 @@ class ContentPreferenceScreen extends ConsumerWidget {
                             Divider(
                               height: 1,
                               thickness: 1,
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: AppColors.hairline,
                             ),
                         ],
                       );

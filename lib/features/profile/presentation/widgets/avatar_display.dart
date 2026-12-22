@@ -38,7 +38,7 @@ class AvatarDisplay extends StatelessWidget {
 
     final preset = AvatarCatalog.getById(avatarId);
     final effectiveBorderColor = borderColor ??
-        (showGlow ? AppColors.primary : Colors.white.withValues(alpha: 0.15));
+        (showGlow ? AppColors.primary : AppColors.hairline);
 
     Widget content;
 

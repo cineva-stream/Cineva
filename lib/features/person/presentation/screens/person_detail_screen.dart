@@ -46,14 +46,14 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
         children: [
           detailAsync.when(
             data: (person) => _buildContent(context, person, filter, s),
-            loading: () => const Center(
+            loading: () => Center(
               child: CircularProgressIndicator(color: AppColors.primary),
             ),
             error: (error, _) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Iconsax.warning_2,
                     size: 48,
                     color: AppColors.textMuted,
@@ -113,10 +113,10 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                 color: AppColors.surfaceVariant,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                 ),
               ),
-              child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+              child: Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 20),
             ),
           ),
           title: Text(
@@ -164,7 +164,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                           )
                         : null,
                     child: person.profilePath == null
-                        ? const Icon(Icons.person, size: 54, color: AppColors.textMuted)
+                        ? Icon(Icons.person, size: 54, color: AppColors.textMuted)
                         : null,
                   ),
                 ).animate().scale(
@@ -232,7 +232,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.subtleFill,
                       width: 1,
                     ),
                   ),
@@ -420,7 +420,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
         color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: AppColors.hairline,
         ),
       ),
       child: Row(
@@ -461,7 +461,7 @@ class _PersonDetailScreenState extends ConsumerState<PersonDetailScreen> {
           color: isSelected ? AppColors.primary : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.white.withValues(alpha: 0.08),
+            color: isSelected ? AppColors.primary : AppColors.hairline,
           ),
         ),
         child: Text(
@@ -514,7 +514,7 @@ class _FilmographyCard extends StatelessWidget {
                     placeholder: (_, _) => Container(color: AppColors.surfaceVariant),
                     errorWidget: (_, _, _) => Container(
                       color: AppColors.surfaceVariant,
-                      child: const Icon(Icons.movie, color: AppColors.textMuted),
+                      child: Icon(Icons.movie, color: AppColors.textMuted),
                     ),
                   ),
                   // Rating Badge
@@ -530,7 +530,7 @@ class _FilmographyCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.star_rounded, size: 12, color: AppColors.star),
+                          Icon(Icons.star_rounded, size: 12, color: AppColors.star),
                           const SizedBox(width: 2),
                           Text(
                             credit.voteAverage > 0

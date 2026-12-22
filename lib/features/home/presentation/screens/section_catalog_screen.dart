@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/platform/edge_to_edge.dart';
 import '../../../../core/constants/content_preference.dart';
 import '../../../../core/localization/app_language_provider.dart';
 import '../../../../core/localization/app_strings.dart';
@@ -344,14 +345,8 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
     final title = section.localizedTitle(s);
     final systemPadding = MediaQuery.paddingOf(context);
 
-    const edgeToEdgeOverlayStyle = SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarDividerColor: Colors.transparent,
-      systemNavigationBarIconBrightness: Brightness.light,
-      systemNavigationBarContrastEnforced: false,
+    final edgeToEdgeOverlayStyle = CinevaEdgeToEdge.overlayStyleFor(
+      AppColors.isLight ? Brightness.light : Brightness.dark,
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -400,13 +395,13 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
                           color: AppColors.background,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.16),
+                            color: AppColors.hairline,
                             width: 1.0,
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_rounded,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 20,
                         ),
                       ),
@@ -439,7 +434,7 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 19,
                               fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               letterSpacing: -0.2,
                             ),
                             maxLines: 1,
@@ -495,7 +490,7 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
                               border: Border.all(
                                 color: isFilterActive
                                     ? AppColors.primary
-                                    : Colors.white.withValues(alpha: 0.16),
+                                    : AppColors.hairline,
                                 width: isFilterActive ? 1.3 : 1.0,
                               ),
                             ),
@@ -668,7 +663,7 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
                             ),
                           ),
                           if (_isLoadingMore)
-                            const SliverToBoxAdapter(
+                            SliverToBoxAdapter(
                               child: Padding(
                                 padding: EdgeInsets.symmetric(vertical: 20),
                                 child: Center(
@@ -719,7 +714,7 @@ class _SectionCatalogScreenState extends ConsumerState<SectionCatalogScreen> {
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.14),
+                : AppColors.hairline,
             width: isSelected ? 1.3 : 1.0,
           ),
         ),

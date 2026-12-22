@@ -9,6 +9,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:dio/dio.dart';
 
 import '../../domain/models/watch_party_room.dart';
+import 'watch_party_e2ee_service.dart';
 
 /// Core networking service for Watch Party rooms, sync play, live chat, and emoji reactions.
 /// Supports Firebase Realtime Database with an automatic zero-config Realtime Cloud Relay fallback.
@@ -34,9 +35,138 @@ class WatchPartyService {
 
   final Set<String> _seenEmojiMessageIds = {};
 
+  /// Sentinel values rendered locally by UI while key exchange completes or if MAC check fails.
+  static const String e2eePendingToken = '__E2EE_PENDING__';
+  static const String e2eeDecryptErrorToken = '__E2EE_DECRYPT_ERROR__';
+
+  // Ephemeral ECDH keypair and 256-bit AES-GCM room key; kept strictly in RAM.
+  WatchPartyKeyPair? _myKeyPair;
+  Uint8List? _roomGroupKey;
+  final Set<String> _wrappedPeerIds = {};
+
+  bool get isE2eeReady =>
+      _currentRoom == null || !_currentRoom!.isE2eeEnabled || _roomGroupKey != null;
+
+  void _clearE2eeState() {
+    if (_roomGroupKey != null) {
+      for (int i = 0; i < _roomGroupKey!.length; i++) {
+        _roomGroupKey![i] = 0;
+      }
+      _roomGroupKey = null;
+    }
+    _myKeyPair = null;
+    _wrappedPeerIds.clear();
+  }
+
+  void _processE2eeHandshake(WatchPartyRoom room) {
+    if (_myKeyPair == null) return;
+
+    if (_isHost && _roomGroupKey != null) {
+      for (final member in room.members.values) {
+        final peerPub = member.publicKey;
+        if (member.id == _myMemberId ||
+            peerPub == null ||
+            peerPub.isEmpty ||
+            room.wrappedKeys.containsKey(member.id) ||
+            _wrappedPeerIds.contains(member.id)) {
+          continue;
+        }
+        _wrappedPeerIds.add(member.id);
+        try {
+          final wrapped = WatchPartyE2eeService.wrapGroupKeyForPeer(
+            roomGroupKey: _roomGroupKey!,
+            hostPrivateKey: _myKeyPair!.privateKey,
+            peerPublicKeyBase64: peerPub,
+            roomCode: room.roomCode,
+            peerId: member.id,
+          );
+          unawaited(_publishWrappedKey(room.roomCode, member.id, wrapped));
+        } catch (e) {
+          _wrappedPeerIds.remove(member.id);
+          debugPrint('[WatchPartyService] E2EE key wrap error: $e');
+        }
+      }
+    } else if (!_isHost &&
+        _roomGroupKey == null &&
+        _myMemberId != null &&
+        room.hostPublicKey != null &&
+        room.hostPublicKey!.isNotEmpty) {
+      final rawWrapped = room.wrappedKeys[_myMemberId!];
+      final payload = EncryptedPayload.fromJson(rawWrapped);
+      if (payload != null) {
+        final unwrapped = WatchPartyE2eeService.unwrapGroupKey(
+          wrappedPayload: payload,
+          myPrivateKey: _myKeyPair!.privateKey,
+          hostPublicKeyBase64: room.hostPublicKey!,
+          roomCode: room.roomCode,
+          myMemberId: _myMemberId!,
+        );
+        if (unwrapped != null) {
+          _roomGroupKey = unwrapped;
+        }
+      }
+    }
+  }
+
+  WatchPartyRoom _decryptRoomMessages(WatchPartyRoom room) {
+    if (room.messages.isEmpty) return room;
+    bool changed = false;
+    final decrypted = room.messages.map((m) {
+      if (!m.isEncrypted || m.type != 'chat') return m;
+      changed = true;
+      if (_roomGroupKey == null) {
+        return m.copyWith(text: e2eePendingToken);
+      }
+      if (m.iv == null || m.ciphertext == null) {
+        return m.copyWith(text: e2eeDecryptErrorToken);
+      }
+      final plain = WatchPartyE2eeService.decryptChatText(
+        payload: EncryptedPayload(ivBase64: m.iv!, ciphertextBase64: m.ciphertext!),
+        roomGroupKey: _roomGroupKey!,
+        roomCode: room.roomCode,
+        senderId: m.senderId,
+        messageId: m.id,
+      );
+      return m.copyWith(text: plain ?? e2eeDecryptErrorToken);
+    }).toList(growable: false);
+
+    return changed ? room.copyWith(messages: decrypted) : room;
+  }
+
+  Future<void> _publishWrappedKey(
+    String roomCode,
+    String peerId,
+    EncryptedPayload wrapped,
+  ) async {
+    final json = wrapped.toJson();
+    if (!_isUsingRelay) {
+      try {
+        if (isNativeSupported && Firebase.apps.isNotEmpty) {
+          await FirebaseDatabase.instance
+              .ref('watch_party_rooms/$roomCode/wrappedKeys/$peerId')
+              .set(json);
+        } else {
+          await _dio.put(
+            '$_rtdbBaseUrl/watch_party_rooms/$roomCode/wrappedKeys/$peerId.json',
+            data: json,
+          );
+        }
+      } catch (e) {
+        debugPrint('[WatchPartyService] E2EE wrappedKey write note: $e');
+      }
+    }
+    await _publishToRelay(roomCode, {
+      'event': 'wrapped_key',
+      'peerId': peerId,
+      'payload': json,
+    });
+  }
+
   void _emitRoomUpdate(WatchPartyRoom room) {
-    _currentRoom = room;
-    for (final m in room.messages) {
+    _processE2eeHandshake(room);
+    final resolvedRoom = _decryptRoomMessages(room);
+    _currentRoom = resolvedRoom;
+    for (final m in resolvedRoom.messages) {
       if (m.type == 'emoji' &&
           m.emoji != null &&
           !_seenEmojiMessageIds.contains(m.id)) {
@@ -46,7 +176,7 @@ class WatchPartyService {
         }
       }
     }
-    _roomController.add(room);
+    _roomController.add(resolvedRoom);
   }
 
   WatchPartyRoom? _currentRoom;
@@ -100,6 +230,9 @@ class WatchPartyService {
     String? pin,
   }) async {
     final roomCode = generateRoomCode();
+    _clearE2eeState();
+    _myKeyPair = WatchPartyE2eeService.generateKeyPair();
+    _roomGroupKey = WatchPartyE2eeService.generateRoomGroupKey();
     _myMemberId = _resolveMemberId();
     _myName = hostName.trim().isNotEmpty ? hostName.trim() : 'Host';
     _isHost = true;
@@ -119,6 +252,7 @@ class WatchPartyService {
       isHost: true,
       joinedAt: now,
       lastSeen: now,
+      publicKey: _myKeyPair!.publicKeyBase64,
     );
 
     final initialMessage = WatchPartyMessage(
@@ -144,6 +278,7 @@ class WatchPartyService {
       members: {_myMemberId!: hostMember},
       messages: [initialMessage],
       createdAt: now,
+      hostPublicKey: _myKeyPair!.publicKeyBase64,
     );
 
     await _writeRoomToCloud(room);
@@ -166,16 +301,20 @@ class WatchPartyService {
     String? pin,
   }) async {
     final cleanCode = roomCode.trim().toUpperCase();
+    _clearE2eeState();
+    _myKeyPair = WatchPartyE2eeService.generateKeyPair();
     _myMemberId = _resolveMemberId();
     _myName = memberName.trim().isNotEmpty ? memberName.trim() : 'Tamu';
     _isHost = false;
 
     final existingRoom = await _fetchRoomFromCloud(cleanCode);
     if (existingRoom == null) {
+      _clearE2eeState();
       return false;
     }
 
     if (existingRoom.isProtectedByPin && !existingRoom.verifyPin(pin)) {
+      _clearE2eeState();
       debugPrint('[WatchPartyService] Access denied: Incorrect room PIN.');
       return false;
     }
@@ -187,6 +326,7 @@ class WatchPartyService {
       isHost: false,
       joinedAt: now,
       lastSeen: now,
+      publicKey: _myKeyPair!.publicKeyBase64,
     );
 
     final joinMessage = WatchPartyMessage(
@@ -199,7 +339,6 @@ class WatchPartyService {
       type: 'system',
     );
 
-    // 1. Update native Firebase if not using relay
     if (!_isUsingRelay) {
       try {
         if (isNativeSupported && Firebase.apps.isNotEmpty) {
@@ -223,7 +362,6 @@ class WatchPartyService {
       }
     }
 
-    // 2. Publish to Cloud Relay
     await _publishToRelay(cleanCode, {
       'event': 'member_join',
       'member': myMember.toJson(),
@@ -239,11 +377,11 @@ class WatchPartyService {
       existingRoom.messages,
     )..add(joinMessage);
 
-    _currentRoom = existingRoom.copyWith(
+    final joinedRoom = existingRoom.copyWith(
       members: updatedMembers,
       messages: updatedMessages,
     );
-    _roomController.add(_currentRoom);
+    _emitRoomUpdate(joinedRoom);
 
     _startListeningToRoom(cleanCode);
     return true;
@@ -414,21 +552,52 @@ class WatchPartyService {
     _roomController.add(_currentRoom);
   }
 
-  /// Sends a text message to the live chat panel.
+  /// Sends a text message to the live chat panel (encrypted with AES-256-GCM when E2EE is active).
   Future<void> sendMessage(String text) async {
-    if (_currentRoom == null || text.trim().isEmpty) return;
+    final cleanText = text.trim();
+    if (_currentRoom == null || cleanText.isEmpty) return;
+    if (_currentRoom!.isE2eeEnabled && _roomGroupKey == null) {
+      // Never leak plaintext while waiting for Host's ECDH key wrap.
+      return;
+    }
+
     final code = _currentRoom!.roomCode;
     final now = DateTime.now().millisecondsSinceEpoch;
+    final senderId = _myMemberId ?? 'user';
+    final msgId = 'msg_${now}_$senderId';
 
-    final msg = WatchPartyMessage(
-      id: 'msg_${now}_$_myMemberId',
-      senderId: _myMemberId ?? 'user',
-      senderName: _myName ?? 'User',
-      isHost: _isHost,
-      text: text.trim(),
-      timestamp: now,
-      type: 'chat',
-    );
+    WatchPartyMessage msg;
+    if (_roomGroupKey != null) {
+      final enc = WatchPartyE2eeService.encryptChatText(
+        plaintext: cleanText,
+        roomGroupKey: _roomGroupKey!,
+        roomCode: code,
+        senderId: senderId,
+        messageId: msgId,
+      );
+      msg = WatchPartyMessage(
+        id: msgId,
+        senderId: senderId,
+        senderName: _myName ?? 'User',
+        isHost: _isHost,
+        text: cleanText,
+        timestamp: now,
+        type: 'chat',
+        isEncrypted: true,
+        iv: enc.ivBase64,
+        ciphertext: enc.ciphertextBase64,
+      );
+    } else {
+      msg = WatchPartyMessage(
+        id: msgId,
+        senderId: senderId,
+        senderName: _myName ?? 'User',
+        isHost: _isHost,
+        text: cleanText,
+        timestamp: now,
+        type: 'chat',
+      );
+    }
 
     // Optimistically append message with ID deduplication
     final existingIds = _currentRoom!.messages.map((m) => m.id).toSet();
@@ -571,6 +740,7 @@ class WatchPartyService {
     }
 
     _stopListening();
+    _clearE2eeState();
     _currentRoom = null;
     _myMemberId = null;
     _myName = null;
@@ -619,6 +789,7 @@ class WatchPartyService {
     }
 
     _stopListening();
+    _clearE2eeState();
     _currentRoom = null;
     _myMemberId = null;
     _myName = null;
@@ -646,6 +817,7 @@ class WatchPartyService {
         } else if (val == null) {
           debugPrint('[WatchPartyService] Room $roomCode was deleted from database.');
           _stopListening();
+          _clearE2eeState();
           _currentRoom = null;
           _seenEmojiMessageIds.clear();
           _roomController.add(null);
@@ -667,6 +839,7 @@ class WatchPartyService {
         } else {
           debugPrint('[WatchPartyService] Room $roomCode not found / deleted during polling.');
           _stopListening();
+          _clearE2eeState();
           _currentRoom = null;
           _seenEmojiMessageIds.clear();
           _roomController.add(null);
@@ -725,7 +898,6 @@ class WatchPartyService {
   Future<WatchPartyRoom?> _fetchRoomFromCloud(String roomCode) async {
     final cleanCode = roomCode.trim().toUpperCase();
 
-    // 1. Try Firebase RTDB if not forced to relay
     if (!_isUsingRelay) {
       try {
         if (isNativeSupported && Firebase.apps.isNotEmpty) {
@@ -754,7 +926,6 @@ class WatchPartyService {
       }
     }
 
-    // 2. Fetch from Cloud Relay
     try {
       final topic = 'cineva_wp_${cleanCode.toLowerCase()}';
       final resp = await _dio.get(
@@ -824,6 +995,7 @@ class WatchPartyService {
       WatchPartyRoom? room;
       final members = <String, WatchPartyMember>{};
       final messages = <WatchPartyMessage>[];
+      final wrappedKeys = <String, Map<String, dynamic>>{};
 
       for (final entry in lines) {
         final rawMsg = entry['message'];
@@ -838,7 +1010,6 @@ class WatchPartyService {
         final event = payload['event'] as String?;
 
         if (event == 'room_deleted') {
-          // Room was completely deleted by the Host
           return null;
         }
 
@@ -848,6 +1019,13 @@ class WatchPartyService {
             room = WatchPartyRoom.fromJson(roomJson);
             members.addAll(room.members);
             messages.addAll(room.messages);
+            wrappedKeys.addAll(room.wrappedKeys);
+          }
+        } else if (event == 'wrapped_key') {
+          final peerId = payload['peerId'] as String?;
+          final keyPayload = payload['payload'] as Map<dynamic, dynamic>?;
+          if (peerId != null && keyPayload != null) {
+            wrappedKeys[peerId] = Map<String, dynamic>.from(keyPayload);
           }
         } else if (event == 'member_join') {
           final mJson = payload['member'] as Map<dynamic, dynamic>?;
@@ -905,6 +1083,7 @@ class WatchPartyService {
         return room.copyWith(
           members: members,
           messages: uniqueMessages,
+          wrappedKeys: wrappedKeys,
         );
       }
     } catch (e) {
@@ -925,6 +1104,7 @@ class WatchPartyService {
 
   void dispose() {
     _stopListening();
+    _clearE2eeState();
     _roomController.close();
     _emojiReactionController.close();
     _seenEmojiMessageIds.clear();

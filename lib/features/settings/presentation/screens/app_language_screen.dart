@@ -34,9 +34,9 @@ class AppLanguageScreen extends ConsumerWidget {
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
+            color: AppColors.textPrimary,
             size: 19,
           ),
           onPressed: () {
@@ -52,7 +52,7 @@ class AppLanguageScreen extends ConsumerWidget {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -78,7 +78,7 @@ class AppLanguageScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const Divider(
+                Divider(
                   height: 1,
                   thickness: 1,
                   color: AppColors.hairline,
@@ -93,7 +93,7 @@ class AppLanguageScreen extends ConsumerWidget {
                     separatorBuilder: (_, _) => Divider(
                       height: 1,
                       thickness: 1,
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                     ),
                     itemBuilder: (context, index) {
                       final lang = AppLanguage.values[index];
@@ -109,9 +109,7 @@ class AppLanguageScreen extends ConsumerWidget {
                                   .setLanguage(lang);
                             },
                             splashColor: Colors.transparent,
-                            highlightColor: Colors.white.withValues(
-                              alpha: 0.03,
-                            ),
+                            highlightColor: AppColors.subtleFill,
                             hoverColor: Colors.transparent,
                             focusColor: Colors.transparent,
                             child: Padding(
@@ -144,7 +142,7 @@ class AppLanguageScreen extends ConsumerWidget {
                                                 : FontWeight.w500,
                                             color: isSelected
                                                 ? AppColors.primary
-                                                : Colors.white,
+                                                : AppColors.textPrimary,
                                           ),
                                         ),
                                         const SizedBox(height: 2),
@@ -163,7 +161,7 @@ class AppLanguageScreen extends ConsumerWidget {
                                     ),
                                   ),
                                   if (isSelected)
-                                    const Icon(
+                                    Icon(
                                       Icons.check_rounded,
                                       color: AppColors.primary,
                                       size: 22,
@@ -176,7 +174,7 @@ class AppLanguageScreen extends ConsumerWidget {
                             Divider(
                               height: 1,
                               thickness: 1,
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: AppColors.hairline,
                             ),
                         ],
                       );

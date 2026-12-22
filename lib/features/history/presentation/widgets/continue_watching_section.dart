@@ -47,14 +47,14 @@ class ContinueWatchingSection extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Iconsax.play_cricle, size: 18, color: AppColors.primary),
+                    Icon(Iconsax.play_cricle, size: 18, color: AppColors.primary),
                     const SizedBox(width: 6),
                     Text(
                       s.homeContinueWatching,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -78,7 +78,7 @@ class ContinueWatchingSection extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: 2),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
                           color: AppColors.primary,
                           size: 16,

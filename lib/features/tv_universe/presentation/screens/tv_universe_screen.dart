@@ -62,14 +62,14 @@ class TvUniverseScreen extends ConsumerWidget {
 
   Widget _buildFallbackMesh() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppColors.surfaceElevated, AppColors.surface, AppColors.background],
         ),
       ),
-      child: const Center(
+      child: Center(
         child: Icon(
           Icons.movie_filter_rounded,
           size: 64,
@@ -99,7 +99,11 @@ class TvUniverseScreen extends ConsumerWidget {
         Positioned.fill(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(color: Colors.black.withValues(alpha: 0.25)),
+            child: Container(
+              color: AppColors.isLight
+                  ? AppColors.background.withValues(alpha: 0.28)
+                  : Colors.black.withValues(alpha: 0.25),
+            ),
           ),
         ),
         // Layer 2: Main sharp image
@@ -118,7 +122,9 @@ class TvUniverseScreen extends ConsumerWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withValues(alpha: 0.35),
+                AppColors.isLight
+                    ? AppColors.background.withValues(alpha: 0.35)
+                    : Colors.black.withValues(alpha: 0.35),
                 Colors.transparent,
                 AppColors.background.withValues(alpha: 0.7),
                 AppColors.background,
@@ -146,7 +152,7 @@ class TvUniverseScreen extends ConsumerWidget {
           scrolledUnderElevation: 0,
           leading: IconButton(
             onPressed: () => context.canPop() ? context.pop() : context.go('/'),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+            icon: Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 20),
           ),
         ),
         body: Center(
@@ -180,15 +186,19 @@ class TvUniverseScreen extends ConsumerWidget {
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.6),
+                  color: AppColors.isLight
+                      ? AppColors.surface.withValues(alpha: 0.92)
+                      : Colors.black.withValues(alpha: 0.6),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: AppColors.hairline,
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_back,
-                  color: Colors.white,
+                  color: AppColors.isLight
+                      ? AppColors.textPrimary
+                      : Colors.white,
                   size: 20,
                 ),
               ),
@@ -270,7 +280,7 @@ class TvUniverseScreen extends ConsumerWidget {
                       const SizedBox(height: 24),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Iconsax.sort,
                             size: 18,
                             color: AppColors.primary,
@@ -332,7 +342,7 @@ class TvUniverseScreen extends ConsumerWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: universe.entries.length,
                         separatorBuilder: (_, _) => Divider(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: AppColors.hairline,
                           height: 1,
                           thickness: 0.8,
                         ),
@@ -414,7 +424,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: AppColors.hairline,
                       width: 0.8,
                     ),
                   )
@@ -467,7 +477,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                             width: 68,
                             height: 98,
                             color: AppColors.surfaceVariant,
-                            child: const Center(
+                            child: Center(
                               child: SizedBox(
                                 width: 16,
                                 height: 16,
@@ -482,7 +492,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                             width: 68,
                             height: 98,
                             color: AppColors.surfaceVariant,
-                            child: const Icon(
+                            child: Icon(
                               Icons.tv_rounded,
                               color: AppColors.textMuted,
                             ),
@@ -492,7 +502,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                           width: 68,
                           height: 98,
                           color: AppColors.surfaceVariant,
-                          child: const Icon(
+                          child: Icon(
                             Icons.tv_rounded,
                             color: AppColors.textMuted,
                           ),
@@ -562,7 +572,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Iconsax.play_circle,
                             size: 14,
                             color: AppColors.primary,
@@ -577,7 +587,7 @@ class _TvUniverseEntryItem extends ConsumerWidget {
                             ),
                           ),
                           const Spacer(),
-                          const Icon(
+                          Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 11,
                             color: AppColors.textMuted,

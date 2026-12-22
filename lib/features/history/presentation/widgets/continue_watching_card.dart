@@ -62,12 +62,14 @@ class ContinueWatchingCard extends ConsumerWidget {
                 color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: AppColors.hairline,
                   width: 0.8,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: Colors.black.withValues(
+                      alpha: AppColors.isLight ? 0.12 : 0.35,
+                    ),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -86,13 +88,13 @@ class ContinueWatchingCard extends ConsumerWidget {
                         memCacheWidth: 440,
                         placeholder: (_, _) => Container(
                           color: AppColors.surfaceVariant,
-                          child: const Center(
+                          child: Center(
                             child: Icon(Icons.movie_rounded, color: AppColors.textMuted, size: 28),
                           ),
                         ),
                         errorWidget: (_, _, _) => Container(
                           color: AppColors.surfaceVariant,
-                          child: const Center(
+                          child: Center(
                             child: Icon(Icons.broken_image_rounded, color: AppColors.textMuted, size: 28),
                           ),
                         ),
@@ -100,20 +102,24 @@ class ContinueWatchingCard extends ConsumerWidget {
                     else
                       Container(
                         color: AppColors.surfaceElevated,
-                        child: const Center(
+                        child: Center(
                           child: Icon(Icons.movie_rounded, color: AppColors.textMuted, size: 32),
                         ),
                       ),
 
-                    // Ambient gradient overlay
+                    // Ambient gradient overlay (subtle in light mode so thumbnails stay bright)
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.black.withValues(alpha: 0.2),
-                            Colors.black.withValues(alpha: 0.65),
+                            Colors.black.withValues(
+                              alpha: AppColors.isLight ? 0.04 : 0.2,
+                            ),
+                            Colors.black.withValues(
+                              alpha: AppColors.isLight ? 0.24 : 0.65,
+                            ),
                           ],
                         ),
                       ),
@@ -153,7 +159,7 @@ class ContinueWatchingCard extends ConsumerWidget {
                           color: Colors.black.withValues(alpha: 0.75),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: AppColors.hairline,
                             width: 0.6,
                           ),
                         ),
@@ -203,7 +209,7 @@ class ContinueWatchingCard extends ConsumerWidget {
                       bottom: 0,
                       child: Container(
                         height: 3.5,
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: AppColors.borderFocused,
                         child: FractionallySizedBox(
                           alignment: Alignment.centerLeft,
                           widthFactor: item.progress,
@@ -227,7 +233,7 @@ class ContinueWatchingCard extends ConsumerWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -236,7 +242,7 @@ class ContinueWatchingCard extends ConsumerWidget {
           const SizedBox(height: 2),
           Row(
             children: [
-              const Icon(Icons.timer_outlined, size: 12, color: AppColors.primary),
+              Icon(Icons.timer_outlined, size: 12, color: AppColors.primary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
@@ -256,7 +262,7 @@ class ContinueWatchingCard extends ConsumerWidget {
               Text(
                 '${item.progressPercent}%',
                 style: GoogleFonts.plusJakartaSans(
-                  color: AppColors.primaryLight,
+                  color: AppColors.primary,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),

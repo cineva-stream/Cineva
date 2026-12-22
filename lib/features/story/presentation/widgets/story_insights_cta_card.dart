@@ -29,11 +29,17 @@ class StoryInsightsCtaCard extends ConsumerWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.primary.withValues(alpha: 0.2),
-            const Color(0xFF17131E),
-            AppColors.surface,
-          ],
+          colors: AppColors.isLight
+              ? [
+                  AppColors.primary.withValues(alpha: 0.14),
+                  AppColors.surfaceVariant,
+                  AppColors.surface,
+                ]
+              : [
+                  AppColors.primary.withValues(alpha: 0.2),
+                  const Color(0xFF17131E),
+                  AppColors.surface,
+                ],
         ),
         border: Border.all(
           color: AppColors.primary.withValues(alpha: 0.34),
@@ -52,7 +58,7 @@ class StoryInsightsCtaCard extends ConsumerWidget {
                   color: AppColors.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: const Icon(
+                child: Icon(
                   Iconsax.video_play,
                   color: AppColors.primary,
                   size: 22,
@@ -66,7 +72,7 @@ class StoryInsightsCtaCard extends ConsumerWidget {
                     Text(
                       s.storyCtaTitle,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 16.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
@@ -102,7 +108,7 @@ class StoryInsightsCtaCard extends ConsumerWidget {
                       storyPeriodLabel(period, s),
                       style: GoogleFonts.plusJakartaSans(
                         color: isSelected
-                            ? Colors.white
+                            ? AppColors.textPrimary
                             : AppColors.textSecondary,
                         fontSize: 12,
                         fontWeight:
@@ -111,12 +117,14 @@ class StoryInsightsCtaCard extends ConsumerWidget {
                     ),
                     selected: isSelected,
                     showCheckmark: false,
-                    backgroundColor: Colors.white.withValues(alpha: 0.05),
-                    selectedColor: AppColors.primary.withValues(alpha: 0.28),
+                    backgroundColor: AppColors.subtleFill,
+                    selectedColor: AppColors.primary.withValues(
+                      alpha: AppColors.isLight ? 0.18 : 0.28,
+                    ),
                     side: BorderSide(
                       color: isSelected
                           ? AppColors.primary.withValues(alpha: 0.7)
-                          : Colors.white.withValues(alpha: 0.1),
+                          : AppColors.hairline,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(100),
@@ -147,7 +155,7 @@ class StoryInsightsCtaCard extends ConsumerWidget {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: Colors.black,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(

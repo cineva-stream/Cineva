@@ -23,7 +23,6 @@ class CinevaEdgeToEdge {
   /// Height of the mobile bottom navigation bar (excluding system bottom inset).
   static const double mobileBottomNavHeight = 60.0;
 
-  /// Canonical dark-mode Edge-to-Edge [SystemUiOverlayStyle] applied at root.
   static const SystemUiOverlayStyle overlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
@@ -33,6 +32,20 @@ class CinevaEdgeToEdge {
     systemNavigationBarIconBrightness: Brightness.light,
     systemNavigationBarContrastEnforced: false,
   );
+
+  static const SystemUiOverlayStyle lightOverlayStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+  );
+
+  static SystemUiOverlayStyle overlayStyleFor(Brightness brightness) {
+    return brightness == Brightness.light ? lightOverlayStyle : overlayStyle;
+  }
 
   /// Bottom `contentPadding` for standalone scrollable screens (`SafeArea(bottom: false)`).
   /// Allows content to scroll smoothly behind the transparent navigation bar while
@@ -92,17 +105,20 @@ class CinevaEdgeToEdge {
 ///
 /// Must be placed inside a [Stack] (typically as the last overlay child).
 class StatusBarProtection extends StatelessWidget {
-  final Color color;
+  final Color? color;
 
   const StatusBarProtection({
     super.key,
-    this.color = AppColors.background,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
     if (topInset <= 0) return const SizedBox.shrink();
+    final effectiveColor = color ?? AppColors.background;
+    final topAlpha = AppColors.isLight ? 0.96 : 0.92;
+    final midAlpha = AppColors.isLight ? 0.65 : 0.55;
 
     return Positioned(
       top: 0,
@@ -116,9 +132,9 @@ class StatusBarProtection extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                color.withValues(alpha: 0.92),
-                color.withValues(alpha: 0.55),
-                Colors.transparent,
+                effectiveColor.withValues(alpha: topAlpha),
+                effectiveColor.withValues(alpha: midAlpha),
+                effectiveColor.withValues(alpha: 0.0),
               ],
               stops: const [0.0, 0.58, 1.0],
             ),

@@ -28,7 +28,9 @@ class WatchPartyModal extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, {WatchPartyMedia? media}) {
     return showDialog<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.78),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.78,
+      ),
       builder: (ctx) => WatchPartyModal(media: media),
     );
   }
@@ -243,7 +245,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
             width: 460,
             constraints: const BoxConstraints(maxHeight: 640),
             decoration: BoxDecoration(
-              color: const Color(0xFF16161D).withValues(alpha: 0.94),
+              color: AppColors.surface.withValues(alpha: 0.94),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: AppColors.primary.withValues(alpha: 0.4),
@@ -271,7 +273,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                           color: AppColors.primary.withValues(alpha: 0.16),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Iconsax.people,
                           size: 20,
                           color: AppColors.primary,
@@ -284,15 +286,15 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                           children: [
                             Text(
                               s.watchPartyTitle,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             Text(
                               s.watchPartySubheader,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 12,
                               ),
@@ -302,7 +304,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close_rounded,
+                        icon: Icon(Icons.close_rounded,
                             color: AppColors.textSecondary),
                       ),
                     ],
@@ -313,7 +315,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 20),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: AppColors.subtleFill,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: TabBar(
@@ -325,7 +327,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                       borderRadius: BorderRadius.circular(12),
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
-                    labelColor: Colors.white,
+                    labelColor: Colors.black,
                     unselectedLabelColor: AppColors.textSecondary,
                     labelStyle: const TextStyle(
                       fontWeight: FontWeight.bold,
@@ -398,7 +400,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           child: Text(
             s.watchPartyOpenMediaFirst,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
         ),
       );
@@ -415,9 +417,9 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: AppColors.hairline),
             ),
             child: Builder(
               builder: (context) {
@@ -437,7 +439,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                                 fit: BoxFit.cover,
                                 placeholder: (_, _) => Container(
                                   color: AppColors.surfaceVariant,
-                                  child: const Center(
+                                  child: Center(
                                     child: SizedBox(
                                       width: 14,
                                       height: 14,
@@ -450,7 +452,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                                 ),
                                 errorWidget: (_, _, _) => Container(
                                   color: AppColors.surfaceVariant,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.movie_rounded,
                                     color: AppColors.textSecondary,
                                   ),
@@ -458,7 +460,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                               )
                             : Container(
                                 color: AppColors.surfaceVariant,
-                                child: const Icon(
+                                child: Icon(
                                   Icons.movie_rounded,
                                   color: AppColors.textSecondary,
                                 ),
@@ -474,8 +476,8 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                             media.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),
@@ -486,7 +488,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                               episodeSubtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.primary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -498,7 +500,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                             media.mediaType == 'tv'
                                 ? s.watchPartyTvSeries
                                 : s.watchPartyMovie,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
                             ),
@@ -517,8 +519,8 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           // Host Display Name
           Text(
             s.watchPartyNickname,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -526,13 +528,13 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           const SizedBox(height: 6),
           TextField(
             controller: _hostNameController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: s.watchPartyNicknameHint,
-              hintStyle: const TextStyle(color: AppColors.textSecondary),
+              hintStyle: TextStyle(color: AppColors.textSecondary),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
-              prefixIcon: const Icon(Iconsax.user, size: 16, color: AppColors.primary),
+              fillColor: AppColors.subtleFill,
+              prefixIcon: Icon(Iconsax.user, size: 16, color: AppColors.primary),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -548,12 +550,12 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _allowGuestControl
                     ? AppColors.primary.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.08),
+                    : AppColors.hairline,
               ),
             ),
             child: Material(
@@ -564,15 +566,15 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                 checkColor: Colors.white,
                 title: Text(
                   s.watchPartyAllowGuestControl,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 subtitle: Text(
                   s.watchPartyAllowGuestControlSubtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
                   ),
@@ -591,12 +593,12 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppColors.subtleFill,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _usePin
                     ? Colors.amber.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.08),
+                    : AppColors.hairline,
               ),
             ),
             child: Column(
@@ -616,15 +618,15 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                     ),
                     title: Text(
                       s.watchPartyUsePin,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
                       s.watchPartyUsePinDesc,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10.5,
                       ),
@@ -642,8 +644,8 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                     keyboardType: TextInputType.number,
                     maxLength: 4,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 6.0,
@@ -655,13 +657,13 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: s.watchPartyPinHint,
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                         color: AppColors.textSecondary,
                         letterSpacing: 1.0,
                         fontSize: 12,
                       ),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: AppColors.subtleFill,
                       prefixIcon: const Icon(
                         Icons.pin_rounded,
                         size: 16,
@@ -693,7 +695,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
               onPressed: _isSubmitting ? null : _handleCreateRoom,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -701,12 +703,12 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                 shadowColor: AppColors.primary.withValues(alpha: 0.5),
               ),
               icon: _isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     )
                   : const Icon(Icons.play_arrow_rounded, size: 20),
@@ -736,8 +738,8 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           // Room Code Input
           Text(
             s.watchPartyRoomCode,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -747,22 +749,22 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
             controller: _roomCodeController,
             textCapitalization: TextCapitalization.characters,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.bold,
               letterSpacing: 3.5,
             ),
             decoration: InputDecoration(
               hintText: s.watchPartyRoomCodeHint,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13,
                 letterSpacing: 1.0,
               ),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
-              prefixIcon: const Icon(Iconsax.key, size: 18, color: AppColors.primary),
+              fillColor: AppColors.subtleFill,
+              prefixIcon: Icon(Iconsax.key, size: 18, color: AppColors.primary),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -783,8 +785,8 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                 s.watchPartyPin,
                 style: TextStyle(
                   color: _joinRequiresPin
-                      ? const Color(0xFFFFB300)
-                      : Colors.white,
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -805,8 +807,8 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
             keyboardType: TextInputType.number,
             maxLength: 4,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.bold,
               letterSpacing: 6.0,
@@ -818,13 +820,13 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
             decoration: InputDecoration(
               counterText: '',
               hintText: s.watchPartyPinHint,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 color: AppColors.textSecondary,
                 letterSpacing: 1.0,
                 fontSize: 12,
               ),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: AppColors.subtleFill,
               prefixIcon: Icon(
                 Icons.lock_outline_rounded,
                 size: 16,
@@ -850,8 +852,8 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           // Guest Mode / Display Name Input
           Text(
             '${s.watchPartyNickname} (${s.watchPartyGuestMode})',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -859,13 +861,13 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           const SizedBox(height: 6),
           TextField(
             controller: _guestNameController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
             decoration: InputDecoration(
               hintText: s.watchPartyNicknameHint,
-              hintStyle: const TextStyle(color: AppColors.textSecondary),
+              hintStyle: TextStyle(color: AppColors.textSecondary),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
-              prefixIcon: const Icon(Iconsax.user, size: 16, color: Color(0xFF64B5F6)),
+              fillColor: AppColors.subtleFill,
+              prefixIcon: Icon(Iconsax.user, size: 16, color: AppColors.info),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -881,22 +883,22 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF64B5F6).withValues(alpha: 0.08),
+              color: AppColors.info.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF64B5F6).withValues(alpha: 0.25),
+                color: AppColors.info.withValues(alpha: 0.25),
               ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded,
-                    size: 16, color: Color(0xFF64B5F6)),
+                Icon(Icons.info_outline_rounded,
+                    size: 16, color: AppColors.info),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     s.watchPartyGuestPrompt,
-                    style: const TextStyle(
-                      color: Color(0xFF90CAF9),
+                    style: TextStyle(
+                      color: AppColors.info,
                       fontSize: 11,
                       height: 1.3,
                     ),
@@ -916,7 +918,7 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
               onPressed: _isSubmitting ? null : _handleJoinRoom,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -924,12 +926,12 @@ class _WatchPartyModalState extends ConsumerState<WatchPartyModal>
                 shadowColor: AppColors.primary.withValues(alpha: 0.5),
               ),
               icon: _isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     )
                   : const Icon(Icons.login_rounded, size: 20),

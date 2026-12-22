@@ -55,8 +55,10 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
 
   /// Edge-to-Edge System UI Overlay Style (`edge-to-edge` skill: transparent status & navigation bars,
   /// light system bar icons for dark theme, `systemNavigationBarContrastEnforced: false`).
-  static const SystemUiOverlayStyle youtubeEdgeToEdgeOverlayStyle =
-      CinevaEdgeToEdge.overlayStyle;
+  static SystemUiOverlayStyle get youtubeEdgeToEdgeOverlayStyle =>
+      CinevaEdgeToEdge.overlayStyleFor(
+        AppColors.isLight ? Brightness.light : Brightness.dark,
+      );
 
   @visibleForTesting
   String? get inlinePlayingVideoIdForTest => _inlinePlayingVideoId;
@@ -278,7 +280,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(s.ytVoiceUnavailable),
-          backgroundColor: const Color(0xFF272727),
+          backgroundColor: AppColors.surfaceElevated,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -298,9 +300,13 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
 
     final chosenCode = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 640),
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: AppColors.surface,
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.72,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -322,7 +328,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: AppColors.hairline,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -340,7 +346,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                             child: Text(
                               s.ytVoiceSelectLanguageTitle,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -358,7 +364,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                         height: 42,
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF272727),
+                          color: AppColors.surfaceVariant,
                           borderRadius: BorderRadius.circular(22),
                         ),
                         alignment: Alignment.centerLeft,
@@ -366,7 +372,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           key: const Key('yt_voice_lang_search_input'),
                           autofocus: false,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 14,
                           ),
                           onChanged: (val) {
@@ -377,15 +383,15 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                             isCollapsed: true,
                             hintText: s.ytVoiceSearchLanguageHint,
                             hintStyle: GoogleFonts.plusJakartaSans(
-                              color: Colors.white54,
+                              color: AppColors.textMuted,
                               fontSize: 13.5,
                             ),
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.search_rounded,
-                              color: Colors.white54,
+                              color: AppColors.textMuted,
                               size: 18,
                             ),
                           ),
@@ -419,7 +425,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                               style: GoogleFonts.plusJakartaSans(
                                 color: isSelected
                                     ? const Color(0xFFFF0033)
-                                    : Colors.white,
+                                    : AppColors.textPrimary,
                                 fontSize: 14,
                                 fontWeight: isSelected
                                     ? FontWeight.w700
@@ -431,7 +437,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                   ? 'BCP-47 Multilingual Auto-Detection'
                                   : '${lang.region} • ${lang.code}',
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white54,
+                                color: AppColors.textMuted,
                                 fontSize: 11.5,
                               ),
                             ),
@@ -516,7 +522,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                       colors: [
                         AppColors.background,
                         AppColors.background.withValues(alpha: 0.8),
-                        Colors.transparent,
+                        AppColors.background.withValues(alpha: 0.0),
                       ],
                     ),
                   ),
@@ -543,7 +549,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
     final video = pipSession.detail.video;
     return Material(
       key: const Key('yt_pip_mini_player'),
-      color: const Color(0xFF1E1E1E),
+      color: AppColors.surface,
       elevation: 12,
       shadowColor: Colors.black87,
       borderRadius: BorderRadius.circular(12),
@@ -604,7 +610,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -615,7 +621,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: const Color(0xFFAAAAAA),
+                          color: AppColors.textSecondary,
                           fontSize: 11.5,
                         ),
                       ),
@@ -632,7 +638,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                     pipSession.isPlaying
                         ? Icons.pause_rounded
                         : Icons.play_arrow_rounded,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     size: 24,
                   ),
                 ),
@@ -643,9 +649,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                     ref.read(youtubePipProvider.notifier).closePip();
                     _scheduleDwellAutoplay();
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
-                    color: Colors.white70,
+                    color: AppColors.textSecondary,
                     size: 21,
                   ),
                 ),
@@ -658,7 +664,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const ColoredBox(color: Colors.white12),
+                  ColoredBox(color: AppColors.hairline),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: FractionallySizedBox(
@@ -726,8 +732,10 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
             onPressed: () => _triggerVoiceSearch(s),
             backgroundColor: _isVoiceListening
                 ? const Color(0xFFFF0033)
-                : const Color(0xFF212121),
-            foregroundColor: Colors.white,
+                : AppColors.surface,
+            foregroundColor: _isVoiceListening
+                ? Colors.white
+                : AppColors.textPrimary,
             elevation: 4,
             shape: const CircleBorder(),
             tooltip: s.ytVoiceSearchTitle,
@@ -750,9 +758,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                 child: Row(
                   children: [
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 24,
                       ),
                       onPressed: _closeSearchOverlay,
@@ -762,7 +770,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                         height: 40,
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF272727),
+                          color: AppColors.surfaceVariant,
                           borderRadius: BorderRadius.circular(22),
                         ),
                         alignment: Alignment.centerLeft,
@@ -772,7 +780,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           textInputAction: TextInputAction.search,
                           textAlignVertical: TextAlignVertical.center,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
                           ),
@@ -823,9 +831,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                           '';
                                       setState(() {});
                                     },
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.close_rounded,
-                                      color: Colors.white70,
+                                      color: AppColors.textSecondary,
                                       size: 19,
                                     ),
                                   )
@@ -838,7 +846,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                     Material(
                       color: _isVoiceListening
                           ? const Color(0xFFFF0033)
-                          : const Color(0xFF272727),
+                          : AppColors.surfaceVariant,
                       shape: const CircleBorder(),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
@@ -854,7 +862,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                             _isVoiceListening
                                 ? Icons.mic_rounded
                                 : Icons.mic_none_rounded,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             size: 20,
                           ),
                         ),
@@ -921,9 +929,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.history_rounded,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 size: 22,
                               ),
                               const SizedBox(width: 18),
@@ -933,7 +941,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: Colors.white,
+                                    color: AppColors.textPrimary,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -972,9 +980,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                       entry.query;
                                   setState(() {});
                                 },
-                                child: const Icon(
+                                child: Icon(
                                   Icons.north_west_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   size: 21,
                                 ),
                               ),
@@ -995,9 +1003,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.search_rounded,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 size: 22,
                               ),
                               const SizedBox(width: 18),
@@ -1007,7 +1015,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: Colors.white,
+                                    color: AppColors.textPrimary,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -1029,9 +1037,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                       suggestion;
                                   setState(() {});
                                 },
-                                child: const Icon(
+                                child: Icon(
                                   Icons.north_west_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   size: 21,
                                 ),
                               ),
@@ -1097,9 +1105,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                   children: [
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 19,
                       ),
                       onPressed: () {
@@ -1138,9 +1146,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             alignment: Alignment.center,
-                            child: const Icon(
+                            child: Icon(
                               Icons.play_arrow_rounded,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               size: 16,
                             ),
                           ),
@@ -1148,7 +1156,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           Text(
                             'YouTube',
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 21,
                               fontWeight: FontWeight.w600,
                               letterSpacing: -0.6,
@@ -1167,7 +1175,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                             height: 34,
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF272727),
+                              color: AppColors.surfaceVariant,
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: Row(
@@ -1178,7 +1186,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.plusJakartaSans(
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                       fontSize: 13.5,
                                     ),
                                   ),
@@ -1194,9 +1202,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                         '';
                                     _scheduleDwellAutoplay();
                                   },
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.close_rounded,
-                                    color: Colors.white70,
+                                    color: AppColors.textSecondary,
                                     size: 17,
                                   ),
                                 ),
@@ -1213,9 +1221,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                       key: const Key('yt_open_search_btn'),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _openSearchOverlay(),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.search_rounded,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 26,
                       ),
                     ),
@@ -1257,12 +1265,16 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFF282224)
+                                ? const Color(0xFFFF0033).withValues(
+                                    alpha: AppColors.isLight ? 0.12 : 0.16,
+                                  )
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(20),
                             border: isSelected
                                 ? Border.all(
-                                    color: const Color(0xFF7D2E3D),
+                                    color: const Color(0xFFFF0033).withValues(
+                                      alpha: AppColors.isLight ? 0.5 : 0.55,
+                                    ),
                                     width: 1.1,
                                   )
                                 : null,
@@ -1271,7 +1283,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           child: Text(
                             tab.label,
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 13.5,
                               fontWeight: isSelected
                                   ? FontWeight.w700
@@ -1301,9 +1313,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline_rounded,
-                            color: Colors.white54,
+                            color: AppColors.textMuted,
                             size: 44,
                           ),
                           const SizedBox(height: 12),
@@ -1311,7 +1323,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                             s.ytVideoUnavailable,
                             textAlign: TextAlign.center,
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white70,
+                              color: AppColors.textSecondary,
                               fontSize: 13.5,
                             ),
                           ),
@@ -1334,7 +1346,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                   ),
                             textAlign: TextAlign.center,
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white70,
+                              color: AppColors.textSecondary,
                               fontSize: 13.5,
                               height: 1.45,
                             ),
@@ -1454,8 +1466,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
       onTap: () => _openVideoPlayer(video),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF181818),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(isGridCard ? 16 : 14),
+          border: Border.all(color: AppColors.hairline, width: 0.8),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -1479,12 +1492,12 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                       imageUrl: video.highResThumbnailUrl,
                       fit: BoxFit.cover,
                       placeholder: (_, _) =>
-                          Container(color: const Color(0xFF202020)),
+                          Container(color: AppColors.surfaceVariant),
                       errorWidget: (_, _, _) => Container(
-                        color: const Color(0xFF202020),
-                        child: const Icon(
+                        color: AppColors.surfaceVariant,
+                        child: Icon(
                           Icons.ondemand_video_rounded,
-                          color: Colors.white38,
+                          color: AppColors.textMuted,
                           size: 40,
                         ),
                       ),
@@ -1559,7 +1572,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                         child: Text(
                           video.durationText,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1580,7 +1593,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           children: [
                             Container(
                               height: 3,
-                              color: Colors.white.withValues(alpha: 0.25),
+                              color: AppColors.borderFocused,
                             ),
                             FractionallySizedBox(
                               widthFactor: _inlineProgress.clamp(0.02, 1.0),
@@ -1622,7 +1635,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       height: 1.28,
@@ -1648,7 +1661,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
-                                color: const Color(0xFFAAAAAA),
+                                color: AppColors.textSecondary,
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -1656,9 +1669,9 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                             const SizedBox(height: 2),
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.play_arrow_outlined,
-                                  color: Color(0xFFAAAAAA),
+                                  color: AppColors.textSecondary,
                                   size: 14,
                                 ),
                                 const SizedBox(width: 2),
@@ -1673,7 +1686,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.plusJakartaSans(
-                                      color: const Color(0xFFAAAAAA),
+                                      color: AppColors.textSecondary,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -1687,18 +1700,18 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         onPressed: () => _openVideoPlayer(video),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.thumb_up_alt_outlined,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 20,
                         ),
                       ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         onPressed: () => _openVideoPlayer(video),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.comment_outlined,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 20,
                         ),
                       ),
@@ -1717,7 +1730,7 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                                     ? s.ytSavedToBookmark
                                     : s.ytRemovedFromBookmark,
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   fontSize: 12.5,
                                 ),
                               ),
@@ -1728,16 +1741,16 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
                           isSaved
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
-                          color: isSaved ? AppColors.primary : Colors.white,
+                          color: isSaved ? AppColors.primary : AppColors.textPrimary,
                           size: 21,
                         ),
                       ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         onPressed: () => _openVideoPlayer(video),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.more_horiz_rounded,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 20,
                         ),
                       ),
@@ -1769,11 +1782,11 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
           fit: BoxFit.cover,
           errorWidget: (_, _, _) => CircleAvatar(
             radius: radius,
-            backgroundColor: const Color(0xFF303030),
+            backgroundColor: AppColors.surfaceElevated,
             child: Text(
               initial,
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: radius * 0.8,
                 fontWeight: FontWeight.w700,
               ),
@@ -1784,11 +1797,11 @@ class YouTubeHomeScreenState extends ConsumerState<YouTubeHomeScreen> {
     }
     return CircleAvatar(
       radius: radius,
-      backgroundColor: const Color(0xFF303030),
+      backgroundColor: AppColors.surfaceElevated,
       child: Text(
         initial,
         style: GoogleFonts.plusJakartaSans(
-          color: Colors.white,
+          color: AppColors.textPrimary,
           fontSize: radius * 0.8,
           fontWeight: FontWeight.w700,
         ),

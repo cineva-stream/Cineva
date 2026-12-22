@@ -1128,7 +1128,7 @@ class _StoryPosterThumb extends StatelessWidget {
     return Container(
       color: AppColors.surfaceElevated,
       alignment: Alignment.center,
-      child: const Icon(
+      child: Icon(
         Iconsax.video_square,
         color: AppColors.textMuted,
         size: 22,
@@ -1343,7 +1343,7 @@ class _SlideSummaryCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Iconsax.search_normal_1,
                         size: 13,
                         color: AppColors.textSecondary,

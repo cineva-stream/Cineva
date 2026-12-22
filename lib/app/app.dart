@@ -8,10 +8,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/platform/cineva_scroll_behavior.dart';
 import '../core/platform/edge_to_edge.dart';
 import '../features/backup/data/auto_backup_service.dart';
+import '../features/calendar/data/services/watchlist_release_reminder_service.dart';
 import '../features/player/presentation/widgets/mini_player_overlay.dart';
 import '../features/rating/data/services/rating_prompt_service.dart';
 import '../features/rating/domain/models/rating_prompt_config.dart';
 import '../features/rating/presentation/widgets/app_rating_modal.dart';
+import '../features/remote_config/data/services/announcement_service.dart';
+import '../features/remote_config/data/services/provider_control_service.dart';
+import '../features/remote_config/domain/models/announcement_config.dart';
+import '../features/remote_config/presentation/widgets/announcement_overlay.dart';
 import '../features/updater/presentation/providers/app_update_provider.dart';
 import '../features/updater/presentation/screens/mandatory_update_screen.dart';
 import '../features/youtube/data/services/youtube_media_notification_service.dart';
@@ -19,6 +24,8 @@ import '../features/youtube/presentation/providers/youtube_providers.dart';
 import 'routes/app_router.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
+import 'theme/app_theme_provider.dart';
+import 'theme/light_theme_warning_dialog.dart';
 
 /// Root widget for Cineva application.
 class CinevaApp extends ConsumerStatefulWidget {
@@ -34,6 +41,12 @@ class _CinevaAppState extends ConsumerState<CinevaApp>
   RatingPromptConfig? _pendingRatingPrompt;
   bool _isRatingSheetOpen = false;
   String? _lastPresentedPromptId;
+
+  StreamSubscription<AnnouncementConfig?>? _announcementSub;
+  AnnouncementConfig? _activeMaintenanceConfig;
+  AnnouncementConfig? _pendingInfoAnnouncement;
+  bool _isInfoSheetOpen = false;
+  String? _lastShownAnnouncementId;
 
   bool _isNonBottomSheetRoute(String path) {
     return path.startsWith('/splash') ||
@@ -51,16 +64,95 @@ class _CinevaAppState extends ConsumerState<CinevaApp>
     appRouter.routerDelegate.addListener(_onRouteChangedForRatingPrompt);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AutoBackupService.checkAndRunScheduledBackup(ref);
+      ProviderControlService.startListening();
       _startGlobalRatingPromptListener();
+      _startGlobalAnnouncementListener();
+      WatchlistReleaseReminderService.checkAndNotify(ref);
     });
   }
 
   void _onRouteChangedForRatingPrompt() {
-    if (_pendingRatingPrompt == null) return;
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (!mounted) return;
-      _tryPresentRatingBottomSheet();
-    });
+    if (_pendingRatingPrompt != null) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (!mounted) return;
+        _tryPresentRatingBottomSheet();
+      });
+    }
+    if (_pendingInfoAnnouncement != null) {
+      Future.delayed(const Duration(milliseconds: 550), () {
+        if (!mounted) return;
+        _tryPresentInfoAnnouncement();
+      });
+    }
+  }
+
+  void _startGlobalAnnouncementListener() {
+    if (kIsWeb || Platform.environment.containsKey('FLUTTER_TEST')) return;
+    _announcementSub?.cancel();
+    _announcementSub = AnnouncementService.watchAnnouncement().listen(
+      (cfg) {
+        if (!mounted) return;
+        if (cfg != null && cfg.isMaintenance) {
+          final prev = _activeMaintenanceConfig;
+          final changed = prev == null ||
+              prev.announcementId != cfg.announcementId ||
+              prev.titleId != cfg.titleId ||
+              prev.messageId != cfg.messageId ||
+              prev.titleEn != cfg.titleEn ||
+              prev.messageEn != cfg.messageEn ||
+              prev.titleHi != cfg.titleHi ||
+              prev.messageHi != cfg.messageHi ||
+              prev.actionLabel != cfg.actionLabel ||
+              prev.actionUrl != cfg.actionUrl;
+          if (changed) {
+            setState(() => _activeMaintenanceConfig = cfg);
+          }
+          return;
+        }
+        if (_activeMaintenanceConfig != null) {
+          setState(() => _activeMaintenanceConfig = null);
+        }
+        if (AnnouncementService.shouldShowInfo(cfg)) {
+          _pendingInfoAnnouncement = cfg;
+          _tryPresentInfoAnnouncement();
+        }
+      },
+      onError: (_) {},
+    );
+  }
+
+  Future<void> _tryPresentInfoAnnouncement() async {
+    final cfg = _pendingInfoAnnouncement;
+    if (!mounted || cfg == null) return;
+    if (_activeMaintenanceConfig != null) return;
+    if (_isInfoSheetOpen || _lastShownAnnouncementId == cfg.announcementId) {
+      return;
+    }
+    if (!AnnouncementService.shouldShowInfo(cfg)) {
+      _pendingInfoAnnouncement = null;
+      return;
+    }
+
+    final config = appRouter.routerDelegate.currentConfiguration;
+    final topLocation = config.isNotEmpty
+        ? config.last.matchedLocation
+        : appRouter.routeInformationProvider.value.uri.path;
+    if (topLocation.startsWith('/splash') ||
+        topLocation.startsWith('/onboarding')) {
+      return;
+    }
+
+    final navCtx = appRouter.routerDelegate.navigatorKey.currentContext;
+    if (navCtx == null || !navCtx.mounted) return;
+
+    _isInfoSheetOpen = true;
+    _lastShownAnnouncementId = cfg.announcementId;
+    _pendingInfoAnnouncement = null;
+    try {
+      await AnnouncementInfoSheet.show(navCtx, config: cfg);
+    } finally {
+      _isInfoSheetOpen = false;
+    }
   }
 
   void _startGlobalRatingPromptListener() {
@@ -132,6 +224,7 @@ class _CinevaAppState extends ConsumerState<CinevaApp>
   void dispose() {
     appRouter.routerDelegate.removeListener(_onRouteChangedForRatingPrompt);
     _ratingPromptSub?.cancel();
+    _announcementSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -140,7 +233,7 @@ class _CinevaAppState extends ConsumerState<CinevaApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       AutoBackupService.checkAndRunScheduledBackup(ref);
-      // Dismiss background-only YouTube media notification once user returns to Cineva
+      WatchlistReleaseReminderService.checkAndNotify(ref);
       if (ref.read(youtubePipProvider) != null) {
         YouTubeMediaNotificationService.instance.dismiss();
       }
@@ -201,7 +294,39 @@ class _CinevaAppState extends ConsumerState<CinevaApp>
   }
 
   @override
+  void didChangePlatformBrightness() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final themePref = ref.watch(appThemePreferenceProvider);
+    ref.listen<bool>(pendingLightThemeWarningProvider, (previous, next) {
+      if (!next) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(pendingLightThemeWarningProvider.notifier).state = false;
+        final navCtx = appRouter.routerDelegate.navigatorKey.currentContext;
+        if (navCtx == null || !navCtx.mounted) return;
+        LightThemeWarningDialog.show(
+          navCtx,
+          onReportTap: () => appRouter.push('/feedback'),
+        );
+      });
+    });
+    final platformBrightness =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    final effectiveBrightness = switch (themePref) {
+      AppThemePreference.light => Brightness.light,
+      AppThemePreference.dark => Brightness.dark,
+      AppThemePreference.system => platformBrightness,
+    };
+    AppColors.setBrightness(effectiveBrightness);
+    final overlayStyle = CinevaEdgeToEdge.overlayStyleFor(effectiveBrightness);
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      SystemChrome.setSystemUIOverlayStyle(overlayStyle);
+    }
+
     final isMandatoryUpdate = ref.watch(
       appUpdateProvider.select(
         (state) => state.updateInfo?.isMandatoryUpdate == true,
@@ -209,26 +334,37 @@ class _CinevaAppState extends ConsumerState<CinevaApp>
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: CinevaEdgeToEdge.overlayStyle,
+      value: overlayStyle,
       child: MaterialApp.router(
         title: 'Cineva',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: themePref.themeMode,
         routerConfig: appRouter,
         scrollBehavior: const CinevaScrollBehavior(),
         builder: (context, child) {
-          return Container(
-            color: AppColors.background,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                child ?? const SizedBox.shrink(),
-                const MiniPlayerOverlay(),
-                if (isMandatoryUpdate)
-                  const Positioned.fill(
-                    child: MandatoryUpdateScreen(),
-                  ),
-              ],
+          return KeyedSubtree(
+            key: ValueKey('cineva_theme_${effectiveBrightness.name}'),
+            child: Container(
+              color: AppColors.background,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  child ?? const SizedBox.shrink(),
+                  const MiniPlayerOverlay(),
+                  if (isMandatoryUpdate)
+                    const Positioned.fill(
+                      child: MandatoryUpdateScreen(),
+                    ),
+                  if (_activeMaintenanceConfig != null)
+                    Positioned.fill(
+                      child: MaintenanceLockScreen(
+                        config: _activeMaintenanceConfig!,
+                      ),
+                    ),
+                ],
+              ),
             ),
           );
         },

@@ -34,7 +34,9 @@ class LiveFootballMatchModal extends ConsumerStatefulWidget {
     return showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.82),
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.82,
+      ),
       builder: (ctx) => LiveFootballMatchModal(
         matches: matches,
         onWatchChannel: onWatchChannel,
@@ -104,7 +106,7 @@ class _LiveFootballMatchModalState
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xFF0D1017),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: AppColors.primary.withValues(alpha: 0.28),
@@ -112,7 +114,9 @@ class _LiveFootballMatchModalState
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.85),
+                color: Colors.black.withValues(
+                  alpha: AppColors.isLight ? 0.16 : 0.85,
+                ),
                 blurRadius: 34,
                 offset: const Offset(0, 14),
               ),
@@ -135,13 +139,15 @@ class _LiveFootballMatchModalState
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      const Color(0xFF17221B),
-                      const Color(0xFF0D1017).withValues(alpha: 0.0),
+                      AppColors.isLight
+                          ? AppColors.primary.withValues(alpha: 0.10)
+                          : const Color(0xFF17221B),
+                      AppColors.surface.withValues(alpha: 0.0),
                     ],
                   ),
                   border: Border(
                     bottom: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.subtleFill,
                     ),
                   ),
                 ),
@@ -183,7 +189,7 @@ class _LiveFootballMatchModalState
                           Text(
                             s.footballLiveModalTitle,
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.2,
@@ -195,7 +201,7 @@ class _LiveFootballMatchModalState
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         color: AppColors.textMuted,
                         size: 20,
@@ -220,17 +226,22 @@ class _LiveFootballMatchModalState
                           vertical: 16,
                         ),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFF151A24),
-                              Color(0xFF10131B),
-                            ],
+                            colors: AppColors.isLight
+                                ? [
+                                    AppColors.surfaceVariant,
+                                    AppColors.background,
+                                  ]
+                                : const [
+                                    Color(0xFF151A24),
+                                    Color(0xFF10131B),
+                                  ],
                           ),
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppColors.hairline,
                           ),
                         ),
                         child: Row(
@@ -258,7 +269,7 @@ class _LiveFootballMatchModalState
                                     Text(
                                       '${match.homeScore}  :  ${match.awayScore}',
                                       style: GoogleFonts.plusJakartaSans(
-                                        color: Colors.white,
+                                        color: AppColors.textPrimary,
                                         fontSize: 28,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: 0.5,
@@ -278,7 +289,7 @@ class _LiveFootballMatchModalState
                                   Text(
                                     match.statusDetail,
                                     style: GoogleFonts.jetBrainsMono(
-                                      color: Colors.white70,
+                                      color: AppColors.textSecondary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -332,14 +343,14 @@ class _LiveFootballMatchModalState
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? AppColors.primary.withValues(alpha: 0.12)
-                                    : Colors.white.withValues(alpha: 0.04),
+                                    : AppColors.subtleFill,
                                 borderRadius: BorderRadius.circular(13),
                                 border: Border.all(
                                   color: isSelected
                                       ? AppColors.primary.withValues(
                                           alpha: 0.75,
                                         )
-                                      : Colors.white.withValues(alpha: 0.08),
+                                      : AppColors.hairline,
                                   width: isSelected ? 1.2 : 1.0,
                                 ),
                               ),
@@ -351,14 +362,10 @@ class _LiveFootballMatchModalState
                                     height: 34,
                                     padding: const EdgeInsets.all(4),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.35,
-                                      ),
+                                      color: AppColors.surfaceVariant,
                                       borderRadius: BorderRadius.circular(9),
                                       border: Border.all(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.07,
-                                        ),
+                                        color: AppColors.hairline,
                                       ),
                                     ),
                                     child: ch.logoUrl != null &&
@@ -367,16 +374,16 @@ class _LiveFootballMatchModalState
                                             imageUrl: ch.logoUrl!,
                                             fit: BoxFit.contain,
                                             errorWidget: (_, _, _) =>
-                                                const Icon(
+                                                Icon(
                                                   Icons.live_tv_rounded,
                                                   size: 16,
-                                                  color: Colors.white70,
+                                                  color: AppColors.textSecondary,
                                                 ),
                                           )
-                                        : const Icon(
+                                        : Icon(
                                             Icons.live_tv_rounded,
                                             size: 16,
-                                            color: Colors.white70,
+                                            color: AppColors.textSecondary,
                                           ),
                                   ),
                                   const SizedBox(width: 10),
@@ -393,7 +400,7 @@ class _LiveFootballMatchModalState
                                           style: GoogleFonts.plusJakartaSans(
                                             color: isSelected
                                                 ? AppColors.primary
-                                                : Colors.white,
+                                                : AppColors.textPrimary,
                                             fontSize: 13.5,
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -404,7 +411,7 @@ class _LiveFootballMatchModalState
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.plusJakartaSans(
-                                            color: Colors.white60,
+                                            color: AppColors.textSecondary,
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -419,7 +426,7 @@ class _LiveFootballMatchModalState
                                         : Icons.radio_button_unchecked_rounded,
                                     color: isSelected
                                         ? AppColors.primary
-                                        : Colors.white30,
+                                        : AppColors.textMuted,
                                     size: 20,
                                   ),
                                 ],
@@ -475,14 +482,12 @@ class _LiveFootballMatchModalState
                                         ? AppColors.primary.withValues(
                                             alpha: 0.16,
                                           )
-                                        : Colors.white.withValues(alpha: 0.04),
+                                        : AppColors.subtleFill,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                       color: isSelected
                                           ? AppColors.primary
-                                          : Colors.white.withValues(
-                                              alpha: 0.08,
-                                            ),
+                                          : AppColors.hairline,
                                     ),
                                   ),
                                   child: Column(
@@ -495,7 +500,7 @@ class _LiveFootballMatchModalState
                                         style: GoogleFonts.plusJakartaSans(
                                           color: isSelected
                                               ? AppColors.primary
-                                              : Colors.white,
+                                              : AppColors.textPrimary,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -504,7 +509,7 @@ class _LiveFootballMatchModalState
                                       Text(
                                         m.broadcastingChannelNames,
                                         style: GoogleFonts.plusJakartaSans(
-                                          color: Colors.white60,
+                                          color: AppColors.textSecondary,
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -526,10 +531,10 @@ class _LiveFootballMatchModalState
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0D1017),
+                  color: AppColors.surface,
                   border: Border(
                     top: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.subtleFill,
                     ),
                   ),
                 ),
@@ -600,25 +605,25 @@ class _LiveFootballMatchModalState
           height: 56,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: AppColors.subtleFill,
             shape: BoxShape.circle,
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.10),
+              color: AppColors.hairline,
             ),
           ),
           child: logoUrl != null && logoUrl.isNotEmpty
               ? CachedNetworkImage(
                   imageUrl: logoUrl,
                   fit: BoxFit.contain,
-                  errorWidget: (_, _, _) => const Icon(
+                  errorWidget: (_, _, _) => Icon(
                     Icons.shield_rounded,
-                    color: Colors.white70,
+                    color: AppColors.textSecondary,
                     size: 28,
                   ),
                 )
-              : const Icon(
+              : Icon(
                   Icons.shield_rounded,
-                  color: Colors.white70,
+                  color: AppColors.textSecondary,
                   size: 28,
                 ),
         ),
@@ -629,7 +634,7 @@ class _LiveFootballMatchModalState
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 13.5,
             fontWeight: FontWeight.w700,
             height: 1.2,

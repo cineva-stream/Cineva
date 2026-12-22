@@ -77,8 +77,10 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
 
   /// Edge-to-Edge System UI Overlay Style (`edge-to-edge` skill: transparent status & navigation bars,
   /// light system bar icons for dark theme, `systemNavigationBarContrastEnforced: false`).
-  static const SystemUiOverlayStyle youtubeEdgeToEdgeOverlayStyle =
-      CinevaEdgeToEdge.overlayStyle;
+  static SystemUiOverlayStyle get youtubeEdgeToEdgeOverlayStyle =>
+      CinevaEdgeToEdge.overlayStyleFor(
+        AppColors.isLight ? Brightness.light : Brightness.dark,
+      );
 
   Player? _player;
   VideoController? _videoController;
@@ -1202,7 +1204,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
@@ -1220,7 +1222,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: AppColors.borderFocused,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1231,30 +1233,30 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                       Text(
                         '${s.ytCommentsTitle} (${comments.length})',
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const Spacer(),
                       IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
-                          color: Colors.white70,
+                          color: AppColors.textSecondary,
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
                       ),
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: Colors.white12),
+                Divider(height: 1, color: AppColors.hairline),
                 Expanded(
                   child: comments.isEmpty
                       ? Center(
                           child: Text(
                             s.ytNoComments,
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white60,
+                              color: AppColors.textSecondary,
                               fontSize: 13.5,
                             ),
                           ),
@@ -1302,7 +1304,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
             alignment: Alignment.centerRight,
             child: Material(
               key: const Key('yt_fullscreen_right_side_panel'),
-              color: const Color(0xFF181818),
+              color: AppColors.surface,
               elevation: 16,
               borderRadius: const BorderRadius.horizontal(
                 left: Radius.circular(18),
@@ -1337,7 +1339,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
@@ -1483,7 +1485,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                 ? 'Auto ($_effectiveAutoQuality)'
                                 : _selectedQuality,
                             style: GoogleFonts.plusJakartaSans(
-                              color: const Color(0xFFAAAAAA),
+                              color: AppColors.textSecondary,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w500,
                             ),
@@ -1521,7 +1523,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                           Text(
                             formatSpeedLabel(_playbackSpeed),
                             style: GoogleFonts.plusJakartaSans(
-                              color: const Color(0xFFAAAAAA),
+                              color: AppColors.textSecondary,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w500,
                             ),
@@ -1569,7 +1571,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               style: GoogleFonts.plusJakartaSans(
                                 color: _selectedCaptionTrack != null
                                     ? const Color(0xFFFF0033)
-                                    : const Color(0xFFAAAAAA),
+                                    : AppColors.textSecondary,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -1751,7 +1753,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: youtubeEdgeToEdgeOverlayStyle,
         child: Scaffold(
-          backgroundColor: Colors.black,
+          backgroundColor: AppColors.background,
           body: Center(
             child: _buildAdFreePlayerArea(context, s, detail),
           ),
@@ -1888,7 +1890,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                           Text(
                             video.displayChannelName,
                             style: GoogleFonts.plusJakartaSans(
-                              color: const Color(0xFFAAAAAA),
+                              color: AppColors.textSecondary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w500,
                             ),
@@ -1897,7 +1899,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             Text(
                               detail.likeCountText,
                               style: GoogleFonts.plusJakartaSans(
-                                color: const Color(0xFFAAAAAA),
+                                color: AppColors.textSecondary,
                                 fontSize: 12.5,
                               ),
                             ),
@@ -1905,7 +1907,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             Text(
                               video.viewCountText,
                               style: GoogleFonts.plusJakartaSans(
-                                color: const Color(0xFFAAAAAA),
+                                color: AppColors.textSecondary,
                                 fontSize: 12.5,
                               ),
                             ),
@@ -1913,7 +1915,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             Text(
                               video.publishedTimeText,
                               style: GoogleFonts.plusJakartaSans(
-                                color: const Color(0xFFAAAAAA),
+                                color: AppColors.textSecondary,
                                 fontSize: 12.5,
                               ),
                             ),
@@ -1922,7 +1924,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                 ? s.ytShowLessLabel
                                 : '...${s.ytMoreLabel}',
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1937,13 +1939,13 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E1E),
+                          color: AppColors.surfaceVariant,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           detail.description,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white.withValues(alpha: 0.88),
+                            color: AppColors.textPrimary,
                             fontSize: 12.5,
                             height: 1.45,
                           ),
@@ -1976,11 +1978,11 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: isSubscribed
-                              ? const Color(0xFF272727)
-                              : Colors.white,
+                              ? AppColors.surfaceElevated
+                              : AppColors.primaryActionBg,
                           foregroundColor: isSubscribed
-                              ? Colors.white
-                              : Colors.black,
+                              ? AppColors.textPrimary
+                              : AppColors.primaryActionFg,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           shape: RoundedRectangleBorder(
@@ -2009,7 +2011,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             : Icons.thumb_up_alt_outlined,
                         color: _isLiked
                             ? const Color(0xFFFF0033)
-                            : Colors.white,
+                            : AppColors.textPrimary,
                         size: 21,
                       ),
                     ),
@@ -2023,7 +2025,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         _isDisliked
                             ? Icons.thumb_down_alt_rounded
                             : Icons.thumb_down_alt_outlined,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 21,
                       ),
                     ),
@@ -2042,23 +2044,23 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             duration: const Duration(seconds: 2),
                             content: Text(
                               'https://youtu.be/${video.videoId}',
-                              style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                              style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
                             ),
                           ),
                         );
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.reply_rounded,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 22,
                       ),
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _openPlayerSettings(context, s, detail),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.more_horiz_rounded,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 21,
                       ),
                     ),
@@ -2079,7 +2081,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E1E),
+                      color: AppColors.surfaceVariant,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -2090,7 +2092,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             Text(
                               s.ytCommentsTitle,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -2103,7 +2105,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                     ? detail.commentCountText
                                     : '${detail.comments.length}',
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: const Color(0xFFAAAAAA),
+                                  color: AppColors.textSecondary,
                                   fontSize: 12.5,
                                 ),
                               ),
@@ -2113,7 +2115,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               width: 14,
                               height: 6,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                             ),
@@ -2121,8 +2123,8 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                             Container(
                               width: 6,
                               height: 6,
-                              decoration: const BoxDecoration(
-                                color: Colors.white24,
+                              decoration: BoxDecoration(
+                                color: AppColors.borderFocused,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -2148,7 +2150,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF2A2A2A),
+                                  color: AppColors.surfaceElevated,
                                   borderRadius: BorderRadius.circular(18),
                                 ),
                                 child: Text(
@@ -2256,7 +2258,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   Text(
                     video.title.isNotEmpty ? video.title : 'YouTube Video',
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: availableWidth >= 1100 ? 19 : 17,
                       fontWeight: FontWeight.w700,
                       height: 1.3,
@@ -2281,7 +2283,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -2292,7 +2294,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: const Color(0xFFAAAAAA),
+                                  color: AppColors.textSecondary,
                                   fontSize: 12,
                                 ),
                               ),
@@ -2310,11 +2312,11 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isSubscribed
-                                ? const Color(0xFF272727)
-                                : Colors.white,
+                                ? AppColors.surfaceElevated
+                                : AppColors.primaryActionBg,
                             foregroundColor: isSubscribed
-                                ? Colors.white
-                                : Colors.black,
+                                ? AppColors.textPrimary
+                                : AppColors.primaryActionFg,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             shape: RoundedRectangleBorder(
@@ -2343,7 +2345,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               : Icons.thumb_up_alt_outlined,
                           color: _isLiked
                               ? const Color(0xFFFF0033)
-                              : Colors.white,
+                              : AppColors.textPrimary,
                           size: 21,
                         ),
                       ),
@@ -2357,7 +2359,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                           _isDisliked
                               ? Icons.thumb_down_alt_rounded
                               : Icons.thumb_down_alt_outlined,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 21,
                         ),
                       ),
@@ -2376,14 +2378,14 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               duration: const Duration(seconds: 2),
                               content: Text(
                                 'https://youtu.be/${video.videoId}',
-                                style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                                style: GoogleFonts.plusJakartaSans(color: AppColors.textPrimary),
                               ),
                             ),
                           );
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.reply_rounded,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 22,
                         ),
                       ),
@@ -2400,7 +2402,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               : Icons.bookmark_border_rounded,
                           color: isSaved
                               ? const Color(0xFFFF0033)
-                              : Colors.white,
+                              : AppColors.textPrimary,
                           size: 21,
                         ),
                       ),
@@ -2408,9 +2410,9 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         visualDensity: VisualDensity.compact,
                         onPressed: () =>
                             _openPlayerSettings(context, s, detail),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.settings_outlined,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           size: 21,
                         ),
                       ),
@@ -2422,7 +2424,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1F1F1F),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -2436,7 +2438,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                               video.publishedTimeText,
                           ].join('  •  '),
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -2450,7 +2452,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                 ? TextOverflow.visible
                                 : TextOverflow.ellipsis,
                             style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white.withValues(alpha: 0.88),
+                              color: AppColors.textPrimary,
                               fontSize: 13,
                               height: 1.45,
                             ),
@@ -2466,7 +2468,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                                   ? s.ytShowLessLabel
                                   : s.ytMoreLabel,
                               style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -2483,7 +2485,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   Text(
                     '${s.ytCommentsTitle} (${detail.comments.length})',
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -2493,7 +2495,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                     Text(
                       s.ytNoComments,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white54,
+                        color: AppColors.textMuted,
                         fontSize: 13,
                       ),
                     )
@@ -2519,7 +2521,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                     child: Text(
                       s.ytRelatedVideosTitle,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -2949,7 +2951,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   imageUrl: rel.highResThumbnailUrl,
                   fit: BoxFit.cover,
                   errorWidget: (_, _, _) =>
-                      Container(color: const Color(0xFF202020)),
+                      Container(color: AppColors.surfaceVariant),
                 ),
                 if (rel.durationText.isNotEmpty)
                   Positioned(
@@ -2999,7 +3001,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,
                           height: 1.28,
@@ -3016,16 +3018,16 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: const Color(0xFFAAAAAA),
+                          color: AppColors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.more_horiz_rounded,
-                  color: Colors.white70,
+                  color: AppColors.textSecondary,
                   size: 20,
                 ),
               ],
@@ -3061,7 +3063,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                     imageUrl: rel.highResThumbnailUrl,
                     fit: BoxFit.cover,
                     errorWidget: (_, _, _) =>
-                        Container(color: const Color(0xFF202020)),
+                        Container(color: AppColors.surfaceVariant),
                   ),
                   if (rel.durationText.isNotEmpty)
                     Positioned(
@@ -3100,7 +3102,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     height: 1.28,
@@ -3121,7 +3123,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
-                          color: const Color(0xFFAAAAAA),
+                          color: AppColors.textSecondary,
                           fontSize: 11.5,
                         ),
                       ),
@@ -3137,7 +3139,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
-                    color: const Color(0xFFAAAAAA),
+                    color: AppColors.textSecondary,
                     fontSize: 11.5,
                   ),
                 ),
@@ -3171,7 +3173,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                        color: const Color(0xFFAAAAAA),
+                        color: AppColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -3193,7 +3195,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
               Text(
                 comment.content,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 13.5,
                   height: 1.38,
                 ),
@@ -3202,16 +3204,16 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.thumb_up_alt_outlined,
-                      color: Colors.white54,
+                      color: AppColors.textMuted,
                       size: 14,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       comment.likeCountText,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white54,
+                        color: AppColors.textMuted,
                         fontSize: 11.5,
                       ),
                     ),
@@ -3245,7 +3247,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
             child: Text(
               initial,
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: radius * 0.8,
                 fontWeight: FontWeight.w700,
               ),
@@ -3260,7 +3262,7 @@ class YouTubePlayerScreenState extends ConsumerState<YouTubePlayerScreen>
       child: Text(
         initial,
         style: GoogleFonts.plusJakartaSans(
-          color: Colors.white,
+          color: AppColors.textPrimary,
           fontSize: radius * 0.8,
           fontWeight: FontWeight.w700,
         ),
@@ -3310,7 +3312,7 @@ class YouTubeBufferedSliderTrackShape extends SliderTrackShape
 
     final Radius trackRadius = Radius.circular(trackRect.height / 2);
     final Paint inactivePaint = Paint()
-      ..color = sliderTheme.inactiveTrackColor ?? Colors.white24;
+      ..color = sliderTheme.inactiveTrackColor ?? AppColors.borderFocused;
     final Paint bufferedPaint = Paint()..color = bufferedColor;
     final Paint activePaint = Paint()
       ..color = sliderTheme.activeTrackColor ?? const Color(0xFFFF0033);

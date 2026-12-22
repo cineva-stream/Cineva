@@ -48,7 +48,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
     final currentCues = ref.read(activeSubtitleCuesProvider);
     if (currentCues.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Pilih subtitle terlebih dahulu sebelum menerjemahkan.'),
           backgroundColor: AppColors.error,
         ),
@@ -88,7 +88,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Subtitle berhasil diterjemahkan ke Bahasa Indonesia!'),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
@@ -124,7 +124,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(Iconsax.subtitle, color: AppColors.primary, size: 22),
                       SizedBox(width: 10),
@@ -136,7 +136,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: AppColors.textMuted, size: 20),
+                    icon: Icon(Icons.close, color: AppColors.textMuted, size: 20),
                   ),
                 ],
               ),
@@ -188,7 +188,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Sesuaikan kemunculan subtitle agar pas dengan suara aktor',
             style: TextStyle(color: AppColors.textMuted, fontSize: 13),
             textAlign: TextAlign.center,
@@ -223,7 +223,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
                       : isDelayed
                           ? 'Subtitle ditunda (muncul lebih lambat)'
                           : 'Subtitle dipercepat (muncul lebih awal)',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -245,9 +245,9 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
                 onPressed: () => notifier.resetSyncOffset(),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  side: const BorderSide(color: AppColors.surfaceElevated),
+                  side: BorderSide(color: AppColors.surfaceElevated),
                 ),
-                child: const Text('Reset', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                child: Text('Reset', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
               ),
               const SizedBox(width: 12),
               _buildSyncButton('+100ms', () => notifier.adjustSyncOffset(100)),
@@ -333,7 +333,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
           // ── Ketebalan Stroke (Outline) ──
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 120,
                 child: Text('Tebal Stroke:', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               ),
@@ -348,14 +348,14 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
                 ),
               ),
               Text('${style.strokeWidth.toStringAsFixed(1)}px',
-                  style: const TextStyle(color: Colors.white, fontSize: 13)),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
             ],
           ),
 
           // ── Posisi Vertikal ──
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 120,
                 child: Text('Posisi Vertikal:', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               ),
@@ -370,14 +370,14 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
                 ),
               ),
               Text('${style.bottomOffset.toInt()}px',
-                  style: const TextStyle(color: Colors.white, fontSize: 13)),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
             ],
           ),
 
           // ── Ukuran Huruf ──
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 120,
                 child: Text('Ukuran Huruf:', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               ),
@@ -392,14 +392,14 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
                 ),
               ),
               Text('${style.fontSize.toInt()}pt',
-                  style: const TextStyle(color: Colors.white, fontSize: 13)),
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
             ],
           ),
 
           // ── Pilihan Warna Teks ──
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 120,
                 child: Text('Warna Huruf:', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               ),
@@ -441,7 +441,7 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
+            Text(label, style: TextStyle(color: AppColors.textPrimary, fontSize: 12)),
           ],
         ),
       ),
@@ -453,15 +453,15 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          const Icon(Iconsax.translate, size: 40, color: AppColors.primary),
+          Icon(Iconsax.translate, size: 40, color: AppColors.primary),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Auto-Translate ke Bahasa Indonesia (Gratis)',
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Jika subtitle bahasa Indonesia tidak tersedia, fitur ini akan menerjemahkan subtitle bahasa asing saat ini ke Bahasa Indonesia secara gratis dan otomatis.',
             style: TextStyle(color: AppColors.textMuted, fontSize: 13),
             textAlign: TextAlign.center,
@@ -480,13 +480,13 @@ class _SubtitleSettingsDialogState extends ConsumerState<SubtitleSettingsDialog>
             const SizedBox(height: 12),
             Text(
               _translationStatus,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
           ] else ...[
             if (_translationStatus.isNotEmpty) ...[
               Text(
                 _translationStatus,
-                style: const TextStyle(color: AppColors.success, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.success, fontSize: 13, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
             ],

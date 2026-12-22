@@ -167,7 +167,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.primary, width: 2),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_rounded,
                     color: AppColors.primary,
                     size: 36,
@@ -279,7 +279,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.dialpad_rounded,
                       color: AppColors.primary,
                       size: 22,
@@ -527,7 +527,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                   // Manual entry fallback button
                   TextButton.icon(
                     onPressed: _showManualEntryDialog,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.keyboard_alt_outlined,
                       size: 17,
                       color: AppColors.primaryLight,
@@ -567,7 +567,7 @@ class _TvPairingScannerScreenState extends ConsumerState<TvPairingScannerScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const CircularProgressIndicator(
+                    CircularProgressIndicator(
                       color: AppColors.primary,
                       strokeWidth: 3,
                     ),

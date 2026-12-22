@@ -135,7 +135,7 @@ class MovieCard extends ConsumerWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.star_rounded,
                                     color: AppColors.primary,
                                     size: 12,
@@ -192,7 +192,7 @@ class MovieCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: CinevaTokens.s4),
-                    const Text(
+                    Text(
                       '·',
                       style: TextStyle(
                         fontSize: 11,

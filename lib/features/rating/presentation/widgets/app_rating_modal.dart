@@ -76,7 +76,9 @@ class HalfStarRatingBar extends StatelessWidget {
               color = AppColors.primary;
             } else {
               icon = Icons.star_outline_rounded;
-              color = Colors.white.withValues(alpha: 0.24);
+              color = Theme.of(context).brightness == Brightness.light
+                  ? const Color(0x40141416)
+                  : AppColors.borderFocused;
             }
 
             return Padding(
@@ -134,9 +136,12 @@ class AppRatingModal extends ConsumerStatefulWidget {
   }) {
     return showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
-      backgroundColor: AppColors.background,
-      barrierColor: Colors.black.withValues(alpha: 0.72),
+      backgroundColor: AppColors.surface,
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.72,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -209,7 +214,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
           content: Text(
             s.ratingSubmitSuccess,
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -258,6 +263,13 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
     final lang = ref.watch(appLanguageProvider);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final compact = widget.isSidePanel;
+    final primaryText = compact ? AppColors.textPrimary : AppColors.textPrimary;
+    final secondaryText =
+        compact ? AppColors.textSecondary : AppColors.textSecondary;
+    final mutedText = compact ? AppColors.textMuted : AppColors.textMuted;
+    final fieldFill = compact ? AppColors.surface : AppColors.surfaceElevated;
+    final subtleBorder =
+        compact ? AppColors.borderFocused : AppColors.borderFocused;
 
     return SafeArea(
       top: !compact,
@@ -278,7 +290,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: subtleBorder,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -288,7 +300,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                 widget.config.localizedTitle(lang),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
+                  color: primaryText,
                   fontSize: compact ? 16.5 : 20,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
@@ -299,7 +311,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                 widget.config.localizedDescription(lang),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
-                  color: AppColors.textSecondary,
+                  color: secondaryText,
                   fontSize: compact ? 12.5 : 13.5,
                   height: 1.45,
                 ),
@@ -323,7 +335,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                 style: GoogleFonts.jetBrainsMono(
                   color: _selectedRating >= 0.5
                       ? AppColors.primary
-                      : AppColors.textMuted,
+                      : mutedText,
                   fontSize: _selectedRating >= 0.5
                       ? (compact ? 14 : 16)
                       : (compact ? 11 : 12),
@@ -338,21 +350,21 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                 maxLines: compact ? 2 : 3,
                 maxLength: 600,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
+                  color: primaryText,
                   fontSize: compact ? 12.5 : 13.5,
                 ),
                 decoration: InputDecoration(
                   hintText: s.ratingSuggestionHint,
                   hintStyle: GoogleFonts.plusJakartaSans(
-                    color: AppColors.textMuted,
+                    color: mutedText,
                     fontSize: compact ? 12 : 13,
                   ),
                   counterStyle: GoogleFonts.jetBrainsMono(
-                    color: AppColors.textMuted,
+                    color: mutedText,
                     fontSize: 10,
                   ),
                   filled: true,
-                  fillColor: AppColors.surface,
+                  fillColor: fieldFill,
                   contentPadding: EdgeInsets.all(compact ? 12 : 14),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -381,10 +393,11 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                       (_selectedRating >= 0.5 && !_isSubmitting) ? _handleSubmit : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    disabledBackgroundColor:
-                        Colors.white.withValues(alpha: 0.08),
-                    foregroundColor: Colors.white,
-                    disabledForegroundColor: Colors.white38,
+                    disabledBackgroundColor: compact
+                        ? AppColors.hairline
+                        : AppColors.subtleFillStrong,
+                    foregroundColor: Colors.black,
+                    disabledForegroundColor: mutedText,
                     elevation: 0,
                     padding: EdgeInsets.symmetric(vertical: compact ? 12 : 14),
                     shape: RoundedRectangleBorder(
@@ -397,7 +410,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: Colors.black,
                           ),
                         )
                       : Text(
@@ -422,7 +435,7 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                     child: Text(
                       s.ratingLaterButton,
                       style: GoogleFonts.plusJakartaSans(
-                        color: AppColors.textSecondary,
+                        color: secondaryText,
                         fontSize: compact ? 12 : 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -430,14 +443,14 @@ class _AppRatingModalState extends ConsumerState<AppRatingModal> {
                   ),
                   Text(
                     '•',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.2)),
+                    style: TextStyle(color: subtleBorder),
                   ),
                   TextButton(
                     onPressed: _isSubmitting ? null : _handleDismissForever,
                     child: Text(
                       s.ratingNeverButton,
                       style: GoogleFonts.plusJakartaSans(
-                        color: AppColors.textMuted,
+                        color: mutedText,
                         fontSize: compact ? 11.5 : 12.5,
                         fontWeight: FontWeight.w500,
                       ),

@@ -103,7 +103,7 @@ class MovieDetailScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Iconsax.warning_2,
                       size: 48,
                       color: AppColors.textMuted,
@@ -316,9 +316,15 @@ class _DetailContent extends ConsumerWidget {
                       end: Alignment.centerRight,
                       stops: const [0.0, 0.40, 0.70, 1.0],
                       colors: [
-                        Colors.black.withValues(alpha: 0.95),
-                        Colors.black.withValues(alpha: 0.82),
-                        Colors.black.withValues(alpha: 0.25),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.96)
+                            : Colors.black.withValues(alpha: 0.95),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.86)
+                            : Colors.black.withValues(alpha: 0.82),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.30)
+                            : Colors.black.withValues(alpha: 0.25),
                         Colors.transparent,
                       ],
                     ),
@@ -349,7 +355,9 @@ class _DetailContent extends ConsumerWidget {
                       end: Alignment.bottomCenter,
                       stops: const [0.0, 0.25],
                       colors: [
-                        Colors.black.withValues(alpha: 0.6),
+                        AppColors.isLight
+                            ? AppColors.background.withValues(alpha: 0.72)
+                            : Colors.black.withValues(alpha: 0.6),
                         Colors.transparent,
                       ],
                     ),
@@ -368,16 +376,20 @@ class _DetailContent extends ConsumerWidget {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
+                        color: AppColors.isLight
+                            ? AppColors.surface.withValues(alpha: 0.92)
+                            : Colors.black.withValues(alpha: 0.6),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: AppColors.borderFocused,
                           width: 1,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back,
-                        color: Colors.white,
+                        color: AppColors.isLight
+                            ? AppColors.textPrimary
+                            : Colors.white,
                         size: 22,
                       ),
                     ),
@@ -403,7 +415,9 @@ class _DetailContent extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.7),
+                                  color: Colors.black.withValues(
+                                    alpha: AppColors.isLight ? 0.22 : 0.7,
+                                  ),
                                   blurRadius: 28,
                                   offset: const Offset(0, 10),
                                 ),
@@ -416,7 +430,7 @@ class _DetailContent extends ConsumerWidget {
                                 ),
                               ],
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.15),
+                                color: AppColors.hairline,
                                 width: 1.2,
                               ),
                             ),
@@ -445,7 +459,7 @@ class _DetailContent extends ConsumerWidget {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 34,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: AppColors.textPrimary,
                                     height: 1.15,
                                     letterSpacing: -0.6,
                                   ),
@@ -460,7 +474,9 @@ class _DetailContent extends ConsumerWidget {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 14,
                                       fontStyle: FontStyle.italic,
-                                      color: AppColors.primaryLight,
+                                      color: AppColors.isLight
+                                          ? AppColors.primary
+                                          : AppColors.primaryLight,
                                     ),
                                   ),
                                 ],
@@ -490,7 +506,7 @@ class _DetailContent extends ConsumerWidget {
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.star_rounded,
                                             color: AppColors.star,
                                             size: 16,
@@ -498,13 +514,13 @@ class _DetailContent extends ConsumerWidget {
                                           const SizedBox(width: 4),
                                           Text(
                                             voteAverage.toStringAsFixed(1),
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 13,
-                                              color: Colors.white,
+                                              color: AppColors.textPrimary,
                                             ),
                                           ),
-                                          const Text(
+                                          Text(
                                             ' / 10',
                                             style: TextStyle(
                                               color: AppColors.textMuted,
@@ -522,16 +538,14 @@ class _DetailContent extends ConsumerWidget {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.1,
-                                          ),
+                                          color: AppColors.subtleFillStrong,
                                           borderRadius: BorderRadius.circular(
                                             8,
                                           ),
                                         ),
                                         child: Text(
                                           releaseYear,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -547,16 +561,14 @@ class _DetailContent extends ConsumerWidget {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.1,
-                                          ),
+                                          color: AppColors.subtleFillStrong,
                                           borderRadius: BorderRadius.circular(
                                             8,
                                           ),
                                         ),
                                         child: Text(
                                           '${runtime ~/ 60}${s.isIndonesian ? 'j' : 'h'} ${runtime % 60}m',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textSecondary,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -571,21 +583,17 @@ class _DetailContent extends ConsumerWidget {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.1,
-                                        ),
+                                        color: AppColors.subtleFillStrong,
                                         borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.2,
-                                          ),
+                                          color: AppColors.borderFocused,
                                           width: 0.8,
                                         ),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         '4K UHD',
                                         style: TextStyle(
-                                          color: Colors.white,
+                                          color: AppColors.textPrimary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -614,14 +622,12 @@ class _DetailContent extends ConsumerWidget {
                                               borderRadius:
                                                   BorderRadius.circular(16),
                                               border: Border.all(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.1,
-                                                ),
+                                                color: AppColors.hairline,
                                               ),
                                             ),
                                             child: Text(
                                               g,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
                                                 color: AppColors.textSecondary,
                                               ),
@@ -650,21 +656,17 @@ class _DetailContent extends ConsumerWidget {
                                               vertical: 14,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: Colors.white.withValues(
-                                                alpha: 0.10,
-                                              ),
+                                              color: AppColors.surfaceVariant,
                                               borderRadius:
                                                   BorderRadius.circular(14),
                                               border: Border.all(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.16,
-                                                ),
+                                                color: AppColors.hairline,
                                               ),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                const Icon(
+                                                Icon(
                                                   Icons.schedule_rounded,
                                                   color: AppColors.textMuted,
                                                   size: 20,
@@ -718,7 +720,7 @@ class _DetailContent extends ConsumerWidget {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  const Icon(
+                                                  Icon(
                                                     Icons.play_arrow_rounded,
                                                     color: AppColors
                                                         .primaryActionFg,
@@ -804,10 +806,7 @@ class _DetailContent extends ConsumerWidget {
                                                               .withValues(
                                                                 alpha: 0.15,
                                                               )
-                                                        : Colors.white
-                                                              .withValues(
-                                                                alpha: 0.12,
-                                                              ),
+                                                        : AppColors.surface,
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                           12,
@@ -818,10 +817,8 @@ class _DetailContent extends ConsumerWidget {
                                                                 .withValues(
                                                                   alpha: 0.6,
                                                                 )
-                                                          : Colors.white
-                                                                .withValues(
-                                                                  alpha: 0.2,
-                                                                ),
+                                                          : AppColors
+                                                                .borderFocused,
                                                       width: 1,
                                                     ),
                                                   ),
@@ -832,7 +829,7 @@ class _DetailContent extends ConsumerWidget {
                                                               .bookmark_border_rounded,
                                                     color: isInWatchlist
                                                         ? AppColors.primary
-                                                        : Colors.white,
+                                                        : AppColors.textPrimary,
                                                     size: 22,
                                                   ),
                                                 ),
@@ -872,8 +869,7 @@ class _DetailContent extends ConsumerWidget {
                                                 width: 48,
                                                 height: 48,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.12),
+                                                  color: AppColors.surface,
                                                   borderRadius:
                                                       BorderRadius.circular(12),
                                                   border: Border.all(
@@ -917,9 +913,7 @@ class _DetailContent extends ConsumerWidget {
                                               width: 48,
                                               height: 48,
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.12,
-                                                ),
+                                                color: AppColors.surface,
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                                 border: Border.all(
@@ -928,7 +922,7 @@ class _DetailContent extends ConsumerWidget {
                                                   width: 1,
                                                 ),
                                               ),
-                                              child: const Icon(
+                                              child: Icon(
                                                 Iconsax.people,
                                                 color: AppColors.primary,
                                                 size: 21,
@@ -963,19 +957,18 @@ class _DetailContent extends ConsumerWidget {
                                                 width: 48,
                                                 height: 48,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.12),
+                                                  color: AppColors.surface,
                                                   borderRadius:
                                                       BorderRadius.circular(12),
                                                   border: Border.all(
-                                                    color: Colors.white
-                                                        .withValues(alpha: 0.2),
+                                                    color:
+                                                        AppColors.borderFocused,
                                                     width: 1,
                                                   ),
                                                 ),
-                                                child: const Icon(
+                                                child: Icon(
                                                   Icons.download_rounded,
-                                                  color: Colors.white,
+                                                  color: AppColors.textPrimary,
                                                   size: 22,
                                                 ),
                                               ),
@@ -1007,20 +1000,18 @@ class _DetailContent extends ConsumerWidget {
                                               width: 48,
                                               height: 48,
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.12,
-                                                ),
+                                                color: AppColors.surface,
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                                 border: Border.all(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.2),
+                                                  color:
+                                                      AppColors.borderFocused,
                                                   width: 1,
                                                 ),
                                               ),
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.share_rounded,
-                                                color: Colors.white,
+                                                color: AppColors.textPrimary,
                                                 size: 20,
                                               ),
                                             ),
@@ -1062,7 +1053,7 @@ class _DetailContent extends ConsumerWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -1097,7 +1088,7 @@ class _DetailContent extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -1143,7 +1134,7 @@ class _DetailContent extends ConsumerWidget {
                                               )
                                             : null,
                                         child: profilePath == null
-                                            ? const Icon(
+                                            ? Icon(
                                                 Icons.person,
                                                 color: AppColors.textMuted,
                                               )
@@ -1155,7 +1146,7 @@ class _DetailContent extends ConsumerWidget {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.textPrimary,
@@ -1166,7 +1157,7 @@ class _DetailContent extends ConsumerWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           color: AppColors.textMuted,
                                         ),
@@ -1189,7 +1180,7 @@ class _DetailContent extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -1238,7 +1229,7 @@ class _DetailContent extends ConsumerWidget {
                                       sTitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.textPrimary,
@@ -1246,7 +1237,7 @@ class _DetailContent extends ConsumerWidget {
                                     ),
                                     Row(
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.star,
                                           size: 12,
                                           color: AppColors.star,
@@ -1254,7 +1245,7 @@ class _DetailContent extends ConsumerWidget {
                                         const SizedBox(width: 3),
                                         Text(
                                           sRating.toStringAsFixed(1),
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11,
                                             color: AppColors.textMuted,
                                           ),
@@ -1318,12 +1309,19 @@ class _DetailContent extends ConsumerWidget {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: AppColors.isLight
+                    ? AppColors.surface.withValues(alpha: 0.92)
+                    : Colors.black.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
+                border: AppColors.isLight
+                    ? Border.all(color: AppColors.hairline, width: 1)
+                    : null,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppColors.isLight
+                    ? AppColors.textPrimary
+                    : Colors.white,
                 size: 20,
               ),
             ),
@@ -1377,7 +1375,9 @@ class _DetailContent extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.65),
+                            color: Colors.black.withValues(
+                              alpha: AppColors.isLight ? 0.22 : 0.65,
+                            ),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),
@@ -1435,7 +1435,7 @@ class _DetailContent extends ConsumerWidget {
                           // Rating
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.star,
                                 color: AppColors.star,
                                 size: 18,
@@ -1443,13 +1443,13 @@ class _DetailContent extends ConsumerWidget {
                               const SizedBox(width: 4),
                               Text(
                                 voteAverage.toStringAsFixed(1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 16,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
-                              const Text(
+                              Text(
                                 ' / 10',
                                 style: TextStyle(
                                   color: AppColors.textMuted,
@@ -1465,19 +1465,19 @@ class _DetailContent extends ConsumerWidget {
                               if (releaseDate.length >= 4)
                                 Text(
                                   releaseDate.substring(0, 4),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 14,
                                   ),
                                 ),
                               if (runtime > 0) ...[
-                                const Text(
+                                Text(
                                   '  •  ',
                                   style: TextStyle(color: AppColors.textMuted),
                                 ),
                                 Text(
                                   '${runtime ~/ 60}${s.tr('j', 'h', 'घं')} ${runtime % 60}${s.tr('m', 'm', 'मि')}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 14,
                                   ),
@@ -1512,7 +1512,7 @@ class _DetailContent extends ConsumerWidget {
                             ),
                             child: Text(
                               g,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
                               ),
@@ -1625,7 +1625,7 @@ class _DetailContent extends ConsumerWidget {
                                 border: Border.all(
                                   color: isInWatchlist
                                       ? AppColors.primary.withValues(alpha: 0.6)
-                                      : Colors.white.withValues(alpha: 0.12),
+                                      : AppColors.hairline,
                                   width: 1.5,
                                 ),
                               ),
@@ -1640,7 +1640,7 @@ class _DetailContent extends ConsumerWidget {
                                   key: ValueKey(isInWatchlist),
                                   color: isInWatchlist
                                       ? AppColors.primary
-                                      : Colors.white,
+                                      : AppColors.textPrimary,
                                   size: 26,
                                 ),
                               ),
@@ -1729,13 +1729,13 @@ class _DetailContent extends ConsumerWidget {
                               ),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.hairline,
                                 width: 1.2,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Iconsax.people,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               size: 22,
                             ),
                           ),
@@ -1774,13 +1774,13 @@ class _DetailContent extends ConsumerWidget {
                                 ),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.14),
+                                  color: AppColors.hairline,
                                   width: 1.2,
                                 ),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.download_rounded,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 size: 22,
                               ),
                             ),
@@ -1819,13 +1819,13 @@ class _DetailContent extends ConsumerWidget {
                               ),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.14),
+                                color: AppColors.hairline,
                                 width: 1.2,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.share_rounded,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               size: 21,
                             ),
                           ),
@@ -1905,7 +1905,7 @@ class _DetailContent extends ConsumerWidget {
                                           )
                                         : null,
                                     child: profilePath == null
-                                        ? const Icon(
+                                        ? Icon(
                                             Icons.person,
                                             color: AppColors.textMuted,
                                           )
@@ -1917,7 +1917,7 @@ class _DetailContent extends ConsumerWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       color: AppColors.textPrimary,
                                     ),
@@ -1927,7 +1927,7 @@ class _DetailContent extends ConsumerWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10,
                                       color: AppColors.textMuted,
                                     ),
@@ -1991,14 +1991,14 @@ class _DetailContent extends ConsumerWidget {
                                   sTitle,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.star,
                                       size: 11,
                                       color: AppColors.star,
@@ -2006,7 +2006,7 @@ class _DetailContent extends ConsumerWidget {
                                     const SizedBox(width: 2),
                                     Text(
                                       sRating.toStringAsFixed(1),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         color: AppColors.textMuted,
                                       ),

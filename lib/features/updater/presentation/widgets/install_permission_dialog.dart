@@ -49,7 +49,7 @@ class InstallPermissionDialog extends ConsumerWidget {
                     color: AppColors.primary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.security_rounded,
                     color: AppColors.primary,
                     size: 22,
@@ -62,7 +62,7 @@ class InstallPermissionDialog extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),

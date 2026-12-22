@@ -346,7 +346,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
+                color: AppColors.borderFocused,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -402,19 +402,19 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
     );
   }
 
-  static const Divider _smoothListDivider = Divider(
-    height: 1,
-    thickness: 0.8,
-    indent: 20,
-    endIndent: 20,
-    color: AppColors.hairline,
-  );
+  static Divider get _smoothListDivider => Divider(
+        height: 1,
+        thickness: 0.8,
+        indent: 20,
+        endIndent: 20,
+        color: AppColors.hairline,
+      );
 
-  static const Divider _smoothSectionDivider = Divider(
-    height: 1,
-    thickness: 0.8,
-    color: AppColors.hairline,
-  );
+  static Divider get _smoothSectionDivider => Divider(
+        height: 1,
+        thickness: 0.8,
+        color: AppColors.hairline,
+      );
 
   /// Step 1: Minimalist flat-list Download Quality selector (no cards, no quality descriptions,
   /// unified Cineva black background, radio chip + exact real file size).
@@ -482,7 +482,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
@@ -494,7 +494,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                         Flexible(
                           child: Text(
                             s.downloadModalConnecting,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 12.5,
                             ),
@@ -512,7 +512,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.cloud_off_rounded,
                               color: AppColors.textMuted,
                               size: 28,
@@ -557,7 +557,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                       Navigator.of(context, rootNavigator: true).pop(),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.textPrimary,
-                    side: const BorderSide(color: AppColors.borderFocused),
+                    side: BorderSide(color: AppColors.borderFocused),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -620,7 +620,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
         key: Key('download_quality_row_${res.label}'),
         onTap: () => setState(() => _selectedResolution = res.label),
         splashColor: AppColors.primary.withValues(alpha: 0.08),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        highlightColor: AppColors.subtleFill,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
           child: Row(
@@ -693,7 +693,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
               IconButton(
                 onPressed: _prevPage,
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.textPrimary,
                   size: 21,
@@ -748,7 +748,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
@@ -759,7 +759,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                         const SizedBox(width: 10),
                         Text(
                           s.downloadSheetLoadingSubtitles,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textMuted,
                             fontSize: 12,
                           ),
@@ -792,7 +792,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.translate_rounded,
                         color: AppColors.primary,
                         size: 19,
@@ -895,7 +895,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
           });
         },
         splashColor: AppColors.primary.withValues(alpha: 0.08),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        highlightColor: AppColors.subtleFill,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           child: Row(
@@ -958,7 +958,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
           });
         },
         splashColor: AppColors.primary.withValues(alpha: 0.08),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        highlightColor: AppColors.subtleFill,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           child: Row(
@@ -1019,7 +1019,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
           });
         },
         splashColor: AppColors.primary.withValues(alpha: 0.08),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        highlightColor: AppColors.subtleFill,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
           child: Row(
@@ -1117,7 +1117,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
         ),
         content: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.download_rounded,
               color: AppColors.primary,
               size: 20,
@@ -1128,7 +1128,7 @@ class _DownloadOptionsModalState extends ConsumerState<DownloadOptionsModal> {
                 s.downloadModalStartedToast,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
