@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_theme_provider.dart';
@@ -36,6 +38,12 @@ import '../../../profile/presentation/widgets/avatar_display.dart';
 /// - Cache cleaner with live feedback
 /// - Hardware acceleration & smooth playback settings
 class SettingsScreen extends ConsumerStatefulWidget {
+  static const String donationUrl = 'https://sociabuzz.com/cinevagroup/donate';
+
+  /// Optional test hook to intercept external URL launches in widget tests.
+  @visibleForTesting
+  static Future<bool> Function(Uri uri)? debugUrlLauncherOverride;
+
   const SettingsScreen({super.key});
 
   @override
@@ -813,6 +821,264 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Future<void> _openDonationBrowser(AppStrings s) async {
+    final uri = Uri.parse(SettingsScreen.donationUrl);
+    var launched = false;
+    try {
+      final override = SettingsScreen.debugUrlLauncherOverride;
+      if (override != null) {
+        launched = await override(uri);
+      } else {
+        launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!launched) {
+          launched = await launchUrl(uri);
+        }
+      }
+    } catch (_) {
+      launched = false;
+    }
+
+    if (!launched) {
+      await Clipboard.setData(
+        const ClipboardData(text: SettingsScreen.donationUrl),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceElevated,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            s.settingsDonateLaunchError,
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  void _showDonateConfirmationSheet(AppStrings s) {
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      backgroundColor: AppColors.surface,
+      barrierColor: Colors.black.withValues(
+        alpha: AppColors.isLight ? 0.38 : 0.75,
+      ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(CinevaTokens.radiusSheet),
+        ),
+      ),
+      builder: (ctx) {
+        final bottomPadding = CinevaEdgeToEdge.imeBottomPadding(ctx, extra: 20);
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, bottomPadding),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.borderFocused,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.volunteer_activism_rounded,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.settingsDonateSheetTitle,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            s.settingsDonateExternalNotice,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.primaryLight,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  s.settingsDonateSheetDesc,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceVariant,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.hairline,
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.lock_outline_rounded,
+                        color: AppColors.success,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          SettingsScreen.donationUrl,
+                          style: GoogleFonts.jetBrainsMono(
+                            fontSize: 12,
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        tooltip: s.settingsDonateLinkCopied,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
+                        icon: Icon(
+                          Icons.copy_rounded,
+                          size: 16,
+                          color: AppColors.textMuted,
+                        ),
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            const ClipboardData(
+                              text: SettingsScreen.donationUrl,
+                            ),
+                          );
+                          if (ctx.mounted) Navigator.of(ctx).pop();
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              backgroundColor: AppColors.surfaceElevated,
+                              behavior: SnackBarBehavior.floating,
+                              content: Text(
+                                s.settingsDonateLinkCopied,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        key: const Key('donate_cancel_button'),
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textSecondary,
+                          side: BorderSide(color: AppColors.hairline),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          s.dialogCancel,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: ElevatedButton.icon(
+                        key: const Key('donate_open_browser_button'),
+                        onPressed: () async {
+                          Navigator.of(ctx).pop();
+                          await _openDonationBrowser(s);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.primaryActionFg,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(Icons.open_in_new_rounded, size: 17),
+                        label: Text(
+                          s.settingsDonateOpenBrowserBtn,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _clearCacheAction(AppStrings s) {
     showDialog(
       context: context,
@@ -1577,6 +1843,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _buildCardDivider(),
                   _SettingsTileItem(
+                    key: const Key('settings_donate_tile'),
+                    icon: Icons.volunteer_activism_outlined,
+                    title: s.settingsDonateTitle,
+                    subtitle: s.settingsDonateSubtitle,
+                    trailingWidget: Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: AppColors.textMuted,
+                      size: 14,
+                    ),
+                    onTap: () => _showDonateConfirmationSheet(s),
+                  ),
+                  _buildCardDivider(),
+                  _SettingsTileItem(
                     icon: Icons.history_edu_rounded,
                     title: s.settingsReleaseNotesTitle,
                     subtitle: s.settingsReleaseNotesSubtitle,
@@ -1692,6 +1971,7 @@ class _SettingsTileItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _SettingsTileItem({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,

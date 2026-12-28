@@ -984,6 +984,39 @@ class AppStrings {
     'About Cineva, technology architecture, and app version',
     'Cineva, तकनीकी आर्किटेक्चर और ऐप संस्करण के बारे में',
   );
+  String get settingsDonateTitle => tr('Donasi', 'Donate', 'दान करें');
+  String get settingsDonateSubtitle => tr(
+    'Dukung pengembangan Cineva melalui SociaBuzz',
+    'Support Cineva development via SociaBuzz',
+    'SociaBuzz के माध्यम से Cineva के विकास का समर्थन करें',
+  );
+  String get settingsDonateSheetTitle => tr(
+    'Dukung Pengembangan Cineva',
+    'Support Cineva Development',
+    'Cineva के विकास का समर्थन करें',
+  );
+  String get settingsDonateSheetDesc => tr(
+    'Anda akan diarahkan keluar dari aplikasi dan membuka browser perangkat menuju halaman resmi SociaBuzz Cineva Group. Dukungan bersifat sukarela sepenuhnya — Cineva tetap 100% gratis untuk semua pengguna.',
+    'You will leave the app and open your device browser to the official Cineva Group SociaBuzz page. Support is completely voluntary — Cineva remains 100% free for everyone.',
+    'आप ऐप से बाहर जाएंगे और अपने डिवाइस के ब्राउज़र में आधिकारिक Cineva Group SociaBuzz पेज खोलेंगे। यह सहयोग पूरी तरह से स्वैच्छिक है — Cineva सभी के लिए 100% मुफ़्त रहेगा।',
+  );
+  String get settingsDonateExternalNotice => tr(
+    'Tautan eksternal terverifikasi • Dibuka di browser',
+    'Verified external link • Opens in browser',
+    'सत्यापित बाहरी लिंक • ब्राउज़र में खुलेगा',
+  );
+  String get settingsDonateOpenBrowserBtn =>
+      tr('Buka di Browser', 'Open in Browser', 'ब्राउज़र में खोलें');
+  String get settingsDonateLinkCopied => tr(
+    'Tautan donasi disalin ke papan klip',
+    'Donation link copied to clipboard',
+    'दान लिंक क्लिपबोर्ड पर कॉपी किया गया',
+  );
+  String get settingsDonateLaunchError => tr(
+    'Tidak dapat membuka browser. Tautan disalin ke papan klip.',
+    'Could not open browser. Link copied to clipboard.',
+    'ब्राउज़र नहीं खोला जा सका। लिंक क्लिपबोर्ड पर कॉपी किया गया।',
+  );
   String get settingsDisclaimerDialogTitle =>
       tr('Disclaimer Hukum', 'Legal Disclaimer', 'कानूनी अस्वीकरण');
   String get settingsDisclaimerContent => tr(
