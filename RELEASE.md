@@ -1,6 +1,6 @@
 # Cineva v1.2.5 — Release Notes 🎬
 
-**Cineva v1.2.5 (Build 26)** introduces a full **Light Theme** (*Warm Alabaster Editorial*) with adaptive branding and bright Cineva amber accents, **Cineva Story** interactive recap with remastered ambient audio, **Minimalist Cross-Season Auto-Next Episode (45s)**, **Crowd-Sourced Skip Intro & Next Episode Timing via Supabase**, **End-to-End Encrypted (E2EE) Watch Party Chat**, **Watchlist Local Release Reminders**, **Realtime Announcements, Maintenance Mode & Remote Provider Controls**, an **Offline Poster Grid Redesign**, and a **Realtime 0.5-Star Rating Prompt**.
+**Cineva v1.2.5 (Build 26)** introduces a full **Light Theme** (*Warm Alabaster Editorial*) with adaptive branding and bright Cineva amber accents, **Cineva Story** interactive recap with remastered ambient audio, **Minimalist Cross-Season Auto-Next Episode (45s)**, **Crowd-Sourced Skip Intro & Next Episode Timing via Supabase**, **End-to-End Encrypted (E2EE) Watch Party Chat**, **Watchlist Local Release Reminders**, **Realtime Announcements, Maintenance Mode & Remote Provider Controls**, an **Offline Poster Grid Redesign**, a **Realtime 0.5-Star Rating Prompt**, and a **Developer Donation Menu via SociaBuzz** with a transparent external-browser confirmation sheet.
 
 ---
 
@@ -39,6 +39,11 @@
 * **Realtime Announcements, Maintenance Mode & Provider Control**:
   * Added Firebase RTDB listeners for **Info Announcements** (1× per ID, HTTPS-validated CTA, ID/EN/HI auto-translation), **Maintenance Lock Screen**, **Provider Kill-Switch & Priority**, optional **Scraper API URL override**, and anonymous server health telemetry.
 
+### 5. Developer Donation Menu (SociaBuzz)
+* **Trust-First External Browser Confirmation Sheet**:
+  * Added a **Donate** menu under **Settings → About & Licenses** linking to the official SociaBuzz page (`https://sociabuzz.com/cinevagroup/donate`).
+  * Instead of opening the browser immediately, tapping **Donate** opens a localized (**Indonesian**, **English**, **Hindi**) adaptive light/dark bottom sheet clearly stating that the user will leave the app to open SociaBuzz in their external browser, displaying the verified destination URL with a quick-copy button so users can review it first.
+
 ---
 
 ## Previous Releases
@@ -49,17 +54,6 @@
 * **3-Zone Double-Tap Controls & Live Tutorial**: Intuitive mobile double-tap zones (`-10s` / `Play/Pause` / `+10s`), Windows keyboard controls, and minimalist 3-language live tutorial.
 * **99%–100% Exact Stream Size Estimator & Clean Seekbar Preview**: 4-tier exact stream size estimator, minimalist download modals, and real-time frame + timestamp seekbar preview.
 * **YouTube Hub Stall-Free Playback**: Upgraded InnerTube extraction (`VISIONOS` client + `YouTubeChunkedStreamProxy`) and locked manual quality selection.
-
-### Cineva v1.2.3
-* **Ad-Free YouTube Hub & Curated FYP Discovery**: Built-in YouTube Hub with FYP feed, 5-second inline autoplay, 85+ language native Voice Search, background media notification, deduplicated quality selector, and PiP Mini-Player.
-* **Full-App *Graphite Screening Room* Redesign & Edge-to-Edge**: Unified typography (`Plus Jakarta Sans` + `JetBrains Mono`) and Android SDK 35+ edge-to-edge support across all 34 screens.
-* **Movie & TV Series Multi-Audio & Dubbing Discovery**: Preserved embedded HLS multi-audio renditions and background cross-provider dubbing discovery.
-
-### Cineva v1.2.2
-* **Real-Time EPG Football Match Detection & Tournament Modal**: Cross-verified live XMLTV EPG schedules against ESPN Soccer Scoreboard.
-* **Live TV DASH-to-HLS fMP4 Bridge & 75 Verified Channels**: In-app loopback proxy for dynamic DASH MPD channels with multi-URL failover.
-* **Vidio, WeTV & Viu Catalogs & Content-Preference Prioritization**: Expanded Browse by Platform to 11 streaming platforms.
-* **Local Auto Backup, Scene Bookmarks & Quote Card Studio**: Account-free scheduled backups, timestamped scene bookmarks, two-row poster deep-link sharing, Watch Party `1.05x` catch-up, Mandatory Update guard, Content Preference screen, and trilingual Release Notes timeline.
 
 ---
 

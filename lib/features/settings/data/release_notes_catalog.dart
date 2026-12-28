@@ -65,6 +65,7 @@ class ReleaseNotesCatalog {
         'Pengingat lokal rilis Watchlist (Android background & banner Windows)',
         'Pengumuman & mode maintenance realtime, kontrol provider & health monitor',
         'Redesign poster grid unduhan offline & modal rating bintang 0.5 realtime',
+        'Menu Donasi ke Developer (SociaBuzz) dengan konfirmasi sebelum buka browser',
       ],
       featuresEn: [
         'Full Light Theme with adaptive logo, bright amber accent & dev warning',
@@ -75,6 +76,7 @@ class ReleaseNotesCatalog {
         'Local Watchlist release reminders (Android worker & Windows banner)',
         'Realtime announcements, maintenance mode, provider control & health monitor',
         'Offline poster grid redesign & realtime 0.5-star rating prompt modal',
+        'Developer Donation menu (SociaBuzz) with external-browser confirmation sheet',
       ],
       featuresHi: [
         'अनुकूलित लोगो, चमकीले एम्बर रंग और चेतावनी मोडल के साथ पूर्ण लाइट थीम',
@@ -85,6 +87,7 @@ class ReleaseNotesCatalog {
         'वॉचलिस्ट रिलीज़ लोकल रिमाइंडर (Android बैकग्राउंड और Windows बैनर)',
         'रियलटाइम घोषणा, मेंटेनेंस मोड, प्रोवाइडर कंट्रोल और हेल्थ मॉनिटर',
         'ऑफ़लाइन पोस्टर ग्रिड रीडिज़ाइन और रियलटाइम 0.5-स्टार रेटिंग मोडल',
+        'ब्राउज़र खोलने से पहले पुष्टि शीट के साथ डेवलपर दान मेनू (SociaBuzz)',
       ],
     ),
     ReleaseNoteEntry(
