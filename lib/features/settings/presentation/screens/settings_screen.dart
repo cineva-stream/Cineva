@@ -900,12 +900,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.14),
+                        color: AppColors.primary.withValues(
+                          alpha: AppColors.isLight ? 0.16 : 0.14,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
                         Icons.volunteer_activism_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.isLight
+                            ? AppColors.primaryDark
+                            : AppColors.primary,
                         size: 22,
                       ),
                     ),
@@ -927,8 +931,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             s.settingsDonateExternalNotice,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.primaryLight,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.isLight
+                                  ? AppColors.primaryDark
+                                  : AppColors.primaryLight,
                             ),
                           ),
                         ],
@@ -1025,8 +1031,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         key: const Key('donate_cancel_button'),
                         onPressed: () => Navigator.of(ctx).pop(),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textSecondary,
-                          side: BorderSide(color: AppColors.hairline),
+                          foregroundColor: AppColors.textPrimary,
+                          side: BorderSide(color: AppColors.borderFocused),
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -1052,7 +1058,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.primaryActionFg,
+                          foregroundColor: const Color(0xFF141416),
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           shape: RoundedRectangleBorder(

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:cineva/app/theme/app_colors.dart';
+import 'package:cineva/app/theme/app_theme.dart';
 import 'package:cineva/core/constants/app_constants.dart';
 import 'package:cineva/core/localization/app_language.dart';
 import 'package:cineva/core/localization/app_language_provider.dart';
@@ -44,6 +46,7 @@ void main() {
 
   tearDown(() {
     SettingsScreen.debugUrlLauncherOverride = null;
+    AppColors.setBrightness(Brightness.dark);
   });
 
   test('AppStrings provides localized Donasi strings for id, en, and hi', () {
@@ -122,6 +125,74 @@ void main() {
 
       expect(launchedUris, [Uri.parse('https://sociabuzz.com/cinevagroup/donate')]);
       expect(find.text('Dukung Pengembangan Cineva'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Donasi bottom sheet uses high-contrast Light Theme colors when brightness is light',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      AppColors.setBrightness(Brightness.light);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appLanguageProvider.overrideWith(
+              (ref) => _TestLangNotifier(AppLanguage.id),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const SettingsScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final donateTile = find.byKey(const Key('settings_donate_tile'));
+      await tester.scrollUntilVisible(donateTile, 300);
+      await tester.pumpAndSettle();
+
+      await tester.tap(donateTile);
+      await tester.pumpAndSettle();
+
+      // Sheet title & notice use dark charcoal and deep amber for contrast on white
+      final titleWidget = tester.widget<Text>(
+        find.text('Dukung Pengembangan Cineva'),
+      );
+      expect(titleWidget.style?.color, const Color(0xFF141416));
+
+      final noticeWidget = tester.widget<Text>(
+        find.text('Tautan eksternal terverifikasi • Dibuka di browser'),
+      );
+      expect(noticeWidget.style?.color, AppColors.primaryDark);
+
+      // Primary button uses dark ink (#141416) on amber (#F59E0B) so it stays sharp in light mode
+      final openBtn = tester.widget<ElevatedButton>(
+        find.byKey(const Key('donate_open_browser_button')),
+      );
+      expect(
+        openBtn.style?.backgroundColor?.resolve(<WidgetState>{}),
+        AppColors.primary,
+      );
+      expect(
+        openBtn.style?.foregroundColor?.resolve(<WidgetState>{}),
+        const Color(0xFF141416),
+      );
+
+      // Cancel button uses primary dark ink in light mode
+      final cancelBtn = tester.widget<OutlinedButton>(
+        find.byKey(const Key('donate_cancel_button')),
+      );
+      expect(
+        cancelBtn.style?.foregroundColor?.resolve(<WidgetState>{}),
+        const Color(0xFF141416),
+      );
     },
   );
 }
